@@ -1,0 +1,1193 @@
+<title>The Renormalization Group</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<script>
+(function(){var l='en';try{var v=localStorage.getItem('pi-lang');if(v==='it'||v==='en')l=v;}catch(e){}document.documentElement.setAttribute('data-ui',l);document.documentElement.lang=l;var t=null;try{t=localStorage.getItem('pi-theme');}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);})();
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<style>
+:root {
+  --bg: #f4f3ee;
+  --panel: #fcfbf8;
+  --fg: #141413;
+  --muted: #67655d;
+  --rule: #dddacf;
+  --grid: #ebe8df;
+  --accent: #b9542f;
+  --hot: #2e66a3;
+  --teal: #2f7a68;
+  --phaseL: 48%;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1f1e1c; --panel: #292826; --fg: #eceae3; --muted: #a29f96; --rule: #3e3c38; --grid: #33312e;
+    --accent: #e28a68; --hot: #74a9e0; --teal: #5dc1ac; --phaseL: 62%; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1f1e1c; --panel: #292826; --fg: #eceae3; --muted: #a29f96; --rule: #3e3c38; --grid: #33312e;
+  --accent: #e28a68; --hot: #74a9e0; --teal: #5dc1ac; --phaseL: 62%; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html[data-ui="it"] [data-l="en"], html:not([data-ui="it"]) [data-l="it"] { display: none !important; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tools { display: inline-flex; gap: 10px; flex-wrap: wrap; }
+.lang, .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; font: 500 12px var(--mono); }
+.lang button, .seg button { border: 0; background: transparent; color: var(--muted); padding: 5px 12px; cursor: pointer; font: inherit; letter-spacing: .06em; }
+.lang button + button, .seg button + button { border-left: 1px solid var(--rule); }
+.lang button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--accent); color: var(--panel); }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--sans); font-size: 15.5px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+header { display: flex; flex-direction: column; gap: 14px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.12; font-weight: 600; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+h2 { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -.005em; text-wrap: balance; display: flex; gap: 14px; align-items: baseline; }
+h2 .n { font-family: var(--mono); font-weight: 400; font-size: 14px; color: var(--accent); }
+h3 { font-size: 13px; font-family: var(--mono); font-weight: 500; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0; }
+p { margin: 0; max-width: 70ch; }
+.lead { font-size: 17px; color: var(--fg); max-width: 72ch; }
+.prose { display: flex; flex-direction: column; gap: 12px; }
+.eq { overflow-x: auto; overflow-y: hidden; padding: 6px 0; max-width: 100%; }
+mjx-container { color: var(--fg); }
+mjx-container[display="true"] { margin: 0.4em 0 !important; }
+section { display: flex; flex-direction: column; gap: 18px; border-top: 1px solid var(--rule); padding-top: 28px; }
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); background: var(--panel); border: 1px solid var(--rule); border-width: 1px 0 0 1px; }
+.keys div { border: solid var(--rule); border-width: 0 1px 1px 0; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.keys b { font-family: var(--mono); font-weight: 500; font-size: 12px; color: var(--accent); }
+.keys span { font-size: 14px; color: var(--muted); }
+
+.fig { background: var(--panel); border: 1px solid var(--rule); display: flex; flex-direction: column; }
+.fig-grid { display: grid; gap: 1px; background: var(--rule); }
+.fig-grid > * { background: var(--panel); min-width: 0; }
+.g-3-2 { grid-template-columns: 3fr 2fr; }
+.col { display: flex; flex-direction: column; gap: 1px; background: var(--rule); }
+.col > * { background: var(--panel); }
+.pane { position: relative; padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 6px; }
+.pane h3 { font-size: 11px; }
+.nc { text-transform: none; letter-spacing: .02em; }
+.cv { position: relative; width: 100%; }
+.cv canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.cv.grow { flex: 1 1 auto; }
+.sq { aspect-ratio: 1 / 1; max-width: 100%; }
+.cap { font-size: 13px; color: var(--muted); padding: 10px 14px; border-top: 1px solid var(--rule); max-width: none; }
+.cap b { color: var(--fg); font-weight: 500; }
+
+.ctl { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 22px; padding: 14px 16px; border-top: 1px solid var(--rule); }
+.ctl label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); min-width: 0; }
+.ctl .row { display: flex; justify-content: space-between; gap: 8px; }
+.ctl output { font-family: var(--mono); font-size: 12px; color: var(--fg); font-variant-numeric: tabular-nums; }
+.ctl input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+.ctl select, .ctl button {
+  font: 500 12.5px var(--mono); color: var(--fg); background: var(--bg);
+  border: 1px solid var(--rule); padding: 6px 10px; border-radius: 3px; cursor: pointer;
+}
+.ctl button:hover, .ctl select:hover { border-color: var(--accent); }
+.ctl button.on { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+.ctl .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; flex-direction: row; }
+.ctl .stat { font: 12px var(--mono); color: var(--muted); align-self: end; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.ro { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); background: var(--panel); border-top: 1px solid var(--rule); margin: 0; }
+.ro div { border: solid var(--rule); border-width: 0 1px 1px 0; padding: 9px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ro dt { font-size: 11.5px; color: var(--muted); }
+.ro dd { margin: 0; font-family: var(--mono); font-size: 13.5px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ro dd.hot { color: var(--hot); }
+.ro dd.acc { color: var(--accent); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; background: currentColor; }
+.legend i.dash { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px); }
+.l-acc { color: var(--accent); } .l-hot { color: var(--hot); } .l-teal { color: var(--teal); } .l-fg { color: var(--fg); } .l-mut { color: var(--muted); }
+
+.refs { font-size: 13.5px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; padding-left: 1.2em; margin: 0; }
+.refs li { max-width: 90ch; }
+footer { font-size: 12.5px; color: var(--muted); font-family: var(--mono); }
+
+@media (max-width: 820px) {
+  .g-3-2 { grid-template-columns: 1fr; }
+  body { font-size: 15px; padding-block: 24px 48px; }
+}
+.col > .pane:last-child { flex: 1 1 auto; }
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="topbar">
+    <div class="eyebrow"><span data-l="en">Statistical mechanics · critical phenomena · renormalization group</span><span data-l="it">Meccanica statistica · fenomeni critici · gruppo di rinormalizzazione</span></div>
+    <div class="tools">
+      <div class="seg" id="theme" role="group" aria-label="Theme / Tema">
+        <button type="button" data-theme-set="auto" aria-pressed="true">AUTO</button>
+        <button type="button" data-theme-set="light" aria-pressed="false">☀</button>
+        <button type="button" data-theme-set="dark" aria-pressed="false">☾</button>
+      </div>
+      <div class="lang" role="group" aria-label="Language / Lingua">
+        <button type="button" id="lang-en" data-set="en" aria-pressed="true">EN</button>
+        <button type="button" id="lang-it" data-set="it" aria-pressed="false">IT</button>
+      </div>
+    </div>
+  </div>
+  <h1><span data-l="en">The Renormalization Group</span><span data-l="it">Il gruppo di rinormalizzazione</span></h1>
+  <p class="lead" data-l="en">Near a critical point the correlation length diverges and microscopic details stop mattering: a uniaxial magnet, the liquid–gas critical point and a binary alloy share the same exponents. The renormalization group explains this by turning the problem into dynamics in the space of Hamiltonians. A coarse-graining map removes the fluctuations between the lattice spacing \(a\) and \(ba\) and rescales lengths by \(b\); critical systems flow to fixed points, and the linearized map at a fixed point gives the exponents. The five figures below compute such flows: exact decimation and the Migdal–Kadanoff recursion, block spins on Monte Carlo configurations of the 2D Ising model, the linearized transformation measured by Monte Carlo, the Wilson–Fisher fixed point of \(\phi^4\) theory, and finite-size scaling.</p>
+  <p class="lead" data-l="it">Vicino a un punto critico la lunghezza di correlazione diverge e i dettagli microscopici smettono di contare: un magnete uniassiale, il punto critico liquido–gas e una lega binaria hanno gli stessi esponenti. Il gruppo di rinormalizzazione lo spiega trasformando il problema in una dinamica nello spazio delle hamiltoniane. Una mappa di coarse-graining elimina le fluttuazioni tra il passo reticolare \(a\) e \(ba\) e riscala le lunghezze di \(b\); i sistemi critici fluiscono verso punti fissi, e la mappa linearizzata in un punto fisso dà gli esponenti. Le cinque figure che seguono calcolano questi flussi: decimazione esatta e ricorsione di Migdal–Kadanoff, spin a blocchi su configurazioni Monte Carlo del modello di Ising 2D, trasformazione linearizzata misurata con il Monte Carlo, punto fisso di Wilson–Fisher della teoria \(\phi^4\) e scaling di taglia finita.</p>
+  <div class="eq">\[
+  e^{-\mathcal H'[\sigma']+N'g}=\sum_{\sigma}\prod_{B}P\big(\sigma'_B\,\big|\,\{\sigma_i\}_{i\in B}\big)\,e^{-\mathcal H[\sigma]},\qquad \sum_{\sigma'_B}P=1,\qquad \mathcal H=-\sum_\alpha K_\alpha S_\alpha
+  \]</div>
+  <p data-l="en">The weights \(P\) assign a block spin \(\sigma'_B\) to each block of \(b^d\) sites. Because they are normalized, \(Z'=Z\) and the free energy per site obeys \(f(K)=g(K)+b^{-d}f(K')\). The couplings map as \(K'=R_b(K)\), with \(R_bR_{b'}=R_{bb'}\), and the correlation length as \(\xi(K')=\xi(K)/b\). At a fixed point \(K^*\) the correlation length is therefore \(0\) or \(\infty\). Linearizing, \(K'_\alpha-K^*_\alpha=\sum_\beta T_{\alpha\beta}(K_\beta-K^*_\beta)\), and the left eigenvectors of \(T\) define scaling fields that transform multiplicatively, \(u_i'=b^{y_i}u_i\): relevant for \(y_i>0\), irrelevant for \(y_i\lt 0\). The singular part of the free energy and the correlation length are then generalized homogeneous functions,</p>
+  <p data-l="it">I pesi \(P\) assegnano uno spin di blocco \(\sigma'_B\) a ogni blocco di \(b^d\) siti. Poiché sono normalizzati, \(Z'=Z\) e l'energia libera per sito soddisfa \(f(K)=g(K)+b^{-d}f(K')\). Gli accoppiamenti si trasformano come \(K'=R_b(K)\), con \(R_bR_{b'}=R_{bb'}\), e la lunghezza di correlazione come \(\xi(K')=\xi(K)/b\). In un punto fisso \(K^*\) la lunghezza di correlazione è quindi \(0\) o \(\infty\). Linearizzando, \(K'_\alpha-K^*_\alpha=\sum_\beta T_{\alpha\beta}(K_\beta-K^*_\beta)\), e gli autovettori sinistri di \(T\) definiscono campi di scala che si trasformano in modo moltiplicativo, \(u_i'=b^{y_i}u_i\): rilevanti per \(y_i>0\), irrilevanti per \(y_i\lt 0\). La parte singolare dell'energia libera e la lunghezza di correlazione sono allora funzioni omogenee generalizzate,</p>
+  <div class="eq">\[
+  f_s(u_t,u_h,u_3,\dots)=b^{-d}f_s\big(b^{y_t}u_t,b^{y_h}u_h,b^{y_3}u_3,\dots\big),\qquad \xi(u_t,u_h,\dots)=b\,\xi\big(b^{y_t}u_t,b^{y_h}u_h,\dots\big),
+  \]</div>
+  <div class="eq">\[
+  \nu=\frac1{y_t},\quad \alpha=2-\frac d{y_t},\quad \beta=\frac{d-y_h}{y_t},\quad \gamma=\frac{2y_h-d}{y_t},\quad \delta=\frac{y_h}{d-y_h},\quad \eta=d+2-2y_h .
+  \]</div>
+  <p data-l="en">Choosing \(b=|u_t|^{-1/y_t}\) gives every exponent in terms of two numbers; the irrelevant fields only produce corrections to scaling, and systems that flow to the same fixed point share the same exponents. This is universality. For the 2D Ising model Onsager's solution gives \(y_t=1\) and \(y_h=15/8\) (\(\nu=1\), \(\eta=1/4\), \(\beta=1/8\), \(\gamma=7/4\)), with \(K_c=\tfrac12\ln(1+\sqrt2)\approx0.4407\), \(T_c\approx2.2692\). Units: \(J=k_B=1\), lattice spacing \(a=1\).</p>
+  <p data-l="it">Scegliendo \(b=|u_t|^{-1/y_t}\) ogni esponente si esprime in termini di due numeri; i campi irrilevanti producono solo correzioni allo scaling, e i sistemi che fluiscono verso lo stesso punto fisso hanno gli stessi esponenti. Questa è l'universalità. Per il modello di Ising 2D la soluzione di Onsager dà \(y_t=1\) e \(y_h=15/8\) (\(\nu=1\), \(\eta=1/4\), \(\beta=1/8\), \(\gamma=7/4\)), con \(K_c=\tfrac12\ln(1+\sqrt2)\approx0.4407\), \(T_c\approx2.2692\). Unità: \(J=k_B=1\), passo reticolare \(a=1\).</p>
+  <div class="keys">
+    <div><b><span data-l="en">§1 Decimation</span><span data-l="it">§1 Decimazione</span></b><span data-l="en">Exact in 1D; Migdal–Kadanoff for any \(d\).</span><span data-l="it">Esatta in 1D; Migdal–Kadanoff per ogni \(d\).</span></div>
+    <div><b><span data-l="en">§2 Block spins</span><span data-l="it">§2 Spin a blocchi</span></b><span data-l="en">Majority rule on 2D Ising configurations.</span><span data-l="it">Regola di maggioranza su configurazioni di Ising 2D.</span></div>
+    <div><b><span data-l="en">§3 Monte Carlo RG</span><span data-l="it">§3 RG Monte Carlo</span></b><span data-l="en">\(y_t\) and \(y_h\) from correlation functions.</span><span data-l="it">\(y_t\) e \(y_h\) dalle funzioni di correlazione.</span></div>
+    <div><b><span data-l="en">§4 Wilson–Fisher</span><span data-l="it">§4 Wilson–Fisher</span></b><span data-l="en">One-loop flow of \(\phi^4\) in \(d=4-\varepsilon\).</span><span data-l="it">Flusso a un loop di \(\phi^4\) in \(d=4-\varepsilon\).</span></div>
+    <div><b><span data-l="en">§5 Finite-size scaling</span><span data-l="it">§5 Scaling di taglia finita</span></b><span data-l="en">Binder crossings and data collapse.</span><span data-l="it">Incroci di Binder e collasso dei dati.</span></div>
+  </div>
+</header>
+
+<!-- §1 -->
+<section id="sec1">
+  <h2><span class="n">§1</span><span data-l="en">Decimation: exact in one dimension, approximate above</span><span data-l="it">Decimazione: esatta in una dimensione, approssimata sopra</span></h2>
+  <div class="prose" data-l="en">
+    <p>Decimation sums exactly over a subset of the spins. In one dimension, with \(\mathcal H=-\sum_i\big[K\sigma_i\sigma_{i+1}+\tfrac h2(\sigma_i+\sigma_{i+1})\big]\), summing over all spins but one in every \(b\) replaces the transfer matrix by its \(b\)-th power:</p>
+    <div class="eq">\[ \mathbb T=\begin{pmatrix}e^{K+h}&e^{-K}\\ e^{-K}&e^{K-h}\end{pmatrix},\qquad \mathbb T^{\,b}=c\begin{pmatrix}e^{K'+h'}&e^{-K'}\\ e^{-K'}&e^{K'-h'}\end{pmatrix},\qquad \tanh K'=(\tanh K)^b\;\;(h=0). \]</div>
+    <p>The correlation length, \(\xi^{-1}=\ln(\lambda_+/\lambda_-)\) from the eigenvalues of \(\mathbb T\), is divided exactly by \(b\). The fixed points are the line \(K=0\) (any \(h\)) and the zero-temperature point \(K=\infty,\ h=0\), which is unstable: there is no transition at \(T>0\).</p>
+    <p>In \(d\ge2\) decimation generates longer-range and multispin couplings at every step and must be truncated. The Migdal–Kadanoff recursion is the simplest truncation, and an uncontrolled one: first move the bonds inside each cell of side \(b\) onto lines, which multiplies the coupling by \(b^{d-1}\), then decimate the resulting one-dimensional chains,</p>
+    <div class="eq">\[ K'=R_b(K)=\operatorname{artanh}\!\big[\tanh^{b}\big(b^{\,d-1}K\big)\big],\qquad \lambda=R_b'(K^*)=b^{\,y_t}. \]</div>
+    <p>It is exact on hierarchical lattices and defines a recursion for any real \(d\). For \(d>1\) it has a nontrivial fixed point. In \(d=2\) with \(b=2\) it gives \(K^*=0.3047\) and \(\nu=1.338\), against the exact \(0.4407\) and \(1\), and the result depends on \(b\). As \(d\to1\), \(K^*\to\infty\) and \(y_t\to0\): the transition disappears at the lower critical dimension.</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>La decimazione somma esattamente su un sottoinsieme degli spin. In una dimensione, con \(\mathcal H=-\sum_i\big[K\sigma_i\sigma_{i+1}+\tfrac h2(\sigma_i+\sigma_{i+1})\big]\), sommare su tutti gli spin tranne uno ogni \(b\) sostituisce la matrice di trasferimento con la sua potenza \(b\)-esima:</p>
+    <div class="eq">\[ \mathbb T=\begin{pmatrix}e^{K+h}&e^{-K}\\ e^{-K}&e^{K-h}\end{pmatrix},\qquad \mathbb T^{\,b}=c\begin{pmatrix}e^{K'+h'}&e^{-K'}\\ e^{-K'}&e^{K'-h'}\end{pmatrix},\qquad \tanh K'=(\tanh K)^b\;\;(h=0). \]</div>
+    <p>La lunghezza di correlazione, \(\xi^{-1}=\ln(\lambda_+/\lambda_-)\) dagli autovalori di \(\mathbb T\), è divisa esattamente per \(b\). I punti fissi sono la retta \(K=0\) (per ogni \(h\)) e il punto a temperatura zero \(K=\infty,\ h=0\), che è instabile: non c'è transizione a \(T>0\).</p>
+    <p>In \(d\ge2\) la decimazione genera a ogni passo accoppiamenti a più lungo raggio e a più spin, e va troncata. La ricorsione di Migdal–Kadanoff è il troncamento più semplice, e non controllato: prima si spostano i legami di ogni cella di lato \(b\) su delle linee, il che moltiplica l'accoppiamento per \(b^{d-1}\), poi si decimano le catene unidimensionali risultanti,</p>
+    <div class="eq">\[ K'=R_b(K)=\operatorname{artanh}\!\big[\tanh^{b}\big(b^{\,d-1}K\big)\big],\qquad \lambda=R_b'(K^*)=b^{\,y_t}. \]</div>
+    <p>È esatta sui reticoli gerarchici e definisce una ricorsione per ogni \(d\) reale. Per \(d>1\) ha un punto fisso non banale. In \(d=2\) con \(b=2\) dà \(K^*=0.3047\) e \(\nu=1.338\), contro i valori esatti \(0.4407\) e \(1\), e il risultato dipende da \(b\). Per \(d\to1\), \(K^*\to\infty\) e \(y_t\to0\): la transizione scompare alla dimensione critica inferiore.</p>
+  </div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">Migdal–Kadanoff map K → K′ and its iteration</span><span data-l="it">Mappa di Migdal–Kadanoff K → K′ e sua iterazione</span></h3>
+        <div class="cv grow" style="min-height:380px"><canvas id="c1a" aria-label="Cobweb diagram of the Migdal-Kadanoff recursion"></canvas></div>
+        <div class="legend"><span class="l-acc"><i></i>R_b(K)</span><span class="l-mut"><i class="dash"></i>K′ = K</span><span class="l-hot"><i></i><span data-l="en">fixed point and slope λ</span><span data-l="it">punto fisso e pendenza λ</span></span><span class="l-fg"><i></i><span data-l="en">iteration from K₀</span><span data-l="it">iterazione da K₀</span></span></div>
+      </div>
+      <div class="col">
+        <div class="pane">
+          <h3><span data-l="en"><span class="nc">ν = 1/y_t</span> of the recursion versus <span class="nc">d</span></span><span data-l="it"><span class="nc">ν = 1/y_t</span> della ricorsione in funzione di <span class="nc">d</span></span></h3>
+          <div class="cv" style="height:190px"><canvas id="c1b" aria-label="Correlation-length exponent of the Migdal-Kadanoff recursion versus dimension"></canvas></div>
+          <div class="legend"><span class="l-acc"><i></i>Migdal–Kadanoff</span><span class="l-fg"><span data-l="en">○ Ising lattice values</span><span data-l="it">○ valori sul reticolo di Ising</span></span></div>
+        </div>
+        <div class="pane">
+          <h3><span data-l="en">Exact decimation in <span class="nc">d = 1</span>: flow of <span class="nc">(tanh K, tanh h)</span></span><span data-l="it">Decimazione esatta in <span class="nc">d = 1</span>: flusso di <span class="nc">(tanh K, tanh h)</span></span></h3>
+          <div class="cv" style="height:220px"><canvas id="c1c" aria-label="Exact flow of the one-dimensional Ising chain under decimation"></canvas></div>
+          <div class="legend"><span class="l-teal"><i></i><span data-l="en">fixed line K = 0</span><span data-l="it">retta fissa K = 0</span></span><span class="l-mut"><span data-l="en">click to start a flow</span><span data-l="it">clic per avviare un flusso</span></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="d1"><span class="row"><span><span data-l="en">dimension d</span><span data-l="it">dimensione d</span></span><output for="d1" id="o_d1"></output></span><input type="range" id="d1" min="1" max="4" step="0.05" value="2"></label>
+      <label for="b1"><span class="row"><span><span data-l="en">rescaling factor b</span><span data-l="it">fattore di riscala b</span></span></span>
+        <select id="b1"><option selected>2</option><option>3</option></select></label>
+      <label for="k1"><span class="row"><span><span data-l="en">starting coupling K₀</span><span data-l="it">accoppiamento iniziale K₀</span></span><output for="k1" id="o_k1"></output></span><input type="range" id="k1" min="0.02" max="1.5" step="0.002" value="0.32"></label>
+    </div>
+    <dl class="ro" id="r1"></dl>
+    <p class="cap" data-l="en">Starting just above K* the iteration runs off to K = ∞ (ordered), just below it to K = 0 (disordered); the number of steps needed to leave the neighbourhood of K* grows as ln|K₀ − K*|/ln λ, which is ξ ∝ |K₀ − K*|^(−ν). In the d = 1 panel every trajectory ends on the line K = 0, and the readouts check that each step divides ξ by exactly b, also at h ≠ 0.</p>
+    <p class="cap" data-l="it">Partendo appena sopra K* l'iterazione fugge verso K = ∞ (ordinato), appena sotto verso K = 0 (disordinato); il numero di passi necessari per lasciare l'intorno di K* cresce come ln|K₀ − K*|/ln λ, cioè ξ ∝ |K₀ − K*|^(−ν). Nel pannello d = 1 ogni traiettoria termina sulla retta K = 0, e le letture verificano che ogni passo divide ξ esattamente per b, anche con h ≠ 0.</p>
+  </div>
+</section>
+
+<!-- §2 -->
+<section id="sec2">
+  <h2><span class="n">§2</span><span data-l="en">Block spins on the 2D Ising model</span><span data-l="it">Spin a blocchi sul modello di Ising 2D</span></h2>
+  <div class="prose" data-l="en">
+    <p>Kadanoff's block-spin construction coarse-grains configurations directly. The lattice is divided into \(3\times3\) blocks and each block takes the sign of its total spin, \(P(\sigma'_B|\sigma)=\delta\big(\sigma'_B,\operatorname{sgn}\sum_{i\in B}\sigma_i\big)\); with nine spins there are no ties. Applied to equilibrium configurations at coupling \(K\), the blocked configurations are distributed according to \(\mathcal H'=R_3(\mathcal H)\). \(\mathcal H'\) is not known in closed form, but it can be sampled, and each step divides \(\xi\) by 3. Above \(T_c\) the block spins become uncorrelated (flow to \(K=0\)); below \(T_c\) they become uniform (flow to \(K=\infty\)); at \(T_c\) the Hamiltonian flows to a fixed point \(\mathcal H^*\) and the block configurations stay statistically similar, up to the finite size of the lattice: level \(n\) has only \(243/3^n\) sites per side, and a critical system that small is visibly magnetized. The configurations are generated with Wolff cluster updates on a \(243\times243\) periodic lattice, which avoid critical slowing down.</p>
+    <p>A simple measure of the flow is the nearest-neighbour correlation of the block spins at level \(n\), \(G_n=\langle\sigma'_i\sigma'_{i+\hat x}\rangle\). Comparing a lattice of side 243 blocked \(n\) times with one of side 81 blocked \(n-1\) times compares \(\mathcal H^{(n)}\) and \(\mathcal H^{(n-1)}\) on lattices of the same size, so that finite-size effects cancel to leading order (Swendsen 1979). The two agree only where the flow is stationary, so their crossing temperatures \(T_n\) estimate \(T_c\), up to the irrelevant couplings that have not yet died out at small \(n\) and to the statistical noise on the smallest lattices.</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>La costruzione a spin di blocco di Kadanoff fa il coarse-graining direttamente sulle configurazioni. Il reticolo è diviso in blocchi \(3\times3\) e ogni blocco prende il segno del suo spin totale, \(P(\sigma'_B|\sigma)=\delta\big(\sigma'_B,\operatorname{sgn}\sum_{i\in B}\sigma_i\big)\); con nove spin non ci sono pareggi. Applicata a configurazioni di equilibrio con accoppiamento \(K\), le configurazioni a blocchi sono distribuite secondo \(\mathcal H'=R_3(\mathcal H)\). \(\mathcal H'\) non è noto in forma chiusa, ma si può campionare, e ogni passo divide \(\xi\) per 3. Sopra \(T_c\) gli spin di blocco diventano scorrelati (flusso verso \(K=0\)); sotto \(T_c\) diventano uniformi (flusso verso \(K=\infty\)); a \(T_c\) l'hamiltoniana fluisce verso un punto fisso \(\mathcal H^*\) e le configurazioni a blocchi restano statisticamente simili, a meno della taglia finita del reticolo: il livello \(n\) ha solo \(243/3^n\) siti per lato, e un sistema critico così piccolo è visibilmente magnetizzato. Le configurazioni sono generate con aggiornamenti a cluster di Wolff su un reticolo periodico \(243\times243\), che evitano il rallentamento critico.</p>
+    <p>Una misura semplice del flusso è la correlazione tra primi vicini degli spin di blocco al livello \(n\), \(G_n=\langle\sigma'_i\sigma'_{i+\hat x}\rangle\). Confrontare un reticolo di lato 243 bloccato \(n\) volte con uno di lato 81 bloccato \(n-1\) volte confronta \(\mathcal H^{(n)}\) e \(\mathcal H^{(n-1)}\) su reticoli della stessa taglia, così che gli effetti di taglia finita si cancellano all'ordine dominante (Swendsen 1979). I due coincidono solo dove il flusso è stazionario, quindi le loro temperature di incrocio \(T_n\) stimano \(T_c\), a meno degli accoppiamenti irrilevanti non ancora estinti a \(n\) piccolo e del rumore statistico sui reticoli più piccoli.</p>
+  </div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">One configuration and its block spins, levels <span class="nc">n = 0 … 3</span></span><span data-l="it">Una configurazione e i suoi spin di blocco, livelli <span class="nc">n = 0 … 3</span></span></h3>
+        <div class="cv sq"><canvas id="c2a" aria-label="Ising configuration and three levels of majority-rule block spins"></canvas></div>
+      </div>
+      <div class="col">
+        <div class="pane">
+          <h3><span data-l="en">G at equal lattice size: L = 243 at level <span class="nc">n</span>, L = 81 at <span class="nc">n − 1</span></span><span data-l="it">G a parità di taglia: L = 243 al livello <span class="nc">n</span>, L = 81 a <span class="nc">n − 1</span></span></h3>
+          <div class="cv" style="height:230px"><canvas id="c2b" aria-label="Nearest-neighbour correlation of block spins versus temperature"></canvas></div>
+          <div class="legend" id="lg2"></div>
+        </div>
+        <div class="pane">
+          <h3><span data-l="en">Flow at the current T: <span class="nc">G_n</span> and <span class="nc">⟨|m_n|⟩</span> versus <span class="nc">n</span></span><span data-l="it">Flusso alla T corrente: <span class="nc">G_n</span> e <span class="nc">⟨|m_n|⟩</span> in funzione di <span class="nc">n</span></span></h3>
+          <div class="cv" style="height:170px"><canvas id="c2c" aria-label="Block-spin correlation and magnetization versus blocking level"></canvas></div>
+          <div class="legend"><span class="l-acc"><i></i>G_n</span><span class="l-hot"><i></i>⟨|m_n|⟩</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="t2"><span class="row"><span><span data-l="en">temperature T</span><span data-l="it">temperatura T</span></span><output for="t2" id="o_t2"></output></span><input type="range" id="t2" min="1.6" max="3.4" step="0.01" value="2.27"></label>
+      <div class="btns"><button id="b2c" type="button">T = T_c</button><button id="b2r" type="button" class="on"><span data-l="en">Running</span><span data-l="it">In esecuzione</span></button></div>
+      <div class="btns"><span class="stat" id="st2"></span></div>
+    </div>
+    <dl class="ro" id="r2"></dl>
+    <p class="cap" data-l="en">The images are shown with the sign that makes the total magnetization positive, since the two signs are equivalent. Move T away from T_c by a few per cent: after two or three blockings the picture becomes noise or a uniform colour. The temperature scan on the right runs once, in the background, with 160 configurations of the 243 lattice and 480 of the 81 lattice per temperature; G₃ lives on a 9 × 9 lattice and is the noisiest.</p>
+    <p class="cap" data-l="it">Le immagini sono mostrate con il segno che rende positiva la magnetizzazione totale, poiché i due segni sono equivalenti. Spostando T di qualche per cento da T_c, dopo due o tre blocchi l'immagine diventa rumore o un colore uniforme. La scansione in temperatura a destra viene eseguita una sola volta, in background, con 160 configurazioni del reticolo 243 e 480 del reticolo 81 per temperatura; G₃ vive su un reticolo 9 × 9 ed è la più rumorosa.</p>
+  </div>
+</section>
+
+<!-- §3 -->
+<section id="sec3">
+  <h2><span class="n">§3</span><span data-l="en">Monte Carlo renormalization group</span><span data-l="it">Gruppo di rinormalizzazione Monte Carlo</span></h2>
+  <div class="prose" data-l="en">
+    <p>Swendsen's method obtains the linearized transformation without ever writing \(\mathcal H'\). Expand the Hamiltonian at level \(n\) on a basis of operators, \(\mathcal H^{(n)}=-\sum_\alpha K^{(n)}_\alpha S^{(n)}_\alpha\), with \(S^{(n)}_\alpha\) sums over the lattice of products of block spins. The \(S^{(n)}\) are functions of the level-\((n-1)\) spins, so derivatives of expectation values with respect to couplings are connected correlation functions, and the chain rule gives a linear system for \(T^{(n)}_{\alpha\beta}=\partial K^{(n)}_\alpha/\partial K^{(n-1)}_\beta\):</p>
+    <div class="eq">\[ \frac{\partial\langle S^{(n)}_\gamma\rangle}{\partial K^{(n-1)}_\beta}=\sum_\alpha\frac{\partial\langle S^{(n)}_\gamma\rangle}{\partial K^{(n)}_\alpha}\,T^{(n)}_{\alpha\beta}\quad\Longrightarrow\quad \big\langle S^{(n)}_\gamma S^{(n-1)}_\beta\big\rangle_c=\sum_\alpha\big\langle S^{(n)}_\gamma S^{(n)}_\alpha\big\rangle_c\,T^{(n)}_{\alpha\beta}. \]</div>
+    <p>All the correlations are measured on the same configurations. At \(K_c\) the leading eigenvalue of \(T^{(n)}\) tends to \(b^{y_t}\) in the sector of operators even under \(\sigma\to-\sigma\), and to \(b^{y_h}\) in the odd sector. The figure uses four even operators (nearest neighbours, diagonal neighbours, neighbours at distance 2, plaquette) and three odd ones (single spin, three spins of a plaquette, three in a row), with \(b=3\) majority rule at the exact \(K_c\). The estimates must converge both in the number of operators kept, because the true \(\mathcal H^{(n)}\) has infinitely many couplings, and in the level \(n\), as \(\mathcal H^{(n)}\) approaches \(\mathcal H^*\). The lattice size limits \(n\): the last level is \(9\times9\).</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>Il metodo di Swendsen ottiene la trasformazione linearizzata senza mai scrivere \(\mathcal H'\). Si sviluppa l'hamiltoniana al livello \(n\) su una base di operatori, \(\mathcal H^{(n)}=-\sum_\alpha K^{(n)}_\alpha S^{(n)}_\alpha\), con \(S^{(n)}_\alpha\) somme sul reticolo di prodotti di spin di blocco. Le \(S^{(n)}\) sono funzioni degli spin del livello \(n-1\), quindi le derivate dei valori medi rispetto agli accoppiamenti sono funzioni di correlazione connesse, e la regola della catena dà un sistema lineare per \(T^{(n)}_{\alpha\beta}=\partial K^{(n)}_\alpha/\partial K^{(n-1)}_\beta\):</p>
+    <div class="eq">\[ \frac{\partial\langle S^{(n)}_\gamma\rangle}{\partial K^{(n-1)}_\beta}=\sum_\alpha\frac{\partial\langle S^{(n)}_\gamma\rangle}{\partial K^{(n)}_\alpha}\,T^{(n)}_{\alpha\beta}\quad\Longrightarrow\quad \big\langle S^{(n)}_\gamma S^{(n-1)}_\beta\big\rangle_c=\sum_\alpha\big\langle S^{(n)}_\gamma S^{(n)}_\alpha\big\rangle_c\,T^{(n)}_{\alpha\beta}. \]</div>
+    <p>Tutte le correlazioni sono misurate sulle stesse configurazioni. A \(K_c\) l'autovalore dominante di \(T^{(n)}\) tende a \(b^{y_t}\) nel settore degli operatori pari sotto \(\sigma\to-\sigma\), e a \(b^{y_h}\) nel settore dispari. La figura usa quattro operatori pari (primi vicini, vicini diagonali, vicini a distanza 2, plachetta) e tre dispari (spin singolo, tre spin di una plachetta, tre in fila), con regola di maggioranza \(b=3\) al \(K_c\) esatto. Le stime devono convergere sia nel numero di operatori, perché la vera \(\mathcal H^{(n)}\) ha infiniti accoppiamenti, sia nel livello \(n\), man mano che \(\mathcal H^{(n)}\) si avvicina a \(\mathcal H^*\). La taglia del reticolo limita \(n\): l'ultimo livello è \(9\times9\).</p>
+  </div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">Running estimates of <span class="nc">y_t</span> and <span class="nc">y_h</span>, all operators</span><span data-l="it">Stime progressive di <span class="nc">y_t</span> e <span class="nc">y_h</span>, tutti gli operatori</span></h3>
+        <div class="cv grow" style="min-height:380px"><canvas id="c3a" aria-label="Running estimates of the thermal and magnetic eigenvalue exponents"></canvas></div>
+        <div class="legend" id="lg3"></div>
+      </div>
+      <div class="col">
+        <div class="pane">
+          <h3><span data-l="en"><span class="nc">y_t</span> versus <span class="nc">n</span>umber of even operators</span><span data-l="it"><span class="nc">y_t</span> in funzione del numero di operatori pari</span></h3>
+          <div class="cv" style="height:190px"><canvas id="c3b" aria-label="Thermal exponent versus truncation"></canvas></div>
+        </div>
+        <div class="pane">
+          <h3><span data-l="en"><span class="nc">y_h</span> versus <span class="nc">n</span>umber of odd operators</span><span data-l="it"><span class="nc">y_h</span> in funzione del numero di operatori dispari</span></h3>
+          <div class="cv" style="height:190px"><canvas id="c3c" aria-label="Magnetic exponent versus truncation"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="L3"><span class="row"><span><span data-l="en">lattice L</span><span data-l="it">reticolo L</span></span></span>
+        <select id="L3"><option selected value="81">81 (n = 1, 2)</option><option value="243">243 (n = 1, 2, 3)</option></select></label>
+      <div class="btns"><button id="b3r" type="button" class="on"><span data-l="en">Running</span><span data-l="it">In esecuzione</span></button><button id="b3x" type="button"><span data-l="en">Restart</span><span data-l="it">Riavvia</span></button></div>
+      <div class="btns"><span class="stat" id="st3"></span></div>
+    </div>
+    <dl class="ro" id="r3"></dl>
+    <p class="cap" data-l="en">One sample is a fixed number of Wolff clusters, L²/⟨C⟩ with the mean cluster size ⟨C⟩ measured after thermalization; stopping instead when L² spins have been flipped would make the sampling times depend on the cluster sizes and bias the averages. Error bars are jackknife errors over 20 consecutive blocks of samples. The simulation runs only while this section is on screen and stops after 2·10⁵ samples. Expected values: y_t = 1 (λ_t = 3), y_h = 15/8 (λ_h = 3^(15/8) ≈ 7.83).</p>
+    <p class="cap" data-l="it">Un campione è un numero fisso di cluster di Wolff, L²/⟨C⟩ con la taglia media dei cluster ⟨C⟩ misurata dopo la termalizzazione; fermarsi invece quando L² spin sono stati invertiti renderebbe i tempi di campionamento dipendenti dalla taglia dei cluster e distorcerebbe le medie. Le barre d'errore sono errori jackknife su 20 blocchi consecutivi di campioni. La simulazione procede solo mentre questa sezione è sullo schermo e si ferma dopo 2·10⁵ campioni. Valori attesi: y_t = 1 (λ_t = 3), y_h = 15/8 (λ_h = 3^(15/8) ≈ 7.83).</p>
+  </div>
+</section>
+
+<!-- §4 -->
+<section id="sec4">
+  <h2><span class="n">§4</span><span data-l="en">The Wilson–Fisher fixed point</span><span data-l="it">Il punto fisso di Wilson–Fisher</span></h2>
+  <div class="prose" data-l="en">
+    <p>Wilson's momentum-shell renormalization group works in the continuum, with the Landau–Ginzburg–Wilson Hamiltonian for an \(n\)-component field,</p>
+    <div class="eq">\[ \mathcal H=\int d^dx\,\Big[\tfrac12(\nabla\boldsymbol\phi)^2+\tfrac t2\,\boldsymbol\phi^2+u\,(\boldsymbol\phi^2)^2\Big]. \]</div>
+    <p>Integrating out the modes with \(\Lambda/b\lt|q|\lt\Lambda\) and rescaling \(x\to bx\), \(\boldsymbol\phi\to b^{1-d/2}\boldsymbol\phi\) (\(\eta=0\) at this order) gives, at one loop and for \(b=e^{\delta l}\),</p>
+    <div class="eq">\[ \frac{dt}{dl}=2t+a\,g\,(1-t),\qquad \frac{dg}{dl}=\varepsilon g-g^2,\qquad a=\frac{n+2}{n+8},\quad \varepsilon=4-d, \]</div>
+    <p>in units \(\Lambda=1\), with \(g=4(n+8)K_d\,u\) and \(K_d=S_d/(2\pi)^d\). The shell integrals produce \(g/(1+t)\) and \(g^2/(1+t)^2\); since \(t^*\) and \(g^*\) are both \(O(\varepsilon)\), they are expanded here to the order that fixes the exponents at \(O(\varepsilon)\). For \(d>4\) the Gaussian fixed point \((0,0)\), with eigenvalues \(2\) and \(\varepsilon\), is stable in \(g\) and the mean-field exponents are exact. For \(d\lt4\) the quartic coupling becomes relevant and critical trajectories flow to the Wilson–Fisher fixed point,</p>
+    <div class="eq">\[ t^*=-\frac{a\varepsilon}{2-a\varepsilon},\qquad g^*=\varepsilon,\qquad y_t=2-a\varepsilon,\qquad y_u=-\varepsilon, \]</div>
+    <p>with one relevant and one irrelevant direction. These are the \(O(\varepsilon)\) exponents; the next order requires two loops, which also give \(\eta=O(\varepsilon^2)\) (Wilson 1972):</p>
+    <div class="eq">\[ \frac1\nu=2-\frac{n+2}{n+8}\,\varepsilon-\frac{(n+2)(13n+44)}{2(n+8)^3}\,\varepsilon^2+O(\varepsilon^3). \]</div>
+    <p>The series is asymptotic, but at \(\varepsilon=1\) the second order is already within 3% of the best estimates. As \(n\to\infty\) the first order is already exact, \(\nu=1/(d-2)\), the spherical-model result. The correlation length can also be read from the flow: \(\xi=e^{l^*}\), with \(l^*\) the scale at which \(t(l)\) reaches 1. The right-hand panel computes it for initial conditions at a distance \(\delta t\) from the critical line.</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>Il gruppo di rinormalizzazione di Wilson nel guscio di impulsi lavora nel continuo, con l'hamiltoniana di Landau–Ginzburg–Wilson per un campo a \(n\) componenti,</p>
+    <div class="eq">\[ \mathcal H=\int d^dx\,\Big[\tfrac12(\nabla\boldsymbol\phi)^2+\tfrac t2\,\boldsymbol\phi^2+u\,(\boldsymbol\phi^2)^2\Big]. \]</div>
+    <p>Integrando i modi con \(\Lambda/b\lt|q|\lt\Lambda\) e riscalando \(x\to bx\), \(\boldsymbol\phi\to b^{1-d/2}\boldsymbol\phi\) (\(\eta=0\) a quest'ordine) si ottiene, a un loop e per \(b=e^{\delta l}\),</p>
+    <div class="eq">\[ \frac{dt}{dl}=2t+a\,g\,(1-t),\qquad \frac{dg}{dl}=\varepsilon g-g^2,\qquad a=\frac{n+2}{n+8},\quad \varepsilon=4-d, \]</div>
+    <p>in unità \(\Lambda=1\), con \(g=4(n+8)K_d\,u\) e \(K_d=S_d/(2\pi)^d\). Gli integrali sul guscio producono \(g/(1+t)\) e \(g^2/(1+t)^2\); poiché \(t^*\) e \(g^*\) sono entrambi \(O(\varepsilon)\), qui sono sviluppati all'ordine che fissa gli esponenti a \(O(\varepsilon)\). Per \(d>4\) il punto fisso gaussiano \((0,0)\), con autovalori \(2\) e \(\varepsilon\), è stabile in \(g\) e gli esponenti di campo medio sono esatti. Per \(d\lt4\) l'accoppiamento quartico diventa rilevante e le traiettorie critiche fluiscono verso il punto fisso di Wilson–Fisher,</p>
+    <div class="eq">\[ t^*=-\frac{a\varepsilon}{2-a\varepsilon},\qquad g^*=\varepsilon,\qquad y_t=2-a\varepsilon,\qquad y_u=-\varepsilon, \]</div>
+    <p>con una direzione rilevante e una irrilevante. Questi sono gli esponenti a \(O(\varepsilon)\); l'ordine successivo richiede due loop, che danno anche \(\eta=O(\varepsilon^2)\) (Wilson 1972):</p>
+    <div class="eq">\[ \frac1\nu=2-\frac{n+2}{n+8}\,\varepsilon-\frac{(n+2)(13n+44)}{2(n+8)^3}\,\varepsilon^2+O(\varepsilon^3). \]</div>
+    <p>La serie è asintotica, ma a \(\varepsilon=1\) il secondo ordine è già entro il 3% dalle stime migliori. Per \(n\to\infty\) il primo ordine è già esatto, \(\nu=1/(d-2)\), il risultato del modello sferico. La lunghezza di correlazione si può leggere anche dal flusso: \(\xi=e^{l^*}\), con \(l^*\) la scala a cui \(t(l)\) raggiunge 1. Il pannello a destra la calcola per condizioni iniziali a distanza \(\delta t\) dalla linea critica.</p>
+  </div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">One-loop flow in the <span class="nc">(t, g)</span> plane</span><span data-l="it">Flusso a un loop nel piano <span class="nc">(t, g)</span></span></h3>
+        <div class="cv grow" style="min-height:400px"><canvas id="c4a" aria-label="Renormalization-group flow of the phi-four theory"></canvas></div>
+        <div class="legend"><span class="l-hot"><i></i><span data-l="en">critical line (stable manifold)</span><span data-l="it">linea critica (varietà stabile)</span></span><span class="l-acc"><i></i><span data-l="en">trajectory from the clicked point</span><span data-l="it">traiettoria dal punto cliccato</span></span><span class="l-mut"><span data-l="en">click to set the start</span><span data-l="it">clic per scegliere l'inizio</span></span></div>
+      </div>
+      <div class="col">
+        <div class="pane">
+          <h3><span data-l="en"><span class="nc">ν</span> versus <span class="nc">ε</span> for the selected <span class="nc">n</span></span><span data-l="it"><span class="nc">ν</span> in funzione di <span class="nc">ε</span> per il numero di componenti <span class="nc">n</span></span></h3>
+          <div class="cv" style="height:200px"><canvas id="c4b" aria-label="Correlation-length exponent versus epsilon"></canvas></div>
+          <div class="legend"><span class="l-hot"><i></i><span data-l="en">O(ε), from the flow</span><span data-l="it">O(ε), dal flusso</span></span><span class="l-acc"><i></i>O(ε²)</span><span class="l-fg"><span data-l="en">○ best estimates</span><span data-l="it">○ stime migliori</span></span></div>
+        </div>
+        <div class="pane">
+          <h3><span data-l="en"><span class="nc">log₁₀ ξ</span> versus <span class="nc">log₁₀ δt</span> at the clicked <span class="nc">g₀</span></span><span data-l="it"><span class="nc">log₁₀ ξ</span> in funzione di <span class="nc">log₁₀ δt</span> al <span class="nc">g₀</span> cliccato</span></h3>
+          <div class="cv" style="height:190px"><canvas id="c4c" aria-label="Correlation length from the flow versus distance from the critical line"></canvas></div>
+          <div class="legend"><span class="l-acc"><i></i><span data-l="en">from the flow</span><span data-l="it">dal flusso</span></span><span class="l-hot"><i class="dash"></i><span data-l="en">slope −ν (WF)</span><span data-l="it">pendenza −ν (WF)</span></span><span class="l-mut"><i class="dash"></i><span data-l="en">slope −1/2 (Gaussian)</span><span data-l="it">pendenza −1/2 (gaussiano)</span></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="e4"><span class="row"><span>ε = 4 − d</span><output for="e4" id="o_e4"></output></span><input type="range" id="e4" min="-0.5" max="2" step="0.01" value="1"></label>
+      <label for="n4"><span class="row"><span><span data-l="en">components n</span><span data-l="it">componenti n</span></span></span>
+        <select id="n4"><option value="1" selected>1 (Ising)</option><option value="2">2 (XY)</option><option value="3">3 (Heisenberg)</option><option value="4">4</option><option value="inf">∞</option></select></label>
+    </div>
+    <dl class="ro" id="r4"></dl>
+    <p class="cap" data-l="en">The default trajectory starts at small g₀, just above the critical line: it first follows the Gaussian fixed point, is drawn to Wilson–Fisher along the critical line, and leaves along the relevant direction. The same crossover appears in ξ: at small g₀ the effective slope is −1/2 far from the critical line and −ν = −1/(2 − aε) close to it. For ε &lt; 0 the Wilson–Fisher point moves to g &lt; 0 and the Gaussian point controls the transition.</p>
+    <p class="cap" data-l="it">La traiettoria predefinita parte da g₀ piccolo, appena sopra la linea critica: prima segue il punto fisso gaussiano, poi è attratta da Wilson–Fisher lungo la linea critica e se ne allontana lungo la direzione rilevante. Lo stesso crossover appare in ξ: a g₀ piccolo la pendenza effettiva è −1/2 lontano dalla linea critica e −ν = −1/(2 − aε) vicino a essa. Per ε &lt; 0 il punto di Wilson–Fisher si sposta a g &lt; 0 e la transizione è controllata dal punto gaussiano.</p>
+  </div>
+</section>
+
+<!-- §5 -->
+<section id="sec5">
+  <h2><span class="n">§5</span><span data-l="en">Finite-size scaling and data collapse</span><span data-l="it">Scaling di taglia finita e collasso dei dati</span></h2>
+  <div class="prose" data-l="en">
+    <p>In a finite system of side \(L\) the flow stops when the block size reaches \(L\): \(L^{-1}\) is one more relevant scaling field, with eigenvalue 1. Setting \(b=L\) in the homogeneity relations gives, with \(\tau=(T-T_c)/T_c\),</p>
+    <div class="eq">\[ \langle|m|\rangle=L^{-\beta/\nu}\,\mathcal M\big(\tau L^{1/\nu}\big),\qquad \chi=L^{\gamma/\nu}\,\mathcal X\big(\tau L^{1/\nu}\big),\qquad U_4=1-\frac{\langle m^4\rangle}{3\langle m^2\rangle^2}=\mathcal U\big(\tau L^{1/\nu}\big), \]</div>
+    <p>with universal scaling functions up to non-universal metric factors (Fisher and Barber 1972). The Binder cumulant has no prefactor, so the curves for different \(L\) cross at \(T_c\), at the universal value \(U^*=0.61069\) for periodic squares (Kamieniarz and Blöte 1993). Plotting \(L^{\beta/\nu}\langle|m|\rangle\) against \(\tau L^{1/\nu}\) with the right exponents collapses all sizes onto one curve, so fitting the collapse is a measurement of \(T_c\), \(\nu\) and \(\beta\). The figure simulates \(L=8,16,32,64\) with Wolff updates at 25 temperatures, \(|\tau|\le0.15\). The quality \(S\) is the mean squared distance of each point from the linear interpolation of every other size, in units of the combined statistical error (Houdayer and Hartmann 2004), computed in the window \(|\tau L^{1/\nu}|\le3\): \(S\approx1\) when the data collapse within errors.</p>
+    <p>With errors of a few tenths of a per cent, \(S\) at the exact exponents is well above 1 at these sizes. Corrections to scaling are larger than the statistical errors: the analytic background of the susceptibility, of relative order \(L^{-7/4}\) in two dimensions, and the nonlinear dependence of the scaling field on \(T\). A free fit absorbs them into effective exponents a few per cent away from the exact ones. This is the usual systematic error of collapse fits at small \(L\), and the reason precision studies add correction terms or go to larger sizes. The Binder crossings and the slopes at \(T_c\) are less affected.</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>In un sistema finito di lato \(L\) il flusso si ferma quando la taglia dei blocchi raggiunge \(L\): \(L^{-1}\) è un ulteriore campo di scala rilevante, con autovalore 1. Ponendo \(b=L\) nelle relazioni di omogeneità si ottiene, con \(\tau=(T-T_c)/T_c\),</p>
+    <div class="eq">\[ \langle|m|\rangle=L^{-\beta/\nu}\,\mathcal M\big(\tau L^{1/\nu}\big),\qquad \chi=L^{\gamma/\nu}\,\mathcal X\big(\tau L^{1/\nu}\big),\qquad U_4=1-\frac{\langle m^4\rangle}{3\langle m^2\rangle^2}=\mathcal U\big(\tau L^{1/\nu}\big), \]</div>
+    <p>con funzioni di scala universali a meno di fattori metrici non universali (Fisher e Barber 1972). Il cumulante di Binder non ha prefattore, quindi le curve per diversi \(L\) si incrociano a \(T_c\), al valore universale \(U^*=0.61069\) per quadrati periodici (Kamieniarz e Blöte 1993). Rappresentando \(L^{\beta/\nu}\langle|m|\rangle\) in funzione di \(\tau L^{1/\nu}\) con gli esponenti giusti, tutte le taglie collassano su un'unica curva, quindi il fit del collasso è una misura di \(T_c\), \(\nu\) e \(\beta\). La figura simula \(L=8,16,32,64\) con aggiornamenti di Wolff a 25 temperature, \(|\tau|\le0.15\). La qualità \(S\) è la distanza quadratica media di ogni punto dall'interpolazione lineare di ciascuna altra taglia, in unità dell'errore statistico combinato (Houdayer e Hartmann 2004), calcolata nella finestra \(|\tau L^{1/\nu}|\le3\): \(S\approx1\) quando i dati collassano entro gli errori.</p>
+    <p>Con errori di pochi decimi di punto percentuale, \(S\) agli esponenti esatti è ben sopra 1 a queste taglie. Le correzioni allo scaling superano gli errori statistici: il fondo analitico della suscettività, di ordine relativo \(L^{-7/4}\) in due dimensioni, e la dipendenza non lineare del campo di scala da \(T\). Un fit libero le assorbe in esponenti efficaci che differiscono di qualche per cento da quelli esatti. È l'errore sistematico abituale dei fit di collasso a \(L\) piccolo, ed è il motivo per cui gli studi di precisione aggiungono termini di correzione o passano a taglie maggiori. Gli incroci di Binder e le pendenze a \(T_c\) ne risentono meno.</p>
+  </div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">Collapse: <span class="nc">L^(β/ν) ⟨|m|⟩</span> versus <span class="nc">τ L^(1/ν)</span></span><span data-l="it">Collasso: <span class="nc">L^(β/ν) ⟨|m|⟩</span> in funzione di <span class="nc">τ L^(1/ν)</span></span></h3>
+        <div class="cv grow" style="min-height:380px"><canvas id="c5a" aria-label="Finite-size scaling collapse of the magnetization"></canvas></div>
+        <div class="legend" id="lg5"></div>
+      </div>
+      <div class="col">
+        <div class="pane">
+          <h3><span data-l="en">Binder cumulant <span class="nc">U₄(T)</span></span><span data-l="it">Cumulante di Binder <span class="nc">U₄(T)</span></span></h3>
+          <div class="cv" style="height:200px"><canvas id="c5b" aria-label="Binder cumulant versus temperature"></canvas></div>
+          <div class="legend"><span class="l-mut"><i class="dash"></i>U* = 0.61069</span><span class="l-fg"><i></i>T_c</span></div>
+        </div>
+        <div class="pane">
+          <h3><span data-l="en">At <span class="nc">T_c</span>: <span class="nc">ln[Q(L)/Q(8)]</span> versus <span class="nc">ln(L/8)</span></span><span data-l="it">A <span class="nc">T_c</span>: <span class="nc">ln[Q(L)/Q(8)]</span> in funzione di <span class="nc">ln(L/8)</span></span></h3>
+          <div class="cv" style="height:180px"><canvas id="c5c" aria-label="Susceptibility and magnetization at the critical temperature versus size"></canvas></div>
+          <div class="legend"><span class="l-acc"><i></i>Q = χ</span><span class="l-hot"><i></i>Q = ⟨|m|⟩</span><span class="l-mut"><i class="dash"></i><span data-l="en">slopes 7/4, −1/8</span><span data-l="it">pendenze 7/4, −1/8</span></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="tc5"><span class="row"><span>T_c</span><output for="tc5" id="o_tc5"></output></span><input type="range" id="tc5" min="2.2" max="2.34" step="0.0005" value="2.2692"></label>
+      <label for="nu5"><span class="row"><span>1/ν</span><output for="nu5" id="o_nu5"></output></span><input type="range" id="nu5" min="0.4" max="1.8" step="0.005" value="1"></label>
+      <label for="bn5"><span class="row"><span>β/ν</span><output for="bn5" id="o_bn5"></output></span><input type="range" id="bn5" min="0" max="0.4" step="0.0025" value="0.125"></label>
+      <label for="m5"><span class="row"><span><span data-l="en">samples per point</span><span data-l="it">campioni per punto</span></span></span>
+        <select id="m5"><option>400</option><option selected>1000</option><option>4000</option></select></label>
+      <div class="btns"><button id="b5f" type="button"><span data-l="en">Fit collapse</span><span data-l="it">Fit del collasso</span></button><button id="b5e" type="button"><span data-l="en">Exact values</span><span data-l="it">Valori esatti</span></button><button id="b5n" type="button"><span data-l="en">New run</span><span data-l="it">Nuova simulazione</span></button></div>
+      <div class="btns"><span class="stat" id="st5"></span></div>
+    </div>
+    <dl class="ro" id="r5"></dl>
+    <p class="cap" data-l="en">Move the sliders away from the exact values (T_c = 2.2692, 1/ν = 1, β/ν = 1/8) and S grows quickly; <b>Fit collapse</b> minimizes S with Nelder–Mead from the current values and returns the effective exponents of these sizes. Errors are batch errors over 10 batches per point. S and the fit use only the shaded scaling window |τ L^(1/ν)| ≤ 3: farther out, and above all for L = 8, corrections to scaling are larger than the statistical errors.</p>
+    <p class="cap" data-l="it">Allontanando i cursori dai valori esatti (T_c = 2.2692, 1/ν = 1, β/ν = 1/8) S cresce rapidamente; <b>Fit del collasso</b> minimizza S con Nelder–Mead a partire dai valori correnti e restituisce gli esponenti efficaci di queste taglie. Gli errori sono errori a lotti su 10 lotti per punto. S e il fit usano solo la finestra di scaling ombreggiata |τ L^(1/ν)| ≤ 3: più lontano, e soprattutto per L = 8, le correzioni allo scaling superano gli errori statistici.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span data-l="en">References</span><span data-l="it">Riferimenti</span></h2>
+  <ol class="refs">
+    <li>L. Onsager, Crystal statistics. I. A two-dimensional model with an order-disorder transition, Phys. Rev. 65, 117 (1944).</li>
+    <li>L. P. Kadanoff, Scaling laws for Ising models near T_c, Physics 2, 263 (1966).</li>
+    <li>K. G. Wilson, Renormalization group and critical phenomena. I and II, Phys. Rev. B 4, 3174 and 3184 (1971).</li>
+    <li>K. G. Wilson, M. E. Fisher, Critical exponents in 3.99 dimensions, Phys. Rev. Lett. 28, 240 (1972).</li>
+    <li>K. G. Wilson, Feynman-graph expansion for critical exponents, Phys. Rev. Lett. 28, 548 (1972).</li>
+    <li>M. E. Fisher, M. N. Barber, Scaling theory for finite-size effects in the critical region, Phys. Rev. Lett. 28, 1516 (1972).</li>
+    <li>K. G. Wilson, J. Kogut, The renormalization group and the ε expansion, Phys. Rep. 12, 75 (1974).</li>
+    <li>A. A. Migdal, Phase transitions in gauge and spin-lattice systems, Sov. Phys. JETP 42, 743 (1975).</li>
+    <li>L. P. Kadanoff, Notes on Migdal's recursion formulas, Ann. Phys. 100, 359 (1976).</li>
+    <li>R. H. Swendsen, Monte Carlo renormalization group, Phys. Rev. Lett. 42, 859 (1979).</li>
+    <li>K. Binder, Finite size scaling analysis of Ising model block distribution functions, Z. Phys. B 43, 119 (1981).</li>
+    <li>U. Wolff, Collective Monte Carlo updating for spin systems, Phys. Rev. Lett. 62, 361 (1989).</li>
+    <li>G. Kamieniarz, H. W. J. Blöte, Universal ratio of magnetization moments in two-dimensional Ising models, J. Phys. A 26, 201 (1993).</li>
+    <li>A. Pelissetto, E. Vicari, Critical phenomena and renormalization-group theory, Phys. Rep. 368, 549 (2002).</li>
+    <li>J. Houdayer, A. K. Hartmann, Low-temperature behavior of two-dimensional Gaussian Ising spin glasses, Phys. Rev. B 70, 014418 (2004).</li>
+    <li>F. Kos, D. Poland, D. Simmons-Duffin, A. Vichi, Precision islands in the Ising and O(N) models, JHEP 08 (2016) 036.</li>
+  </ol>
+  <footer><span data-l="en">Units: J = k_B = 1, lattice spacing 1; in §4 the cutoff Λ = 1. All computations run in the browser.</span><span data-l="it">Unità: J = k_B = 1, passo reticolare 1; nel §4 il cutoff Λ = 1. Tutti i calcoli sono eseguiti nel browser.</span></footer>
+</section>
+
+</div>
+
+<script>
+(() => {
+'use strict';
+const TAU = Math.PI * 2, PI = Math.PI, LN10 = Math.LN10;
+const MONO = '"IBM Plex Mono", ui-monospace, Menlo, monospace';
+const $ = id => document.getElementById(id);
+let P = {};
+function readPal() {
+  const s = getComputedStyle(document.documentElement), g = n => s.getPropertyValue(n).trim();
+  P = { bg: g('--bg'), panel: g('--panel'), fg: g('--fg'), mut: g('--muted'), rule: g('--rule'), grid: g('--grid'),
+        acc: g('--accent'), hot: g('--hot'), teal: g('--teal') };
+}
+const mfmt = (v, d = 3) => (Number.isFinite(v) ? v.toFixed(d) : '—').replace('-', '−');
+const pm = (v, e, d = 3) => Number.isFinite(v) ? (Number.isFinite(e) ? `${mfmt(v, d)} ± ${mfmt(e, d)}` : mfmt(v, d)) : '…';
+
+function fit(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  return { ctx, w, h };
+}
+function ticks(a, b, n) {
+  const span = b - a; if (!(span > 0)) return [a];
+  const s0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(s0))), r = s0 / mag;
+  const step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag;
+  const out = []; for (let v = Math.ceil(a / step - 1e-9) * step; v <= b + 1e-9 * span; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+function tfmt(v) {
+  if (Math.abs(v) < 1e-12) return '0';
+  const a = Math.abs(v); let s = (a >= 1e4 || a < 1e-3) ? v.toExponential(0) : String(+v.toPrecision(3));
+  return s.replace('-', '−');
+}
+function frame(ctx, b, xr, yr, o = {}) {
+  const X = v => b.x + (v - xr[0]) / (xr[1] - xr[0]) * b.w;
+  const Y = v => b.y + b.h - (v - yr[0]) / (yr[1] - yr[0]) * b.h;
+  ctx.save();
+  ctx.lineWidth = 1; ctx.font = '10.5px ' + MONO; ctx.fillStyle = P.mut;
+  const xt = o.xt || ticks(xr[0], xr[1], o.nx || 5), yt = o.yt || ticks(yr[0], yr[1], o.ny || 4);
+  const fx = o.fx || tfmt, fy = o.fy || tfmt;
+  ctx.strokeStyle = P.grid;
+  for (const v of xt) { const px = Math.round(X(v)) + .5; if (px < b.x - 1 || px > b.x + b.w + 1) continue;
+    ctx.beginPath(); ctx.moveTo(px, b.y); ctx.lineTo(px, b.y + b.h); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(fx(v), px, b.y + b.h + 4); }
+  for (const v of yt) { const py = Math.round(Y(v)) + .5; if (py < b.y - 1 || py > b.y + b.h + 1) continue;
+    ctx.beginPath(); ctx.moveTo(b.x, py); ctx.lineTo(b.x + b.w, py); ctx.stroke();
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(fy(v), b.x - 5, py); }
+  ctx.strokeStyle = P.rule; ctx.strokeRect(b.x + .5, b.y + .5, b.w - 1, b.h - 1);
+  ctx.fillStyle = P.mut; ctx.font = 'italic 11.5px ' + MONO;
+  if (o.xl) { ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText(o.xl, b.x + b.w, b.y + b.h + 17); }
+  if (o.yl) { ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(o.yl, b.x + 5, b.y + 4); }
+  ctx.restore();
+  return { X, Y, b, xr, yr };
+}
+function clip(ctx, b) { ctx.save(); ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip(); }
+function poly(ctx, f, xs, ys, col, lw = 1.6, dash) {
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash);
+  ctx.beginPath(); let on = false;
+  for (let i = 0; i < xs.length; i++) { const y = ys[i]; if (!Number.isFinite(y) || !Number.isFinite(xs[i])) { on = false; continue; }
+    const px = f.X(xs[i]), py = f.Y(y); on ? ctx.lineTo(px, py) : ctx.moveTo(px, py); on = true; }
+  ctx.stroke(); ctx.restore();
+}
+function disc(ctx, x, y, r, col, hollow) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); if (hollow) { ctx.lineWidth = 1.5; ctx.strokeStyle = col; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); } }
+function vline(ctx, f, x, col, dash, lw = 1.2) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(f.X(x), f.b.y); ctx.lineTo(f.X(x), f.b.y + f.b.h); ctx.stroke(); ctx.restore(); }
+function hline(ctx, f, y, col, dash, lw = 1.2) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(f.b.x, f.Y(y)); ctx.lineTo(f.b.x + f.b.w, f.Y(y)); ctx.stroke(); ctx.restore(); }
+function ebar(ctx, f, x, y, e, col) { if (!(e > 0)) return; ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(f.X(x), f.Y(y - e)); ctx.lineTo(f.X(x), f.Y(y + e)); ctx.stroke(); ctx.restore(); }
+function arrowHead(ctx, x0, y0, x1, y1, col, hd = 6) {
+  const ang = Math.atan2(y1 - y0, x1 - x0);
+  ctx.save(); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - hd * Math.cos(ang - .42), y1 - hd * Math.sin(ang - .42));
+  ctx.lineTo(x1 - hd * Math.cos(ang + .42), y1 - hd * Math.sin(ang + .42)); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function readouts(el, rows) {
+  el.innerHTML = rows.map(([k, v, c]) => `<div><dt>${k}</dt><dd class="${c || ''}">${v}</dd></div>`).join('');
+}
+const tr = (en, it) => document.documentElement.getAttribute('data-ui') === 'it' ? it : en;
+function setOut(id, txt) { const o = $('o_' + id); if (o) o.textContent = txt; }
+function hex2rgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function mixA(a, b, t) { const A = hex2rgb(a), B = hex2rgb(b); return A.map((v, i) => Math.round(v + (B[i] - v) * t)); }
+function mix(a, b, t) { return `rgb(${mixA(a, b, t).join(',')})`; }
+const lvlCol = (l, K) => K > 0 ? mix(P.hot, P.acc, l / K) : P.acc;
+function msg(ctx, w, h, s) { ctx.fillStyle = P.mut; ctx.font = '12px ' + MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, w / 2, h / 2); }
+function runTask(gen, done, budget = 12) {
+  let alive = true;
+  const step = () => { if (!alive) return; const t0 = performance.now(); let r;
+    do { r = gen.next(); } while (!r.done && performance.now() - t0 < budget);
+    if (r.done) { alive = false; done(r.value); } else setTimeout(step, 0); };
+  setTimeout(step, 0);
+  return () => { alive = false; };
+}
+function sup(s) { return String(s).replace(/-/g, '⁻').replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]); }
+const vis = {}, onVis = {};
+const io = new IntersectionObserver(es => { for (const e of es) { vis[e.target.id] = e.isIntersecting; if (e.isIntersecting && onVis[e.target.id]) onVis[e.target.id](); } }, { rootMargin: '250px 0px' });
+function canvasXY(cv, ev) { const r = cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
+
+/* ================================================================ 2D Ising engine (periodic, Wolff updates) */
+const KC = 0.5 * Math.log(1 + Math.SQRT2), TC = 1 / KC;
+function mkIsing(L, R, K) { const N = L * L, s = new Int8Array(N); for (let i = 0; i < N; i++) s[i] = R() < 0.5 ? 1 : -1;
+  const sy = { L, N, s, st: new Int32Array(N), R, nc: 1 }; setK(sy, K); return sy; }
+function setK(sy, K) { sy.K = K; sy.p = -Math.expm1(-2 * K); tune(sy, 100); }
+function wolff(sy) {
+  const L = sy.L, N = sy.N, s = sy.s, st = sy.st, R = sy.R, p = sy.p;
+  const i0 = (R() * N) | 0, s0 = s[i0];
+  let sp = 0, n = 1, j; st[sp++] = i0; s[i0] = -s0;
+  while (sp) {
+    const i = st[--sp], x = i % L;
+    j = x === L - 1 ? i - x : i + 1;   if (s[j] === s0 && R() < p) { s[j] = -s0; st[sp++] = j; n++; }
+    j = x === 0 ? i + L - 1 : i - 1;   if (s[j] === s0 && R() < p) { s[j] = -s0; st[sp++] = j; n++; }
+    j = i + L < N ? i + L : i + L - N; if (s[j] === s0 && R() < p) { s[j] = -s0; st[sp++] = j; n++; }
+    j = i >= L ? i - L : i - L + N;    if (s[j] === s0 && R() < p) { s[j] = -s0; st[sp++] = j; n++; }
+  }
+  return n;
+}
+// A "sweep" is a FIXED number of clusters, N/<C>, with <C> measured beforehand. Stopping instead when
+// N spins have been flipped makes the measurement time depend on the cluster sizes and biases averages.
+function tune(sy, k = 200) { let t = 0; for (let i = 0; i < k; i++) t += wolff(sy); sy.nc = Math.max(1, Math.round(sy.N / (t / k))); }
+function sweep(sy) { for (let k = 0; k < sy.nc; k++) wolff(sy); }
+function block3(s, L) {
+  const M = L / 3, o = new Int8Array(M * M);
+  for (let I = 0; I < M; I++) { const r0 = 3 * I * L;
+    for (let J = 0; J < M; J++) { const c = r0 + 3 * J;
+      const t = s[c] + s[c + 1] + s[c + 2] + s[c + L] + s[c + L + 1] + s[c + L + 2] + s[c + 2 * L] + s[c + 2 * L + 1] + s[c + 2 * L + 2];
+      o[I * M + J] = t > 0 ? 1 : -1; } }
+  return o;
+}
+function levels(s, L) { const out = [s]; let c = s, M = L; while (M / 3 >= 9) { c = block3(c, M); M /= 3; out.push(c); } return out; }
+function nnm(s, M) {   // [nearest-neighbour correlation, |m|, m]
+  let c = 0, m = 0;
+  for (let y = 0; y < M; y++) { const r = y * M, rd = ((y + 1) % M) * M;
+    for (let x = 0; x < M; x++) { const a = s[r + x]; m += a; c += a * (s[r + (x + 1) % M] + s[rd + x]); } }
+  return [c / (2 * M * M), Math.abs(m) / (M * M), m];
+}
+
+/* ================================================================ §1 decimation, Migdal-Kadanoff */
+const S1 = { d: 2, b: 2, K0: 0.32, x0: 0.97, y0: 0.12, nuc: {}, f: null };
+function mkR(K, d, b) {
+  const y = Math.pow(b, d - 1) * K; if (y <= 0) return 0;
+  const omt = 2 / (Math.exp(2 * y) + 1);              // 1 - tanh y
+  const omx = -Math.expm1(b * Math.log1p(-omt));     // 1 - tanh^b y
+  return 0.5 * (Math.log(2 - omx) - Math.log(omx));
+}
+function mkFP(d, b) {
+  if (d < 1.0005) return null;
+  const g = K => mkR(K, d, b) - K;
+  let lo = 1e-6, hi = 0.5; while (g(hi) <= 0) { lo = hi; hi *= 2; if (hi > 1e5) return null; }
+  for (let i = 0; i < 100; i++) { const m = 0.5 * (lo + hi); g(m) > 0 ? hi = m : lo = m; }
+  const K = 0.5 * (lo + hi), e = 1e-6 * K, lam = (mkR(K + e, d, b) - mkR(K - e, d, b)) / (2 * e);
+  return { K, lam, yt: Math.log(lam) / Math.log(b) };
+}
+function nuCurve(b) {
+  if (S1.nuc[b]) return S1.nuc[b];
+  const ds = [], ns = []; for (let d = 1.1; d <= 4.0001; d += 0.025) { const q = mkFP(d, b); ds.push(d); ns.push(q ? 1 / q.yt : NaN); }
+  return (S1.nuc[b] = { ds, ns });
+}
+const lse = (a, b) => a > b ? a + Math.log1p(Math.exp(b - a)) : b + Math.log1p(Math.exp(a - b));
+function lmul(X, Y) { return [lse(X[0] + Y[0], X[1] + Y[2]), lse(X[0] + Y[1], X[1] + Y[3]), lse(X[2] + Y[0], X[3] + Y[2]), lse(X[2] + Y[1], X[3] + Y[3])]; }
+function dec1(K, h, b) {   // exact 1D decimation: transfer matrix to the power b, in the log domain
+  const A = [K + h, -K, -K, K - h]; let M = A;
+  for (let k = 1; k < b; k++) M = lmul(M, A);
+  return [0.25 * (M[0] + M[3] - M[1] - M[2]), 0.5 * (M[0] - M[3])];
+}
+function xi1(K, h) { const c = Math.cosh(h), r = Math.sqrt(Math.sinh(h) ** 2 + Math.exp(-4 * K)); return 1 / Math.log((c + r) * (c + r) / -Math.expm1(-4 * K)); }
+const atanhC = x => Math.atanh(Math.max(-1 + 1e-15, Math.min(1 - 1e-15, x)));
+function path1(x0, y0, b, nmax = 14) {
+  const pts = [[x0, y0]]; let K = atanhC(x0), h = atanhC(y0);
+  for (let k = 0; k < nmax; k++) { [K, h] = dec1(K, h, b); const x = Math.tanh(K), y = Math.tanh(h); pts.push([x, y]); if (x < 0.004) break; }
+  return pts;
+}
+function draw1() {
+  const p = S1, d = p.d, b = p.b;
+  setOut('d1', d.toFixed(2)); setOut('k1', p.K0.toFixed(3));
+  const fp = mkFP(d, b);
+  const ca = fit($('c1a')), cb = fit($('c1b')), cc = fit($('c1c'));
+  const seq = [p.K0];
+  { const { ctx, w, h } = ca, bx = { x: 46, y: 10, w: w - 58, h: h - 42 };
+    let Km = Math.max(1.0, p.K0 * 1.3, fp && fp.K < 4 ? fp.K * 2.4 : 0); Km = Math.min(Km, 6);
+    const f = frame(ctx, bx, [0, Km], [0, Km], { xl: 'K', yl: "K′ = R_b(K)" });
+    clip(ctx, bx);
+    poly(ctx, f, [0, Km], [0, Km], P.mut, 1.2, [5, 4]);
+    const xs = [], ys = []; for (let i = 0; i <= 400; i++) { const K = Km * i / 400; xs.push(K); ys.push(mkR(K, d, b)); }
+    poly(ctx, f, xs, ys, P.acc, 2);
+    // cobweb
+    ctx.strokeStyle = P.fg; ctx.lineWidth = 1.1; ctx.beginPath(); let K = p.K0; ctx.moveTo(f.X(K), f.Y(0));
+    for (let k = 0; k < 40; k++) { const K1 = mkR(K, d, b); ctx.lineTo(f.X(K), f.Y(Math.min(K1, Km * 2))); if (K1 > Km * 2) { seq.push(K1); break; } ctx.lineTo(f.X(K1), f.Y(K1)); K = K1; seq.push(K); if (K < 1e-5) break; }
+    ctx.stroke();
+    disc(ctx, f.X(p.K0), f.Y(0), 3.5, P.fg);
+    if (fp && fp.K < Km) {
+      const dK = Km * 0.12; poly(ctx, f, [fp.K - dK, fp.K + dK], [fp.K - fp.lam * dK, fp.K + fp.lam * dK], P.hot, 1.4, [3, 3]);
+      disc(ctx, f.X(fp.K), f.Y(fp.K), 5, P.hot);
+      ctx.fillStyle = P.hot; ctx.font = '11px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(`K* = ${fp.K.toFixed(4)}`, f.X(fp.K) + 9, f.Y(fp.K) + 4);
+    }
+    ctx.restore();
+    if (!fp || fp.K >= Km) { ctx.fillStyle = P.mut; ctx.font = '11px ' + MONO; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+      ctx.fillText(fp ? `K* = ${fp.K.toFixed(2)} ${tr('(off scale)', '(fuori scala)')}` : tr('no fixed point at finite K', 'nessun punto fisso a K finito'), bx.x + bx.w - 6, bx.y + 6); }
+  }
+  { const { ctx, w, h } = cb, bx = { x: 40, y: 8, w: w - 50, h: h - 34 }, cur = nuCurve(b);
+    const f = frame(ctx, bx, [1, 4], [0, 3], { xl: 'd', ny: 3, xt: [1, 2, 3, 4] });
+    clip(ctx, bx); poly(ctx, f, cur.ds, cur.ns, P.acc, 2);
+    hline(ctx, f, 0.5, P.mut, [4, 3]);
+    for (const [dd, nn] of [[2, 1], [3, 0.63], [4, 0.5]]) disc(ctx, f.X(dd), f.Y(nn), 4, P.fg, true);
+    if (fp) disc(ctx, f.X(d), f.Y(1 / fp.yt), 4.5, P.acc);
+    ctx.restore();
+  }
+  let xiA = NaN, xiB = NaN;
+  { const { ctx, w, h } = cc, bx = { x: 40, y: 8, w: w - 50, h: h - 34 };
+    const f = frame(ctx, bx, [0, 1], [-1, 1], { xl: 'tanh K', yl: 'tanh h', ny: 4 }); p.f = f;
+    clip(ctx, bx);
+    const fade = mix(P.panel, P.fg, 0.32);
+    for (const [x0, y0] of [[0.9995, 0], [0.9995, 0.004], [0.9995, -0.004], [0.999, 0.03], [0.999, -0.03], [0.99, 0.12], [0.99, -0.12], [0.9, 0.3], [0.9, -0.3], [0.6, 0.55], [0.6, -0.55]]) { const pts = path1(x0, y0, b, 10);
+      poly(ctx, f, pts.map(q => q[0]), pts.map(q => q[1]), fade, 1);
+      for (let k = 1; k < pts.length; k++) { const [xa, ya] = pts[k - 1], [xb, yb] = pts[k]; if (Math.hypot(f.X(xb) - f.X(xa), f.Y(yb) - f.Y(ya)) > 10) arrowHead(ctx, f.X(xa), f.Y(ya), f.X(xb), f.Y(yb), fade, 5); } }
+    ctx.strokeStyle = P.teal; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(f.X(0) + 1.5, f.Y(-1)); ctx.lineTo(f.X(0) + 1.5, f.Y(1)); ctx.stroke();
+    disc(ctx, f.X(1) - 3, f.Y(0), 5, P.hot);
+    const pts = path1(p.x0, p.y0, b, 12);
+    poly(ctx, f, pts.map(q => q[0]), pts.map(q => q[1]), P.acc, 1.6);
+    pts.forEach(([x, y], k) => disc(ctx, f.X(x), f.Y(y), k ? 3 : 4.5, P.acc));
+    ctx.restore();
+    ctx.fillStyle = P.hot; ctx.font = '10.5px ' + MONO; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText('T = 0', f.X(1) - 10, f.Y(0) - 6);
+    const K = atanhC(p.x0), hh = atanhC(p.y0), [K1, h1] = dec1(K, hh, b); xiA = xi1(K, hh); xiB = xi1(K1, h1);
+  }
+  const ex = Math.abs(d - 2) < 1e-6 ? 'K_c = 0.4407, ν = 1' : Math.abs(d - 3) < 1e-6 ? 'K_c = 0.2217, ν = 0.630' : '—';
+  readouts($('r1'), [
+    [tr('fixed point K*', 'punto fisso K*'), fp ? mfmt(fp.K, 4) : tr('none (only 0, ∞)', 'nessuno (solo 0, ∞)'), 'hot'],
+    [tr('λ = R′(K*) = b^y_t', 'λ = R′(K*) = b^y_t'), fp ? mfmt(fp.lam, 4) : '—'],
+    [tr('y_t | ν = 1/y_t', 'y_t | ν = 1/y_t'), fp ? `${mfmt(fp.yt, 4)} | ${mfmt(1 / fp.yt, 3)}` : '—', 'acc'],
+    [tr('exact, Ising lattice', 'esatto, reticolo di Ising'), ex],
+    [tr('iteration K₀ → K₄', 'iterazione K₀ → K₄'), seq.slice(0, 5).map(v => v > 99 ? '∞' : mfmt(v, 3)).join(' → ')],
+    [tr('d = 1: ξ before → after one step', 'd = 1: ξ prima → dopo un passo'), `${mfmt(xiA, 3)} → ${mfmt(xiB, 3)}`],
+    [tr('d = 1: ratio ξ/ξ′ (exact: b)', 'd = 1: rapporto ξ/ξ′ (esatto: b)'), mfmt(xiA / xiB, 6), 'acc']]);
+}
+$('d1').addEventListener('input', () => { S1.d = +$('d1').value; draw1(); });
+$('b1').addEventListener('change', () => { S1.b = +$('b1').value; draw1(); });
+$('k1').addEventListener('input', () => { S1.K0 = +$('k1').value; draw1(); });
+$('c1c').addEventListener('pointerdown', ev => { const f = S1.f; if (!f) return; const [px, py] = canvasXY($('c1c'), ev);
+  S1.x0 = Math.min(0.9995, Math.max(0.02, (px - f.b.x) / f.b.w)); S1.y0 = Math.min(0.99, Math.max(-0.99, 1 - 2 * (py - f.b.y) / f.b.h)); draw1(); });
+
+/* ================================================================ §2 block spins */
+const TG2 = Array.from({ length: 15 }, (_, i) => +(2.65 - 0.05 * i).toFixed(2));   // 2.65 ... 1.95
+const S2 = { T: 2.27, run: true, sy: null, lv: null, acc: null, age: 0, sw: null, swDone: 0, started: false, off: [] };
+function reset2acc() { S2.acc = { n: 0, G: [0, 0, 0, 0], m: [0, 0, 0, 0] }; S2.age = 0; }
+function step2() {
+  sweep(S2.sy); S2.age++; S2.lv = levels(S2.sy.s, 243);
+  if (S2.age <= 15) return;
+  const a = S2.acc; a.n++;
+  S2.lv.forEach((s, k) => { const r = nnm(s, 243 / 3 ** k); a.G[k] += r[0]; a.m[k] += r[1]; });
+}
+function* sweepTask2() {
+  const R = rng(5150), A = mkIsing(243, R, 1 / TG2[0]), B = mkIsing(81, R, 1 / TG2[0]);
+  const out = { G243: [[], [], [], []], G81: [[], [], []] };
+  S2.sw = out;
+  for (let k = 0; k < TG2.length; k++) {
+    const K = 1 / TG2[k]; setK(A, K); setK(B, K);
+    for (let e = 0; e < 25; e++) { sweep(A); sweep(B); sweep(B); yield; }
+    tune(A); tune(B); yield;
+    const sa = [0, 0, 0, 0], sb = [0, 0, 0], NA = 160;
+    for (let t = 0; t < NA; t++) {
+      sweep(A); levels(A.s, 243).forEach((s, n) => { sa[n] += nnm(s, 243 / 3 ** n)[0]; });
+      for (let u = 0; u < 3; u++) { sweep(B); levels(B.s, 81).forEach((s, n) => { sb[n] += nnm(s, 81 / 3 ** n)[0]; }); }
+      yield;
+    }
+    sa.forEach((v, n) => out.G243[n].push(v / NA)); sb.forEach((v, n) => out.G81[n].push(v / (3 * NA)));
+    S2.swDone = k + 1; draw2();
+    yield;
+  }
+}
+function cross2() {   // crossing temperatures of G243[n] and G81[n-1], n = 1..3
+  const o = S2.sw; if (!o) return [];
+  return [1, 2, 3].map(n => { const a = o.G243[n], c = o.G81[n - 1], m = Math.min(a.length, c.length); let res = NaN;
+    for (let k = 0; k + 1 < m; k++) { const d0 = a[k] - c[k], d1 = a[k + 1] - c[k + 1]; if (d0 * d1 <= 0 && d0 !== d1) { res = TG2[k] + (TG2[k + 1] - TG2[k]) * d0 / (d0 - d1); break; } }
+    return res; });
+}
+function loop2() {
+  if (S2.run && vis.sec2 && !document.hidden && S2.sy) { const t0 = performance.now(); do step2(); while (performance.now() - t0 < 9); draw2(); }
+  requestAnimationFrame(loop2);
+}
+function start2() {
+  if (S2.started) return; S2.started = true;
+  S2.sy = mkIsing(243, rng(91), 1 / S2.T); reset2acc(); step2();
+  runTask(sweepTask2(), () => draw2());
+  requestAnimationFrame(loop2);
+}
+onVis.sec2 = start2;
+function draw2() {
+  setOut('t2', Math.abs(S2.T - TC) < 1e-9 ? 'T_c = 2.2692' : S2.T.toFixed(2));
+  $('b2r').classList.toggle('on', S2.run);
+  $('b2r').innerHTML = S2.run ? `<span data-l="en">Running</span><span data-l="it">In esecuzione</span>` : `<span data-l="en">Paused</span><span data-l="it">In pausa</span>`;
+  const ca = fit($('c2a')), cb = fit($('c2b')), cc = fit($('c2c'));
+  if (!S2.lv) { msg(ca.ctx, ca.w, ca.h, tr('starts when visible', 'parte quando visibile')); }
+  else {
+    const { ctx, w, h } = ca, gap = 8, cs = Math.floor((Math.min(w, h) - gap) / 2), x0 = Math.floor((w - 2 * cs - gap) / 2);
+    let tot = 0; const s0 = S2.lv[0]; for (let i = 0; i < s0.length; i++) tot += s0[i];
+    const sg = tot < 0 ? -1 : 1, up = hex2rgb(P.acc), dn = mixA(P.panel, P.fg, 0.07);
+    S2.lv.forEach((s, k) => {
+      const M = 243 / 3 ** k; let oc = S2.off[k];
+      if (!oc || oc.width !== M) { oc = S2.off[k] = document.createElement('canvas'); oc.width = M; oc.height = M; }
+      const octx = oc.getContext('2d'), im = octx.createImageData(M, M), dta = im.data;
+      for (let i = 0; i < M * M; i++) { const c = s[i] * sg > 0 ? up : dn; dta[4 * i] = c[0]; dta[4 * i + 1] = c[1]; dta[4 * i + 2] = c[2]; dta[4 * i + 3] = 255; }
+      octx.putImageData(im, 0, 0);
+      const cx = x0 + (k % 2) * (cs + gap), cy = Math.floor(k / 2) * (cs + gap);
+      ctx.imageSmoothingEnabled = false; ctx.drawImage(oc, cx, cy, cs, cs);
+      ctx.strokeStyle = P.rule; ctx.lineWidth = 1; ctx.strokeRect(cx + .5, cy + .5, cs - 1, cs - 1);
+      const lab = `n = ${k} · ${M}×${M}`; ctx.font = '11px ' + MONO; const tw = ctx.measureText(lab).width;
+      ctx.fillStyle = P.panel; ctx.globalAlpha = 0.85; ctx.fillRect(cx + 6, cy + 6, tw + 10, 18); ctx.globalAlpha = 1;
+      ctx.fillStyle = P.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(lab, cx + 11, cy + 15);
+    });
+  }
+  const cr = cross2();
+  { const { ctx, w, h } = cb, bx = { x: 40, y: 8, w: w - 50, h: h - 34 }, o = S2.sw;
+    const f = frame(ctx, bx, [1.95, 2.65], [0, 1], { xl: 'T', yl: 'G', ny: 4 });
+    vline(ctx, f, TC, P.fg, null, 1);
+    if (!o || !S2.swDone) msg(ctx, w, h, S2.started ? tr('scanning T…', 'scansione in T…') : tr('starts when visible', 'parte quando visibile'));
+    else { clip(ctx, bx); const Ts = TG2.slice(0, S2.swDone);
+      for (let n = 1; n <= 3; n++) { const col = lvlCol(n - 1, 2);
+        poly(ctx, f, Ts, o.G243[n], col, 1.8); poly(ctx, f, Ts, o.G81[n - 1], col, 1.6, [5, 3]);
+        Ts.forEach((T, k) => { disc(ctx, f.X(T), f.Y(o.G243[n][k]), 2.4, col); });
+        if (Number.isFinite(cr[n - 1])) { ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(f.X(cr[n - 1]), bx.y + bx.h); ctx.lineTo(f.X(cr[n - 1]), bx.y + bx.h - 14); ctx.stroke(); ctx.setLineDash([]); } }
+      ctx.restore(); }
+    vline(ctx, f, S2.T, P.mut, [2, 3], 1);
+  }
+  const a = S2.acc, nl = S2.lv ? S2.lv.length : 4;
+  const G = a && a.n ? a.G.slice(0, nl).map(v => v / a.n) : [], M = a && a.n ? a.m.slice(0, nl).map(v => v / a.n) : [];
+  { const { ctx, w, h } = cc, bx = { x: 40, y: 8, w: w - 50, h: h - 34 };
+    const f = frame(ctx, bx, [-0.3, 3.3], [0, 1], { xl: 'n', xt: [0, 1, 2, 3], ny: 4 });
+    if (G.length) { const ns = G.map((_, k) => k);
+      poly(ctx, f, ns, G, P.acc, 1.8); poly(ctx, f, ns, M, P.hot, 1.8);
+      ns.forEach(k => { disc(ctx, f.X(k), f.Y(G[k]), 3.2, P.acc); disc(ctx, f.X(k), f.Y(M[k]), 3.2, P.hot); }); }
+    else msg(ctx, w, h, '…');
+  }
+  $('lg2').innerHTML = [1, 2, 3].map(n => `<span style="color:${lvlCol(n - 1, 2)}"><i></i>G${'₁₂₃'[n - 1]} (243)</span><span style="color:${lvlCol(n - 1, 2)}"><i class="dash"></i>G${'₀₁₂'[n - 1]} (81)</span>`).join('');
+  $('st2').textContent = S2.started ? `${tr('T scan', 'scansione T')} ${S2.swDone}/${TG2.length}` : '';
+  readouts($('r2'), [
+    [tr('T / T_c', 'T / T_c'), mfmt(S2.T / TC, 4)],
+    [tr('configurations averaged', 'configurazioni mediate'), a ? String(a.n) : '0'],
+    [tr('G_n, n = 0 … 3', 'G_n, n = 0 … 3'), G.length ? G.map(v => mfmt(v, 3)).join(' ') : '…', 'acc'],
+    [tr('⟨|m_n|⟩, n = 0 … 3', '⟨|m_n|⟩, n = 0 … 3'), M.length ? M.map(v => mfmt(v, 3)).join(' ') : '…', 'hot'],
+    [tr('crossings T₁, T₂, T₃ (T_c = 2.2692)', 'incroci T₁, T₂, T₃ (T_c = 2.2692)'), cr.length ? cr.map(v => mfmt(v, 3)).join(' ') : '…']]);
+}
+$('t2').addEventListener('input', () => { S2.T = +$('t2').value; if (S2.sy) setK(S2.sy, 1 / S2.T); reset2acc(); draw2(); });
+$('b2c').addEventListener('click', () => { S2.T = TC; $('t2').value = TC.toFixed(2); if (S2.sy) setK(S2.sy, KC); reset2acc(); draw2(); });
+$('b2r').addEventListener('click', () => { S2.run = !S2.run; draw2(); });
+
+/* ================================================================ §3 Monte Carlo RG */
+const NE = 4, NO = 3, NBIN = 20, BINLEN = 100, MAX3 = 200000;
+const S3 = { L: 81, run: true, started: false, cancel: null };
+function ops(s, M, E, O, k) {   // even: nn, diagonal, distance 2, plaquette; odd: spin, plaquette triples, three in a row
+  let e1 = 0, e2 = 0, e3 = 0, e4 = 0, o1 = 0, o2 = 0, o3 = 0;
+  for (let y = 0; y < M; y++) {
+    const r = y * M, r1 = ((y + 1) % M) * M, r2 = ((y + 2) % M) * M, rm = ((y + M - 1) % M) * M;
+    for (let x = 0; x < M; x++) {
+      const x1 = x + 1 === M ? 0 : x + 1, x2 = (x + 2) % M;
+      const a = s[r + x], b = s[r + x1], c = s[r1 + x], d = s[r1 + x1], pl = a * b * c * d;
+      e1 += a * (b + c); e2 += a * (d + s[rm + x1]); e3 += a * (s[r + x2] + s[r2 + x]); e4 += pl;
+      o1 += a; o2 += pl * (a + b + c + d); o3 += a * b * s[r + x2] + a * c * s[r2 + x];
+    }
+  }
+  E[NE * k] = e1; E[NE * k + 1] = e2; E[NE * k + 2] = e3; E[NE * k + 3] = e4;
+  O[NO * k] = o1; O[NO * k + 1] = o2; O[NO * k + 2] = o3;
+}
+function newSums(nl) { return { n: 0, sE: new Float64Array(NE * nl), sEE: new Float64Array((NE * nl) ** 2), sOO: new Float64Array((NO * nl) ** 2) }; }
+function reset3() {
+  if (S3.cancel) { S3.cancel(); S3.cancel = null; }
+  const L = S3.L; S3.R = rng(4242 + L); S3.sy = mkIsing(L, S3.R, KC); S3.nl = L === 243 ? 4 : 3;
+  S3.bins = Array.from({ length: NBIN }, () => newSums(S3.nl)); S3.cnt = 0; S3.therm = 0; S3.hist = []; S3.est = null; S3.err = null;
+  S3.E = new Float64Array(NE * S3.nl); S3.O = new Float64Array(NO * S3.nl); S3.lastDraw = 0;
+}
+function solveLin(B, A, k) {   // solve B T = A (k x k) by Gaussian elimination with partial pivoting
+  const M = B.map((row, i) => row.concat(A[i]));
+  for (let c = 0; c < k; c++) {
+    let pr = c; for (let r = c + 1; r < k; r++) if (Math.abs(M[r][c]) > Math.abs(M[pr][c])) pr = r;
+    [M[c], M[pr]] = [M[pr], M[c]]; const piv = M[c][c]; if (!(Math.abs(piv) > 0)) return null;
+    for (let r = 0; r < k; r++) if (r !== c) { const fct = M[r][c] / piv; for (let j = c; j < 2 * k; j++) M[r][j] -= fct * M[c][j]; }
+  }
+  return M.map((row, i) => row.slice(k).map(v => v / M[i][i]));
+}
+function leadEig(T, k) {
+  let v = new Array(k).fill(1), lam = NaN;
+  for (let it = 0; it < 400; it++) {
+    const w = T.map(row => row.reduce((s, t, j) => s + t * v[j], 0));
+    const nw = Math.hypot(...w); if (!(nw > 0)) return NaN;
+    lam = w.reduce((s, x, i) => s + x * v[i], 0) / v.reduce((s, x) => s + x * x, 0);
+    v = w.map(x => x / nw);
+  }
+  return lam;
+}
+function est3(sm) {
+  const nl = S3.nl, N = sm.n, nE = NE * nl, nO = NO * nl; if (N < 10) return null;
+  const mE = Array.from(sm.sE, v => v / N);
+  const cE = (i, j) => sm.sEE[i * nE + j] / N - mE[i] * mE[j], cO = (i, j) => sm.sOO[i * nO + j] / N;
+  const yt = [], yh = [], l3 = Math.log(3);
+  for (let n = 1; n < nl; n++) {
+    const rt = [], rh = [];
+    for (let k = 1; k <= NE; k++) { const B = [], A = [];
+      for (let g = 0; g < k; g++) { B.push([]); A.push([]); for (let a = 0; a < k; a++) { B[g].push(cE(NE * n + g, NE * n + a)); A[g].push(cE(NE * n + g, NE * (n - 1) + a)); } }
+      const T = solveLin(B, A, k), lam = T ? leadEig(T, k) : NaN; rt.push(lam > 0 ? Math.log(lam) / l3 : NaN); }
+    for (let k = 1; k <= NO; k++) { const B = [], A = [];
+      for (let g = 0; g < k; g++) { B.push([]); A.push([]); for (let a = 0; a < k; a++) { B[g].push(cO(NO * n + g, NO * n + a)); A[g].push(cO(NO * n + g, NO * (n - 1) + a)); } }
+      const T = solveLin(B, A, k), lam = T ? leadEig(T, k) : NaN; rh.push(lam > 0 ? Math.log(lam) / l3 : NaN); }
+    yt.push(rt); yh.push(rh);
+  }
+  return { yt, yh };
+}
+function addSums(a, b, sgn = 1) { const o = newSums(S3.nl); o.n = a.n + sgn * b.n;
+  for (const key of ['sE', 'sEE', 'sOO']) for (let i = 0; i < o[key].length; i++) o[key][i] = a[key][i] + sgn * b[key][i]; return o; }
+function total3() { return S3.bins.reduce((acc, b) => addSums(acc, b), newSums(S3.nl)); }
+function jack3(tot) {
+  const used = S3.bins.filter(b => b.n > 0); if (used.length < 4) return null;
+  const ests = used.map(b => est3(addSums(tot, b, -1))).filter(Boolean), m = ests.length;
+  const err = x => { const vals = ests.map(x); const mu = vals.reduce((s, v) => s + v, 0) / m; return Math.sqrt((m - 1) / m * vals.reduce((s, v) => s + (v - mu) ** 2, 0)); };
+  const yt = [], yh = [];
+  for (let n = 0; n < S3.nl - 1; n++) { yt.push([]); yh.push([]);
+    for (let k = 0; k < NE; k++) yt[n].push(err(e => e.yt[n][k]));
+    for (let k = 0; k < NO; k++) yh[n].push(err(e => e.yh[n][k])); }
+  return { yt, yh };
+}
+function* task3() {
+  const sy = S3.sy, L = S3.L;
+  while (S3.therm < 200) { sweep(sy); S3.therm++; if (S3.therm === 200) tune(sy, 400); yield; }
+  while (S3.run && vis.sec3 && S3.cnt < MAX3) {
+    sweep(sy);
+    const lv = levels(sy.s, L); lv.forEach((s, k) => ops(s, L / 3 ** k, S3.E, S3.O, k));
+    const bin = S3.bins[Math.floor(S3.cnt / BINLEN) % NBIN], E = S3.E, O = S3.O, nE = E.length, nO = O.length;
+    bin.n++;
+    for (let i = 0; i < nE; i++) { bin.sE[i] += E[i]; const ei = E[i]; for (let j = 0; j < nE; j++) bin.sEE[i * nE + j] += ei * E[j]; }
+    for (let i = 0; i < nO; i++) { const oi = O[i]; for (let j = 0; j < nO; j++) bin.sOO[i * nO + j] += oi * O[j]; }
+    S3.cnt++;
+    if (S3.cnt % 250 === 0) {
+      const tot = total3(), e = est3(tot); if (e) { S3.est = e; S3.hist.push([S3.cnt, e.yt.map(r => r[NE - 1]), e.yh.map(r => r[NO - 1])]); }
+      if (S3.cnt % 1000 === 0) S3.err = jack3(tot);
+      const now = performance.now(); if (now - S3.lastDraw > 300) { S3.lastDraw = now; draw3(); }
+    }
+    yield;
+  }
+}
+function go3() { if (S3.cancel || !S3.run || !vis.sec3 || S3.cnt >= MAX3) return; S3.cancel = runTask(task3(), () => { S3.cancel = null; S3.err = S3.cnt >= 4 * BINLEN ? jack3(total3()) : S3.err; draw3(); }); }
+onVis.sec3 = () => { if (!S3.started) { S3.started = true; reset3(); } go3(); };
+function draw3() {
+  $('b3r').classList.toggle('on', S3.run);
+  $('b3r').innerHTML = S3.run ? `<span data-l="en">Running</span><span data-l="it">In esecuzione</span>` : `<span data-l="en">Paused</span><span data-l="it">In pausa</span>`;
+  const ca = fit($('c3a')), cb = fit($('c3b')), cc = fit($('c3c'));
+  const nl = S3.nl || 3, nT = nl - 1, e = S3.est, er = S3.err;
+  $('lg3').innerHTML = Array.from({ length: nT }, (_, n) => `<span style="color:${lvlCol(n, Math.max(1, nT - 1))}"><i></i>n = ${n + 1}</span>`).join('') + `<span class="l-fg"><i class="dash"></i><span data-l="en">exact</span><span data-l="it">esatto</span></span>`;
+  if (!e) {
+    const t = S3.started ? (S3.therm < 200 ? tr('thermalizing', 'termalizzazione') + ` ${S3.therm}/200` : tr('sampling…', 'campionamento…')) : tr('starts when visible', 'parte quando visibile');
+    msg(ca.ctx, ca.w, ca.h, t); readouts($('r3'), [[tr('status', 'stato'), t]]); $('st3').textContent = ''; return;
+  }
+  { const { ctx, w, h } = ca, H = (h - 20) / 2, xm = Math.max(1000, S3.hist[S3.hist.length - 1][0]);
+    const fx = v => v >= 1000 ? (v / 1000) + 'k' : tfmt(v);
+    const f1 = frame(ctx, { x: 46, y: 6, w: w - 58, h: H - 26 }, [0, xm], [0.85, 1.1], { yl: 'y_t', ny: 3, fx });
+    const f2 = frame(ctx, { x: 46, y: H + 14, w: w - 58, h: H - 26 }, [0, xm], [1.84, 1.91], { yl: 'y_h', xl: tr('samples', 'campioni'), ny: 3, fx });
+    hline(ctx, f1, 1, P.fg, [5, 4]); hline(ctx, f2, 15 / 8, P.fg, [5, 4]);
+    clip(ctx, f1.b); for (let n = 0; n < nT; n++) poly(ctx, f1, S3.hist.map(q => q[0]), S3.hist.map(q => q[1][n]), lvlCol(n, Math.max(1, nT - 1)), 1.6); ctx.restore();
+    clip(ctx, f2.b); for (let n = 0; n < nT; n++) poly(ctx, f2, S3.hist.map(q => q[0]), S3.hist.map(q => q[2][n]), lvlCol(n, Math.max(1, nT - 1)), 1.6); ctx.restore();
+  }
+  const trunc = (cv, key, K, yr, ex, yl) => { const { ctx, w, h } = cv, bx = { x: 44, y: 8, w: w - 54, h: h - 34 };
+    const f = frame(ctx, bx, [0.5, K + 0.5], yr, { xl: tr('operators', 'operatori'), yl, xt: Array.from({ length: K }, (_, i) => i + 1), ny: 3 });
+    hline(ctx, f, ex, P.fg, [5, 4]); clip(ctx, bx);
+    for (let n = 0; n < nT; n++) { const col = lvlCol(n, Math.max(1, nT - 1)), off = (n - (nT - 1) / 2) * 0.12, ks = e[key][n].map((_, k) => k + 1 + off);
+      poly(ctx, f, ks, e[key][n], col, 1.2);
+      e[key][n].forEach((v, k) => { if (!Number.isFinite(v)) return; if (er) ebar(ctx, f, k + 1 + off, v, er[key][n][k], col); disc(ctx, f.X(k + 1 + off), f.Y(v), 3.2, col); }); }
+    ctx.restore(); };
+  trunc(cb, 'yt', NE, [0.85, 1.1], 1, 'y_t'); trunc(cc, 'yh', NO, [1.84, 1.91], 15 / 8, 'y_h');
+  const n = nT - 1, yt = e.yt[n][NE - 1], yh = e.yh[n][NO - 1], dyt = er ? er.yt[n][NE - 1] : NaN, dyh = er ? er.yh[n][NO - 1] : NaN;
+  $('st3').textContent = `${S3.cnt.toLocaleString('en-US')} ${tr('samples', 'campioni')}${S3.cnt >= MAX3 ? ' · ' + tr('done', 'finito') : ''}`;
+  readouts($('r3'), [
+    [tr('L, transformations n', 'L, trasformazioni n'), `${S3.L}, 1 … ${nT}`],
+    [tr(`y_t (n = ${nT}, 4 operators)`, `y_t (n = ${nT}, 4 operatori)`), pm(yt, dyt, 3), 'acc'],
+    [tr('ν = 1/y_t (exact 1)', 'ν = 1/y_t (esatto 1)'), pm(1 / yt, dyt / (yt * yt), 3)],
+    [tr(`y_h (n = ${nT}, 3 operators)`, `y_h (n = ${nT}, 3 operatori)`), pm(yh, dyh, 4), 'hot'],
+    [tr('η = d + 2 − 2y_h (exact 1/4)', 'η = d + 2 − 2y_h (esatto 1/4)'), pm(4 - 2 * yh, 2 * dyh, 4)],
+    [tr('λ_t | λ_h (exact 3 | 7.83)', 'λ_t | λ_h (esatti 3 | 7.83)'), `${mfmt(3 ** yt, 3)} | ${mfmt(3 ** yh, 2)}`]]);
+}
+$('b3r').addEventListener('click', () => { S3.run = !S3.run; if (S3.run) go3(); draw3(); });
+$('b3x').addEventListener('click', () => { if (!S3.started) return; reset3(); draw3(); go3(); });
+$('L3').addEventListener('change', () => { S3.L = +$('L3').value; if (!S3.started) return; reset3(); draw3(); go3(); });
+
+/* ================================================================ §4 Wilson-Fisher */
+const NU3D = { 1: 0.62997, 2: 0.6717, 3: 0.7112, 4: 0.749, inf: 1 };
+const S4 = { eps: 1, n: '1', g0: 0.05, d0: 1e-4, f: null, xi: null };
+const aOf = n => n === 'inf' ? 1 : (+n + 2) / (+n + 8);
+const b2Of = n => n === 'inf' ? 0 : (+n + 2) * (13 * +n + 44) / (2 * (+n + 8) ** 3);
+function F4(t, g, e, a) { return [2 * t + a * g * (1 - t), e * g - g * g]; }
+function rk4(t, g, h, e, a) {
+  const k1 = F4(t, g, e, a), k2 = F4(t + h / 2 * k1[0], g + h / 2 * k1[1], e, a), k3 = F4(t + h / 2 * k2[0], g + h / 2 * k2[1], e, a), k4 = F4(t + h * k3[0], g + h * k3[1], e, a);
+  return [t + h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]), g + h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])];
+}
+function eig2(J) { const tr_ = J[0][0] + J[1][1], det = J[0][0] * J[1][1] - J[0][1] * J[1][0], dsc = Math.sqrt(Math.max(0, tr_ * tr_ / 4 - det));
+  const l1 = tr_ / 2 + dsc, l2 = tr_ / 2 - dsc; let v = [J[0][1], l2 - J[0][0]]; if (Math.hypot(...v) < 1e-12) v = [l2 - J[1][1], J[1][0]]; const nv = Math.hypot(...v); return { l1, l2, v2: [v[0] / nv, v[1] / nv] }; }
+function fps4(e, a) {
+  const G = eig2([[2, a], [0, e]]);
+  const ts = -a * e / (2 - a * e), gs = e;
+  const W = eig2([[2 - a * gs, a * (1 - ts)], [0, e - 2 * gs]]);
+  return { G, W, ts, gs };
+}
+const DL = 0.01;
+function fate(t, g, e, a, lmax = 80) {   // +l* if t reaches 1 (disordered), -1 if ordered, 0 undecided
+  let l = 0;
+  while (l < lmax) {
+    const [t1, g1] = rk4(t, g, DL, e, a);
+    if (t1 >= 1) return { s: 1, l: l + DL * (1 - t) / (t1 - t) };
+    if (t1 < -1.5 || !Number.isFinite(t1) || !Number.isFinite(g1)) return { s: -1 };
+    t = t1; g = g1; l += DL;
+  }
+  return { s: 0 };
+}
+function tcrit(g, e, a) {
+  let lo = -1, hi = 0.999; if (fate(lo, g, e, a).s > 0 || fate(hi, g, e, a).s <= 0) return NaN;
+  for (let i = 0; i < 64; i++) { const m = 0.5 * (lo + hi); fate(m, g, e, a).s > 0 ? hi = m : lo = m; if (hi - lo < 1e-15) break; }
+  return 0.5 * (lo + hi);
+}
+function calc4() {
+  const e = S4.eps, a = aOf(S4.n), g0 = S4.g0;
+  S4.tc = g0 > 0 && 2 - a * e > 0.05 ? tcrit(g0, e, a) : NaN;
+  S4.xi = null;
+  if (Number.isFinite(S4.tc)) { const xs = [], ys = [];
+    for (let k = 0; k <= 32; k++) { const ld = -1 - 0.25 * k, r = fate(S4.tc + 10 ** ld, g0, e, a, 200); if (r.s > 0) { xs.push(ld); ys.push(r.l / LN10); } }
+    const m = xs.length; let slope = NaN;
+    if (m >= 5) { const X = xs.slice(m - 5), Y = ys.slice(m - 5), mx = X.reduce((s, v) => s + v, 0) / 5, my = Y.reduce((s, v) => s + v, 0) / 5;
+      slope = X.reduce((s, v, i) => s + (v - mx) * (Y[i] - my), 0) / X.reduce((s, v) => s + (v - mx) ** 2, 0); }
+    S4.xi = { xs, ys, slope };
+  }
+}
+function win4(fp) { const gh = Math.max(0.6, 1.6 * Math.abs(fp.gs)), gl = fp.gs < 0 ? 1.6 * fp.gs : -0.08 * gh; return { t: [-1, 1], g: [gl, gh] }; }
+function traj4(t, g, e, a, h, wn, lmax = 40) {
+  const xs = [t], ys = [g]; let l = 0;
+  while (l < lmax) { [t, g] = rk4(t, g, h, e, a); l += Math.abs(h); if (!Number.isFinite(t) || !Number.isFinite(g)) break; xs.push(t); ys.push(g);
+    if (t < wn.t[0] - 0.3 || t > wn.t[1] + 0.3 || g < wn.g[0] - 0.3 * (wn.g[1] - wn.g[0]) || g > wn.g[1] * 1.3) break; }
+  return [xs, ys];
+}
+function nuE2(e, n) { return 1 / (2 - aOf(n) * e - b2Of(n) * e * e); }
+function draw4() {
+  const e = S4.eps, n = S4.n, a = aOf(n), fp = fps4(e, a), wn = win4(fp);
+  setOut('e4', `${mfmt(e, 2)} (d = ${mfmt(4 - e, 2)})`);
+  const ca = fit($('c4a')), cb = fit($('c4b')), cc = fit($('c4c'));
+  { const { ctx, w, h } = ca, bx = { x: 46, y: 10, w: w - 58, h: h - 42 };
+    const f = frame(ctx, bx, wn.t, wn.g, { xl: 't', yl: 'g' }); S4.f = f;
+    clip(ctx, bx);
+    const fade = mix(P.panel, P.fg, 0.3), nx = 17, ny = 13;
+    for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+      const t = wn.t[0] + (i + 0.5) / nx * (wn.t[1] - wn.t[0]), g = wn.g[0] + (j + 0.5) / ny * (wn.g[1] - wn.g[0]);
+      const [ft, fg] = F4(t, g, e, a), px = f.X(t), py = f.Y(g), dx = ft * bx.w / (wn.t[1] - wn.t[0]), dy = -fg * bx.h / (wn.g[1] - wn.g[0]), nn = Math.hypot(dx, dy);
+      if (!(nn > 0)) continue; const L = Math.min(w, h) / 40, ux = dx / nn * L, uy = dy / nn * L;
+      ctx.strokeStyle = fade; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px - ux / 2, py - uy / 2); ctx.lineTo(px + ux / 2, py + uy / 2); ctx.stroke();
+      arrowHead(ctx, px - ux / 2, py - uy / 2, px + ux / 2, py + uy / 2, fade, 4);
+    }
+    hline(ctx, f, 0, P.rule, null, 1); vline(ctx, f, 0, P.rule, null, 1);
+    // critical line: stable manifold of the controlling fixed point, integrated backwards
+    const ctrl = e > 0 && fp.ts > -5 ? [fp.ts, fp.gs, fp.W.v2] : [0, 0, fp.G.v2];
+    for (const sg of [1, -1]) { const [xs, ys] = traj4(ctrl[0] + sg * 1e-4 * ctrl[2][0], ctrl[1] + sg * 1e-4 * ctrl[2][1], e, a, -DL, wn, 30); poly(ctx, f, xs, ys, P.hot, 2.2); }
+    // trajectory from the clicked point
+    const t0 = Number.isFinite(S4.tc) ? S4.tc + S4.d0 : S4.t0u;
+    if (Number.isFinite(t0)) { const [xs, ys] = traj4(t0, S4.g0, e, a, DL, wn, 40);
+      poly(ctx, f, xs, ys, P.acc, 2); disc(ctx, f.X(t0), f.Y(S4.g0), 4.5, P.acc);
+      for (let k = 60; k < xs.length; k += 120) arrowHead(ctx, f.X(xs[k - 3]), f.Y(ys[k - 3]), f.X(xs[k]), f.Y(ys[k]), P.acc, 7); }
+    ctx.restore();
+    const lab = (x, y, s, col) => { ctx.fillStyle = col; ctx.font = '11px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'bottom'; ctx.fillText(s, f.X(x) + 7, f.Y(y) - 4); };
+    disc(ctx, f.X(0), f.Y(0), 5, P.fg); lab(0, 0, 'G', P.fg);
+    if (fp.gs >= wn.g[0] && fp.gs <= wn.g[1] && fp.ts >= wn.t[0]) { disc(ctx, f.X(fp.ts), f.Y(fp.gs), 5.5, P.hot); lab(fp.ts, fp.gs, 'WF', P.hot); }
+  }
+  { const { ctx, w, h } = cb, bx = { x: 40, y: 8, w: w - 50, h: h - 34 };
+    const f = frame(ctx, bx, [0, 2], [0.4, 1.3], { xl: 'ε', ny: 3 });
+    clip(ctx, bx); const xs = [], y1 = [], y2 = [];
+    for (let i = 0; i <= 200; i++) { const ee = 2 * i / 200; xs.push(ee); const v1 = 1 / (2 - a * ee), v2 = nuE2(ee, n);
+      y1.push(v1 > 0 ? v1 : NaN); y2.push(v2 > 0 ? v2 : NaN); }
+    poly(ctx, f, xs, y1, P.hot, 1.8); poly(ctx, f, xs, y2, P.acc, 2);
+    disc(ctx, f.X(1), f.Y(NU3D[n]), 4.5, P.fg, true); if (n === '1') disc(ctx, f.X(2), f.Y(1), 4.5, P.fg, true);
+    if (e > 0) vline(ctx, f, e, P.mut, [2, 3], 1);
+    ctx.restore();
+  }
+  { const { ctx, w, h } = cc, bx = { x: 40, y: 8, w: w - 50, h: h - 34 }, X = S4.xi;
+    let ym = 5; if (X) X.ys.forEach(v => { ym = Math.max(ym, v * 1.05); });
+    const f = frame(ctx, bx, [-9.2, -0.8], [0, Math.min(ym, 12)], { xl: 'log₁₀ δt', yl: 'log₁₀ ξ', ny: 5 });
+    if (!X || X.xs.length < 2) msg(ctx, w, h, tr('click at g > 0 in the flow plot', 'clic a g > 0 nel piano del flusso'));
+    else { clip(ctx, bx); const m = X.xs.length, x1 = X.xs[m - 1], y1 = X.ys[m - 1], x0 = X.xs[0], y0 = X.ys[0];
+      if (e > 0) poly(ctx, f, [x1, x1 + 9], [y1, y1 - 9 / fp.W.l1], P.hot, 1.3, [5, 3]);
+      else poly(ctx, f, [x1, x1 + 9], [y1, y1 - 9 / 2], P.hot, 1.3, [5, 3]);
+      poly(ctx, f, [x0, x0 - 9], [y0, y0 + 9 / 2], P.mut, 1.3, [5, 3]);
+      poly(ctx, f, X.xs, X.ys, P.acc, 1.8); X.xs.forEach((x, i) => disc(ctx, f.X(x), f.Y(X.ys[i]), 2.4, P.acc)); ctx.restore(); }
+  }
+  const known = (e === 1) ? NU3D[n] : (e === 2 && n === '1') ? 1 : NaN, X = S4.xi;
+  readouts($('r4'), [
+    [tr('Gaussian: eigenvalues', 'gaussiano: autovalori'), `2, ${mfmt(e, 3)}`],
+    [tr('Wilson–Fisher (t*, g*)', 'Wilson–Fisher (t*, g*)'), e > 0 ? `${mfmt(fp.ts, 4)}, ${mfmt(fp.gs, 4)}` : tr(`${mfmt(fp.ts, 3)}, ${mfmt(fp.gs, 3)} (unphysical)`, `${mfmt(fp.ts, 3)}, ${mfmt(fp.gs, 3)} (non fisico)`), 'hot'],
+    [tr('WF eigenvalues y_t, y_u (flow)', 'autovalori WF y_t, y_u (flusso)'), e > 0 ? `${mfmt(fp.W.l1, 4)}, ${mfmt(fp.W.l2, 4)}` : '—'],
+    [tr('ν: flow = O(ε) | O(ε²)', 'ν: flusso = O(ε) | O(ε²)'), e > 0 ? `${fp.W.l1 > 0.01 ? mfmt(1 / fp.W.l1, 3) : '∞'} | ${nuE2(e, n) > 0 ? mfmt(nuE2(e, n), 3) : '—'}` : '0.500', 'acc'],
+    [tr('ν best estimate', 'ν stima migliore'), Number.isFinite(known) ? mfmt(known, 4) : '—'],
+    [tr('−slope of ξ, smallest δt', '−pendenza di ξ, δt più piccoli'), X && Number.isFinite(X.slope) ? mfmt(-X.slope, 4) : '—']]);
+}
+$('e4').addEventListener('input', () => { S4.eps = +$('e4').value; calc4(); draw4(); });
+$('n4').addEventListener('change', () => { S4.n = $('n4').value; calc4(); draw4(); });
+$('c4a').addEventListener('pointerdown', ev => { const f = S4.f; if (!f) return; const [px, py] = canvasXY($('c4a'), ev);
+  const t = f.xr[0] + (px - f.b.x) / f.b.w * (f.xr[1] - f.xr[0]), g = f.yr[0] + (f.b.y + f.b.h - py) / f.b.h * (f.yr[1] - f.yr[0]);
+  if (t < -0.9 || t > f.xr[1] || g < f.yr[0] || g > f.yr[1]) return;
+  S4.g0 = g; S4.t0u = t; calc4(); S4.d0 = Number.isFinite(S4.tc) ? t - S4.tc : 0; draw4(); });
+
+/* ================================================================ §5 finite-size scaling */
+const LS5 = [8, 16, 32, 64], TAUS = Array.from({ length: 25 }, (_, j) => -0.15 + 0.0125 * j), I0 = 12, USTAR = 0.61069;
+const S5 = { Tc: 2.2692, inu: 1, bn: 0.125, nm: 1000, seed: 1, data: null, done: 0, cancel: null, started: false, fit: null, lastDraw: 0 };
+function* task5() {
+  const R = rng(9001 + 7 * S5.seed), nb = 10, per = Math.ceil(S5.nm / nb);
+  for (let li = 0; li < LS5.length; li++) {
+    const L = LS5[li], sy = mkIsing(L, R, 1 / (TC * (1 + TAUS[TAUS.length - 1]))), N = sy.N;
+    for (let j = TAUS.length - 1; j >= 0; j--) {
+      setK(sy, 1 / (TC * (1 + TAUS[j])));
+      for (let e = 0; e < 100; e++) { sweep(sy); if (e % 4 === 3) yield; }
+      tune(sy, 300); yield;
+      const bm = [], b2 = [], b4 = [];
+      for (let b = 0; b < nb; b++) { let s1 = 0, s2 = 0, s4 = 0;
+        for (let t = 0; t < per; t++) { sweep(sy); let m = 0; const s = sy.s; for (let i = 0; i < N; i++) m += s[i]; m /= N; const q = m * m; s1 += Math.abs(m); s2 += q; s4 += q * q; if (t % 4 === 3) yield; }
+        bm.push(s1 / per); b2.push(s2 / per); b4.push(s4 / per); }
+      const mean = v => v.reduce((s, x) => s + x, 0) / v.length, se = v => { const mu = mean(v); return Math.sqrt(v.reduce((s, x) => s + (x - mu) ** 2, 0) / (v.length * (v.length - 1))); };
+      const M2 = mean(b2), M4 = mean(b4), U = 1 - M4 / (3 * M2 * M2);
+      const Uj = bm.map((_, k) => { const m2 = (M2 * nb - b2[k]) / (nb - 1), m4 = (M4 * nb - b4[k]) / (nb - 1); return 1 - m4 / (3 * m2 * m2); }), Um = mean(Uj);
+      S5.data[li][j] = { m: mean(bm), dm: se(bm), m2: M2, U, dU: Math.sqrt((nb - 1) / nb * Uj.reduce((s, x) => s + (x - Um) ** 2, 0)) };
+      S5.done++;
+      const now = performance.now(); if (now - S5.lastDraw > 250) { S5.lastDraw = now; draw5(); }
+      yield;
+    }
+  }
+}
+function start5() {
+  if (S5.cancel) S5.cancel();
+  S5.data = LS5.map(() => new Array(TAUS.length).fill(null)); S5.done = 0; S5.fit = null;
+  S5.cancel = runTask(task5(), () => { S5.cancel = null; draw5(); });
+  draw5();
+}
+onVis.sec5 = () => { if (!S5.started) { S5.started = true; start5(); } };
+function pts5(Tc, inu, bn) {
+  return LS5.map((L, li) => S5.data[li].map((d, j) => d && { x: (TC * (1 + TAUS[j]) - Tc) / Tc * L ** inu, y: d.m * L ** bn, dy: d.dm * L ** bn }).filter(Boolean).sort((p, q) => p.x - q.x));
+}
+const XW = 3;   // scaling window |tau L^(1/nu)| <= XW used by S and by the fit
+function quality(all) {
+  const pts = all.map(r => r.filter(p => Math.abs(p.x) <= XW));
+  let s = 0, c = 0;
+  for (let a = 0; a < pts.length; a++) for (const p of pts[a]) for (let b = 0; b < pts.length; b++) {
+    if (b === a) continue; const q = pts[b]; if (q.length < 2 || p.x < q[0].x || p.x > q[q.length - 1].x) continue;
+    let j = 0; while (j < q.length - 2 && q[j + 1].x < p.x) j++;
+    const wt = (p.x - q[j].x) / (q[j + 1].x - q[j].x), Y = q[j].y + wt * (q[j + 1].y - q[j].y), dY2 = ((1 - wt) * q[j].dy) ** 2 + (wt * q[j + 1].dy) ** 2;
+    s += (p.y - Y) ** 2 / (p.dy * p.dy + dY2 + 1e-14); c++;
+  }
+  return c >= 15 ? s / c : Infinity;
+}
+function nelder(fn, x0, step, iters = 300) {
+  const n = x0.length; let S = [x0.slice()]; for (let i = 0; i < n; i++) { const x = x0.slice(); x[i] += step[i]; S.push(x); }
+  let F = S.map(fn);
+  for (let it = 0; it < iters; it++) {
+    const ord = F.map((v, i) => i).sort((i, j) => F[i] - F[j]); S = ord.map(i => S[i]); F = ord.map(i => F[i]);
+    const c = new Array(n).fill(0); for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) c[k] += S[i][k] / n;
+    const pt = t => c.map((v, k) => v + t * (S[n][k] - v)), xr = pt(-1), fr = fn(xr);
+    if (fr < F[0]) { const xe = pt(-2), fe = fn(xe); if (fe < fr) { S[n] = xe; F[n] = fe; } else { S[n] = xr; F[n] = fr; } }
+    else if (fr < F[n - 1]) { S[n] = xr; F[n] = fr; }
+    else { const xc = pt(0.5), fc = fn(xc); if (fc < F[n]) { S[n] = xc; F[n] = fc; } else { for (let i = 1; i <= n; i++) { S[i] = S[i].map((v, k) => S[0][k] + 0.5 * (v - S[0][k])); F[i] = fn(S[i]); } } }
+  }
+  const i = F.indexOf(Math.min(...F)); return { x: S[i], f: F[i] };
+}
+function slopes5() {
+  const r = S5.data.map(row => row[I0]); if (r.some(v => !v)) return null;
+  const lx = LS5.map(L => Math.log(L / 8)), chi = r.map((d, i) => Math.log(LS5[i] ** 2 * d.m2 / (r[0].m2 * 64))), mm = r.map(d => Math.log(d.m / r[0].m));
+  const sl = ys => { const mx = lx.reduce((s, v) => s + v, 0) / lx.length, my = ys.reduce((s, v) => s + v, 0) / ys.length; return lx.reduce((s, v, i) => s + (v - mx) * (ys[i] - my), 0) / lx.reduce((s, v) => s + (v - mx) ** 2, 0); };
+  return { lx, chi, mm, gnu: sl(chi), bnu: -sl(mm) };
+}
+function binderX() {
+  return [0, 1, 2].map(i => { const A = S5.data[i], B = S5.data[i + 1]; let res = NaN;
+    for (let j = I0 - 6; j < I0 + 6; j++) { if (!A[j] || !B[j] || !A[j + 1] || !B[j + 1]) continue; const d0 = A[j].U - B[j].U, d1 = A[j + 1].U - B[j + 1].U;
+      if (d0 * d1 <= 0 && d0 !== d1) { const T0 = TC * (1 + TAUS[j]), T1 = TC * (1 + TAUS[j + 1]); res = T0 + (T1 - T0) * d0 / (d0 - d1); break; } }
+    return res; });
+}
+function draw5() {
+  setOut('tc5', S5.Tc.toFixed(4)); setOut('nu5', S5.inu.toFixed(3)); setOut('bn5', S5.bn.toFixed(4));
+  const ca = fit($('c5a')), cb = fit($('c5b')), cc = fit($('c5c'));
+  $('lg5').innerHTML = LS5.map((L, i) => `<span style="color:${lvlCol(i, 3)}"><i></i>L = ${L}</span>`).join('');
+  const tot = LS5.length * TAUS.length;
+  $('st5').textContent = S5.started ? (S5.done < tot ? `${tr('simulating', 'simulazione')} ${S5.done}/${tot}` : `${tot}/${tot} ${tr('points', 'punti')}`) : '';
+  if (!S5.data) { msg(ca.ctx, ca.w, ca.h, tr('starts when visible', 'parte quando visibile')); readouts($('r5'), []); return; }
+  const pts = pts5(S5.Tc, S5.inu, S5.bn), Q = quality(pts);
+  { const { ctx, w, h } = ca, bx = { x: 46, y: 10, w: w - 58, h: h - 42 };
+    let ym = 0; pts.forEach(r => r.forEach(p => { ym = Math.max(ym, p.y + p.dy); }));
+    const f = frame(ctx, bx, [-6, 6], [0, Math.max(0.5, ym * 1.08)], { xl: 'τ L^(1/ν)', yl: 'L^(β/ν) ⟨|m|⟩' });
+    vline(ctx, f, 0, P.rule, null, 1);
+    ctx.fillStyle = mix(P.panel, P.fg, 0.04); ctx.fillRect(f.X(-XW), bx.y + 1, f.X(XW) - f.X(-XW), bx.h - 2);
+    clip(ctx, bx);
+    pts.forEach((r, i) => { const col = lvlCol(i, 3); poly(ctx, f, r.map(p => p.x), r.map(p => p.y), col, 1, [2, 3]); r.forEach(p => { ebar(ctx, f, p.x, p.y, p.dy, col); disc(ctx, f.X(p.x), f.Y(p.y), 2.8, col); }); });
+    ctx.restore();
+    ctx.fillStyle = P.fg; ctx.font = '12px ' + MONO; ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText(`S = ${Number.isFinite(Q) ? Q.toFixed(2) : '—'}`, bx.x + bx.w - 8, bx.y + 8);
+  }
+  { const { ctx, w, h } = cb, bx = { x: 40, y: 8, w: w - 50, h: h - 34 };
+    const f = frame(ctx, bx, [TC * 0.85, TC * 1.15], [0, 0.7], { xl: 'T', yl: 'U₄', ny: 4 });
+    hline(ctx, f, USTAR, P.mut, [5, 3]); vline(ctx, f, TC, P.fg, null, 1); clip(ctx, bx);
+    S5.data.forEach((row, i) => { const col = lvlCol(i, 3), xs = [], ys = []; row.forEach((d, j) => { if (d) { xs.push(TC * (1 + TAUS[j])); ys.push(d.U); } });
+      poly(ctx, f, xs, ys, col, 1.5); xs.forEach((x, k) => disc(ctx, f.X(x), f.Y(ys[k]), 2.2, col)); });
+    ctx.restore();
+  }
+  const sl = slopes5();
+  { const { ctx, w, h } = cc, bx = { x: 40, y: 8, w: w - 50, h: h - 34 };
+    const f = frame(ctx, bx, [0, Math.log(8)], [-0.6, 3.8], { xl: 'ln(L/8)', ny: 4 });
+    poly(ctx, f, [0, Math.log(8)], [0, 1.75 * Math.log(8)], P.mut, 1.2, [5, 3]); poly(ctx, f, [0, Math.log(8)], [0, -0.125 * Math.log(8)], P.mut, 1.2, [5, 3]);
+    if (sl) { poly(ctx, f, sl.lx, sl.chi, P.acc, 1.6); poly(ctx, f, sl.lx, sl.mm, P.hot, 1.6); sl.lx.forEach((x, i) => { disc(ctx, f.X(x), f.Y(sl.chi[i]), 3.2, P.acc); disc(ctx, f.X(x), f.Y(sl.mm[i]), 3.2, P.hot); }); }
+    else msg(ctx, w, h, '…');
+  }
+  const bx = binderX();
+  readouts($('r5'), [
+    [tr('collapse quality S', 'qualità del collasso S'), Number.isFinite(Q) ? Q.toFixed(2) : '—', 'acc'],
+    [tr('T_c, ν, β (current)', 'T_c, ν, β (correnti)'), `${S5.Tc.toFixed(4)}, ${mfmt(1 / S5.inu, 3)}, ${mfmt(S5.bn / S5.inu, 4)}`],
+    [tr('last fit: T_c, 1/ν, β/ν', 'ultimo fit: T_c, 1/ν, β/ν'), S5.fit ? `${S5.fit[0].toFixed(4)}, ${S5.fit[1].toFixed(3)}, ${S5.fit[2].toFixed(4)}` : '—'],
+    [tr('γ/ν from χ(T_c) (exact 1.75)', 'γ/ν da χ(T_c) (esatto 1.75)'), sl ? mfmt(sl.gnu, 3) : '…', 'acc'],
+    [tr('β/ν from ⟨|m|⟩(T_c) (exact 0.125)', 'β/ν da ⟨|m|⟩(T_c) (esatto 0.125)'), sl ? mfmt(sl.bnu, 4) : '…', 'hot'],
+    [tr('Binder crossings 8–16, 16–32, 32–64', 'incroci di Binder 8–16, 16–32, 32–64'), bx.map(v => mfmt(v, 3)).join(' ')],
+    [tr('U₄(T_c), L = 64 (U* = 0.6107)', 'U₄(T_c), L = 64 (U* = 0.6107)'), S5.data[3][I0] ? pm(S5.data[3][I0].U, S5.data[3][I0].dU, 4) : '…']]);
+}
+for (const [id, key] of [['tc5', 'Tc'], ['nu5', 'inu'], ['bn5', 'bn']]) $(id).addEventListener('input', () => { S5[key] = +$(id).value; draw5(); });
+$('b5e').addEventListener('click', () => { S5.Tc = TC; S5.inu = 1; S5.bn = 0.125; $('tc5').value = TC; $('nu5').value = 1; $('bn5').value = 0.125; draw5(); });
+$('b5f').addEventListener('click', () => {
+  if (!S5.data || S5.done < LS5.length * TAUS.length) return;
+  const fn = x => (x[1] < 0.3 || x[1] > 2.2 || x[2] < -0.1 || x[2] > 0.6 || x[0] < 2.1 || x[0] > 2.45) ? 1e9 : quality(pts5(x[0], x[1], x[2]));
+  const r = nelder(fn, [S5.Tc, S5.inu, S5.bn], [0.01, 0.15, 0.04], 400); S5.fit = r.x;
+  [S5.Tc, S5.inu, S5.bn] = r.x; $('tc5').value = S5.Tc; $('nu5').value = S5.inu; $('bn5').value = S5.bn; draw5(); });
+$('b5n').addEventListener('click', () => { S5.seed++; S5.started = true; start5(); });
+$('m5').addEventListener('change', () => { S5.nm = +$('m5').value; if (S5.started) start5(); });
+
+/* ================================================================ global */
+function drawAll() { readPal(); draw1(); draw2(); draw3(); draw4(); draw5(); }
+let pend = 0; const sched = () => { if (!pend) pend = requestAnimationFrame(() => { pend = 0; drawAll(); }); };
+new ResizeObserver(sched).observe(document.querySelector('.wrap'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sched);
+new MutationObserver(sched).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(sched);
+function setLang(l) {
+  document.documentElement.setAttribute('data-ui', l); document.documentElement.lang = l;
+  try { localStorage.setItem('pi-lang', l); } catch (e) {}
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === l)));
+  document.querySelectorAll('#theme button').forEach(b => { b.title = { auto: tr('System theme', 'Tema di sistema'), light: tr('Light', 'Chiaro'), dark: tr('Dark', 'Scuro') }[b.dataset.themeSet]; b.setAttribute('aria-label', b.title); });
+  sched();
+}
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.set)));
+function setTheme(t) {
+  const root = document.documentElement;
+  if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t); else root.removeAttribute('data-theme');
+  try { t === 'auto' ? localStorage.removeItem('pi-theme') : localStorage.setItem('pi-theme', t); } catch (e) {}
+  document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)));
+}
+document.querySelectorAll('#theme button').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
+{ const t0 = document.documentElement.getAttribute('data-theme'); setTheme(t0 === 'light' || t0 === 'dark' ? t0 : 'auto'); }
+readPal();
+S1.d = +$('d1').value; S1.b = +$('b1').value; S1.K0 = +$('k1').value;
+S2.T = +$('t2').value; S3.L = +$('L3').value; S4.eps = +$('e4').value; S4.n = $('n4').value;
+S5.nm = +$('m5').value; S5.Tc = +$('tc5').value; S5.inu = +$('nu5').value; S5.bn = +$('bn5').value;
+calc4(); S4.d0 = 1e-4;
+drawAll();
+setLang(document.documentElement.getAttribute('data-ui') === 'it' ? 'it' : 'en');
+['sec2', 'sec3', 'sec5'].forEach(id => io.observe($(id)));
+})();
+</script>

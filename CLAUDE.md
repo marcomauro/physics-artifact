@@ -17,6 +17,13 @@ Public distribution is GitHub Pages, not claude.ai sharing.
   (adds doctype/head/body and a "← Index" link) and builds `_site/index.html` from `site/index.html`.
 - `.github/workflows/pages.yml` builds and deploys on every push to `main`.
   URL: https://marcomauro.github.io/physics-artifact/ (one subfolder per slug).
+- Live pages:
+  - https://marcomauro.github.io/physics-artifact/feynman-path-integral/ (expert)
+  - https://marcomauro.github.io/physics-artifact/path-integrals-explained/ (popular)
+  - https://marcomauro.github.io/physics-artifact/replica-symmetry-breaking/ (expert)
+  - https://marcomauro.github.io/physics-artifact/spin-glasses-explained/ (popular)
+  - https://marcomauro.github.io/physics-artifact/renormalization-group/ (expert)
+  - https://marcomauro.github.io/physics-artifact/renormalization-explained/ (popular)
 - New artifact = new source file + manifest entry (`level`: `expert` or `popular`, shown as a badge in the index). Keep slugs stable: they are public URLs.
 - `pi-lang` and `pi-theme` in `localStorage` are shared by all pages on the site; reuse them in new artifacts.
 

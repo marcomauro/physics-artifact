@@ -142,5 +142,24 @@
       "quantum information"
     ],
     "updated": "2026-12-07"
+  },
+  {
+    "slug": "hawking-radiation",
+    "source": "hawking-radiation.html",
+    "level": "expert",
+    "title": {
+      "en": "Hawking Radiation",
+      "it": "La radiazione di Hawking"
+    },
+    "summary": {
+      "en": "Five interactive figures on black-hole evaporation: the exponential redshift of rays in a null-shell collapse and the Fulling–Davies flux, the Planck spectrum computed from the in-vacuum correlator, greybody factors from the Regge–Wheeler equation for scalars, photons and gravitons, evaporation times in SI units, and the Page curve from random pure states.",
+      "it": "Cinque figure interattive sull'evaporazione dei buchi neri: il redshift esponenziale dei raggi in un collasso a guscio nullo e il flusso di Fulling–Davies, lo spettro di Planck calcolato dal correlatore del vuoto iniziale, i fattori di corpo grigio dall'equazione di Regge–Wheeler per scalari, fotoni e gravitoni, i tempi di evaporazione in unità SI e la curva di Page da stati puri casuali."
+    },
+    "topics": [
+      "general relativity",
+      "quantum field theory",
+      "black holes"
+    ],
+    "updated": "2026-12-07"
   }
 ]

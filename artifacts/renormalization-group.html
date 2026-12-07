@@ -158,6 +158,7 @@ footer { font-size: 12.5px; color: var(--muted); font-family: var(--mono); }
   \]</div>
   <p data-l="en">Choosing \(b=|u_t|^{-1/y_t}\) gives every exponent in terms of two numbers; the irrelevant fields only produce corrections to scaling, and systems that flow to the same fixed point share the same exponents. This is universality. For the 2D Ising model Onsager's solution gives \(y_t=1\) and \(y_h=15/8\) (\(\nu=1\), \(\eta=1/4\), \(\beta=1/8\), \(\gamma=7/4\)), with \(K_c=\tfrac12\ln(1+\sqrt2)\approx0.4407\), \(T_c\approx2.2692\). Units: \(J=k_B=1\), lattice spacing \(a=1\).</p>
   <p data-l="it">Scegliendo \(b=|u_t|^{-1/y_t}\) ogni esponente si esprime in termini di due numeri; i campi irrilevanti producono solo correzioni allo scaling, e i sistemi che fluiscono verso lo stesso punto fisso hanno gli stessi esponenti. Questa è l'universalità. Per il modello di Ising 2D la soluzione di Onsager dà \(y_t=1\) e \(y_h=15/8\) (\(\nu=1\), \(\eta=1/4\), \(\beta=1/8\), \(\gamma=7/4\)), con \(K_c=\tfrac12\ln(1+\sqrt2)\approx0.4407\), \(T_c\approx2.2692\). Unità: \(J=k_B=1\), passo reticolare \(a=1\).</p>
+  <p style="font:13px var(--mono);color:var(--muted)"><span data-l="en">Non-technical introduction: </span><span data-l="it">Introduzione non tecnica: </span><a style="color:var(--accent)" href="https://marcomauro.github.io/physics-artifact/renormalization-explained/"><span data-l="en">Zooming out: the renormalization group →</span><span data-l="it">Guardare da lontano: il gruppo di rinormalizzazione →</span></a></p>
   <div class="keys">
     <div><b><span data-l="en">§1 Decimation</span><span data-l="it">§1 Decimazione</span></b><span data-l="en">Exact in 1D; Migdal–Kadanoff for any \(d\).</span><span data-l="it">Esatta in 1D; Migdal–Kadanoff per ogni \(d\).</span></div>
     <div><b><span data-l="en">§2 Block spins</span><span data-l="it">§2 Spin a blocchi</span></b><span data-l="en">Majority rule on 2D Ising configurations.</span><span data-l="it">Regola di maggioranza su configurazioni di Ising 2D.</span></div>
@@ -537,8 +538,11 @@ function canvasXY(cv, ev) { const r = cv.getBoundingClientRect(); return [ev.cli
 /* ================================================================ 2D Ising engine (periodic, Wolff updates) */
 const KC = 0.5 * Math.log(1 + Math.SQRT2), TC = 1 / KC;
 function mkIsing(L, R, K) { const N = L * L, s = new Int8Array(N); for (let i = 0; i < N; i++) s[i] = R() < 0.5 ? 1 : -1;
-  const sy = { L, N, s, st: new Int32Array(N), R, nc: 1 }; setK(sy, K); return sy; }
-function setK(sy, K) { sy.K = K; sy.p = -Math.expm1(-2 * K); tune(sy, 100); }
+  const sy = { L, N, s, st: new Int32Array(N), R, nc: 1 }; setK(sy, K, 8); return sy; }
+function setK(sy, K, warm = 5) { sy.K = K; sy.p = -Math.expm1(-2 * K); settle(sy, warm); tune(sy, 100); }
+// Thermalization only: sweeps that stop once N spins have flipped. Their cost is bounded whatever the cluster size,
+// but the stopping rule biases averages, so they are never measured; tune() then fixes nc near equilibrium.
+function settle(sy, n) { for (let k = 0; k < n; k++) { let f = 0; while (f < sy.N) f += wolff(sy); } }
 function wolff(sy) {
   const L = sy.L, N = sy.N, s = sy.s, st = sy.st, R = sy.R, p = sy.p;
   const i0 = (R() * N) | 0, s0 = s[i0];
@@ -554,7 +558,7 @@ function wolff(sy) {
 }
 // A "sweep" is a FIXED number of clusters, N/<C>, with <C> measured beforehand. Stopping instead when
 // N spins have been flipped makes the measurement time depend on the cluster sizes and biases averages.
-function tune(sy, k = 200) { let t = 0; for (let i = 0; i < k; i++) t += wolff(sy); sy.nc = Math.max(1, Math.round(sy.N / (t / k))); }
+function tune(sy, k = 200) { let t = 0, i = 0; while (i < k && t < 20 * sy.N) { t += wolff(sy); i++; } sy.nc = Math.max(1, Math.round(sy.N * i / t)); }
 function sweep(sy) { for (let k = 0; k < sy.nc; k++) wolff(sy); }
 function block3(s, L) {
   const M = L / 3, o = new Int8Array(M * M);
@@ -777,7 +781,8 @@ function draw2() {
     [tr('⟨|m_n|⟩, n = 0 … 3', '⟨|m_n|⟩, n = 0 … 3'), M.length ? M.map(v => mfmt(v, 3)).join(' ') : '…', 'hot'],
     [tr('crossings T₁, T₂, T₃ (T_c = 2.2692)', 'incroci T₁, T₂, T₃ (T_c = 2.2692)'), cr.length ? cr.map(v => mfmt(v, 3)).join(' ') : '…']]);
 }
-$('t2').addEventListener('input', () => { S2.T = +$('t2').value; if (S2.sy) setK(S2.sy, 1 / S2.T); reset2acc(); draw2(); });
+$('t2').addEventListener('input', () => { S2.T = +$('t2').value; setOut('t2', S2.T.toFixed(2)); clearTimeout(S2.db);
+  S2.db = setTimeout(() => { if (S2.sy) setK(S2.sy, 1 / S2.T); reset2acc(); draw2(); }, 150); });
 $('b2c').addEventListener('click', () => { S2.T = TC; $('t2').value = TC.toFixed(2); if (S2.sy) setK(S2.sy, KC); reset2acc(); draw2(); });
 $('b2r').addEventListener('click', () => { S2.run = !S2.run; draw2(); });
 

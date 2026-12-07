@@ -88,5 +88,23 @@
       "critical phenomena"
     ],
     "updated": "2026-12-07"
+  },
+  {
+    "slug": "renormalization-explained",
+    "source": "renormalization-explained.html",
+    "level": "popular",
+    "title": {
+      "en": "Zooming Out: the Renormalization Group",
+      "it": "Guardare da lontano: il gruppo di rinormalizzazione"
+    },
+    "summary": {
+      "en": "A non-technical introduction to Wilson's renormalization group: why water, liquid mixtures and magnets behave alike at their critical points. Five experiments to run in the browser: a magnet at its critical point, zooming out by majority vote, the flow of the temperature, universality on two different lattices, and finding the critical point with small simulations.",
+      "it": "Un'introduzione non tecnica al gruppo di rinormalizzazione di Wilson: perché acqua, miscele di liquidi e magneti si comportano allo stesso modo ai loro punti critici. Cinque esperimenti da eseguire nel browser: un magnete al punto critico, guardare da lontano con un voto a maggioranza, il flusso della temperatura, l'universalità su due reticoli diversi e la ricerca del punto critico con piccole simulazioni."
+    },
+    "topics": [
+      "statistical mechanics",
+      "critical phenomena"
+    ],
+    "updated": "2026-12-07"
   }
 ]

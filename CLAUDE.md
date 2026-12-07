@@ -5,6 +5,8 @@ Collection of interactive, single-file HTML physics explainers for an expert aud
 First artifact: `artifacts/feynman-path-integral.html`. Also published as a private claude.ai artifact
 (working preview only): https://claude.ai/artifact/Fhxf9ktuZdNxm4f4eh2r6e
 Second artifact: `artifacts/replica-symmetry-breaking.html` (Parisi RSB in the SK model; same conventions).
+Third artifact: `artifacts/renormalization-group.html` (decimation and Migdal–Kadanoff, block spins, Monte Carlo RG,
+Wilson–Fisher in 4 − ε, finite-size scaling; 2D Ising simulated with Wolff clusters; same conventions).
 Popular companions: `artifacts/path-integrals-explained.html` (Feynman) and `artifacts/spin-glasses-explained.html`, (accessible language, "Example" and "In short" boxes, same rigor).
 
 ## Distribution
@@ -41,6 +43,9 @@ a control panel (`.ctl`) and a readout grid (`.ro`):
   `<title>`, `<meta>`, `<link>`, `<style>` and head scripts sit at the top of the file; `scripts/build.py` moves exactly
   that leading block into `<head>` for GitHub Pages.
 - Physics first: every figure must be computed from the stated formulas, never faked.
+- Monte Carlo: check estimators against an exact result (small-lattice enumeration, Onsager/Yang values) before trusting them.
+  With Wolff clusters, a "sweep" must be a fixed number of clusters; stopping when N spins have flipped biases the averages.
+- Heavy simulations start only when their section is visible (IntersectionObserver), and run in time slices (`runTask`).
 
 ## Workflow
 - Check in a browser at desktop and phone width (~400 px), light and dark theme, both languages; no console errors, no horizontal scroll.

@@ -70,5 +70,23 @@
       "spin glasses"
     ],
     "updated": "2026-11-12"
+  },
+  {
+    "slug": "renormalization-group",
+    "source": "renormalization-group.html",
+    "level": "expert",
+    "title": {
+      "en": "The Renormalization Group",
+      "it": "Il gruppo di rinormalizzazione"
+    },
+    "summary": {
+      "en": "Five interactive figures on Wilson's renormalization group: exact decimation and the Migdal–Kadanoff recursion, majority-rule block spins on 2D Ising configurations, Monte Carlo RG measurements of y_t and y_h, the Wilson–Fisher fixed point of φ⁴ theory in 4 − ε dimensions, and finite-size scaling with data collapse.",
+      "it": "Cinque figure interattive sul gruppo di rinormalizzazione di Wilson: decimazione esatta e ricorsione di Migdal–Kadanoff, spin a blocchi con regola di maggioranza su configurazioni di Ising 2D, misure Monte Carlo di y_t e y_h, punto fisso di Wilson–Fisher della teoria φ⁴ in 4 − ε dimensioni e scaling di taglia finita con collasso dei dati."
+    },
+    "topics": [
+      "statistical mechanics",
+      "critical phenomena"
+    ],
+    "updated": "2026-12-07"
   }
 ]

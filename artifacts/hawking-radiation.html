@@ -1,0 +1,747 @@
+<title>Hawking Radiation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<script>
+(function(){var l='en';try{var v=localStorage.getItem('pi-lang');if(v==='it'||v==='en')l=v;}catch(e){}document.documentElement.setAttribute('data-ui',l);document.documentElement.lang=l;var t=null;try{t=localStorage.getItem('pi-theme');}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);})();
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<style>
+:root {
+  --bg: #f4f3ee;
+  --panel: #fcfbf8;
+  --fg: #141413;
+  --muted: #67655d;
+  --rule: #dddacf;
+  --grid: #ebe8df;
+  --accent: #b9542f;
+  --hot: #2e66a3;
+  --teal: #2f7a68;
+  --phaseL: 48%;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1f1e1c; --panel: #292826; --fg: #eceae3; --muted: #a29f96; --rule: #3e3c38; --grid: #33312e;
+    --accent: #e28a68; --hot: #74a9e0; --teal: #5dc1ac; --phaseL: 62%; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1f1e1c; --panel: #292826; --fg: #eceae3; --muted: #a29f96; --rule: #3e3c38; --grid: #33312e;
+  --accent: #e28a68; --hot: #74a9e0; --teal: #5dc1ac; --phaseL: 62%; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html[data-ui="it"] [data-l="en"], html:not([data-ui="it"]) [data-l="it"] { display: none !important; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tools { display: inline-flex; gap: 10px; flex-wrap: wrap; }
+.lang, .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; font: 500 12px var(--mono); }
+.lang button, .seg button { border: 0; background: transparent; color: var(--muted); padding: 5px 12px; cursor: pointer; font: inherit; letter-spacing: .06em; }
+.lang button + button, .seg button + button { border-left: 1px solid var(--rule); }
+.lang button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--accent); color: var(--panel); }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--sans); font-size: 15.5px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+header { display: flex; flex-direction: column; gap: 14px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.12; font-weight: 600; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+h2 { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -.005em; text-wrap: balance; display: flex; gap: 14px; align-items: baseline; }
+h2 .n { font-family: var(--mono); font-weight: 400; font-size: 14px; color: var(--accent); }
+h3 { font-size: 13px; font-family: var(--mono); font-weight: 500; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0; }
+p { margin: 0; max-width: 70ch; }
+.lead { font-size: 17px; color: var(--fg); max-width: 72ch; }
+.prose { display: flex; flex-direction: column; gap: 12px; }
+.eq { overflow-x: auto; overflow-y: hidden; padding: 6px 0; max-width: 100%; }
+mjx-container { color: var(--fg); }
+mjx-container[display="true"] { margin: 0.4em 0 !important; }
+section { display: flex; flex-direction: column; gap: 18px; border-top: 1px solid var(--rule); padding-top: 28px; }
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); background: var(--panel); border: 1px solid var(--rule); border-width: 1px 0 0 1px; }
+.keys div { border: solid var(--rule); border-width: 0 1px 1px 0; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.keys b { font-family: var(--mono); font-weight: 500; font-size: 12px; color: var(--accent); }
+.keys span { font-size: 14px; color: var(--muted); }
+
+.fig { background: var(--panel); border: 1px solid var(--rule); display: flex; flex-direction: column; }
+.fig-grid { display: grid; gap: 1px; background: var(--rule); }
+.fig-grid > * { background: var(--panel); min-width: 0; }
+.g-3-2 { grid-template-columns: 3fr 2fr; }
+.col { display: flex; flex-direction: column; gap: 1px; background: var(--rule); }
+.col > * { background: var(--panel); }
+.pane { position: relative; padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 6px; }
+.pane h3 { font-size: 11px; }
+.nc { text-transform: none; letter-spacing: .02em; }
+.cv { position: relative; width: 100%; }
+.cv canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.cv.grow { flex: 1 1 auto; }
+.sq { aspect-ratio: 1 / 1; max-width: 100%; }
+.cap { font-size: 13px; color: var(--muted); padding: 10px 14px; border-top: 1px solid var(--rule); max-width: none; }
+.cap b { color: var(--fg); font-weight: 500; }
+
+.ctl { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 22px; padding: 14px 16px; border-top: 1px solid var(--rule); }
+.ctl label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); min-width: 0; }
+.ctl .row { display: flex; justify-content: space-between; gap: 8px; }
+.ctl output { font-family: var(--mono); font-size: 12px; color: var(--fg); font-variant-numeric: tabular-nums; }
+.ctl input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+.ctl select, .ctl button {
+  font: 500 12.5px var(--mono); color: var(--fg); background: var(--bg);
+  border: 1px solid var(--rule); padding: 6px 10px; border-radius: 3px; cursor: pointer;
+}
+.ctl button:hover, .ctl select:hover { border-color: var(--accent); }
+.ctl button.on { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+.ctl .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; flex-direction: row; }
+.ctl .stat { font: 12px var(--mono); color: var(--muted); align-self: end; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.ro { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); background: var(--panel); border-top: 1px solid var(--rule); margin: 0; }
+.ro div { border: solid var(--rule); border-width: 0 1px 1px 0; padding: 9px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ro dt { font-size: 11.5px; color: var(--muted); }
+.ro dd { margin: 0; font-family: var(--mono); font-size: 13.5px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ro dd.hot { color: var(--hot); }
+.ro dd.acc { color: var(--accent); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; background: currentColor; }
+.legend i.dash { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px); }
+.l-acc { color: var(--accent); } .l-hot { color: var(--hot); } .l-teal { color: var(--teal); } .l-fg { color: var(--fg); } .l-mut { color: var(--muted); }
+
+.refs { font-size: 13.5px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; padding-left: 1.2em; margin: 0; }
+.refs li { max-width: 90ch; }
+footer { font-size: 12.5px; color: var(--muted); font-family: var(--mono); }
+
+@media (max-width: 820px) {
+  .g-3-2 { grid-template-columns: 1fr; }
+  body { font-size: 15px; padding-block: 24px 48px; }
+}
+.col > .pane:last-child { flex: 1 1 auto; }
+.ctl .chk { flex-direction: row; align-items: center; gap: 8px; color: var(--fg); }
+.ctl .chk input { accent-color: var(--accent); margin: 0; }
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="topbar">
+    <div class="eyebrow"><span data-l="en">Quantum field theory in curved spacetime · black holes</span><span data-l="it">Teoria quantistica dei campi in spaziotempo curvo · buchi neri</span></div>
+    <div class="tools">
+      <div class="seg" id="theme" role="group" aria-label="Theme / Tema">
+        <button type="button" data-theme-set="auto" aria-pressed="true">AUTO</button>
+        <button type="button" data-theme-set="light" aria-pressed="false">☀</button>
+        <button type="button" data-theme-set="dark" aria-pressed="false">☾</button>
+      </div>
+      <div class="lang" role="group" aria-label="Language / Lingua">
+        <button type="button" id="lang-en" data-set="en" aria-pressed="true">EN</button>
+        <button type="button" id="lang-it" data-set="it" aria-pressed="false">IT</button>
+      </div>
+    </div>
+  </div>
+  <h1><span data-l="en">Hawking Radiation</span><span data-l="it">La radiazione di Hawking</span></h1>
+  <p class="lead" data-l="en">In 1974 Hawking showed that a black hole formed by collapse emits thermal radiation at the temperature \(T_H=\kappa/2\pi\), with \(\kappa\) the surface gravity of the horizon. The result turned Bekenstein's proposal that a black hole has an entropy proportional to its area into thermodynamics with definite coefficients, and it raised the question of what happens to information when the hole evaporates. The five figures below compute the chain of the argument: the exponential redshift of rays that leave just before the horizon forms, the thermal spectrum that it produces, the greybody factors of the Schwarzschild potential, the evaporation of the hole, and the Page curve of the radiation's entropy.</p>
+  <p class="lead" data-l="it">Nel 1974 Hawking mostrò che un buco nero formato per collasso emette radiazione termica alla temperatura \(T_H=\kappa/2\pi\), con \(\kappa\) la gravità superficiale dell'orizzonte. Il risultato trasformò la proposta di Bekenstein, che un buco nero abbia un'entropia proporzionale alla sua area, in termodinamica con coefficienti definiti, e sollevò la questione di che cosa succeda all'informazione quando il buco evapora. Le cinque figure che seguono calcolano la catena dell'argomento: il redshift esponenziale dei raggi che partono poco prima che l'orizzonte si formi, lo spettro termico che ne risulta, i fattori di corpo grigio del potenziale di Schwarzschild, l'evaporazione del buco e la curva di Page dell'entropia della radiazione.</p>
+  <div class="eq">\[
+  ds^2=-f(r)\,dt^2+\frac{dr^2}{f(r)}+r^2d\Omega^2,\quad f=1-\frac{2M}{r},\qquad \kappa=\frac1{4M},\qquad T_H=\frac{\kappa}{2\pi}=\frac{\hbar c^3}{8\pi GMk_B},\qquad S_{BH}=\frac{A}{4}=4\pi M^2 .
+  \]</div>
+  <p data-l="en">Units: \(G=c=\hbar=k_B=1\) unless stated; the SI form of \(T_H\) gives \(6.17\times10^{-8}\,\mathrm K\) for one solar mass. The first law \(dM=T_H\,dS_{BH}\) holds with these coefficients, and the heat capacity \(C=dM/dT_H=-8\pi M^2\) is negative: a hole that radiates gets hotter. The tortoise coordinate \(r_*=r+2M\ln(r/2M-1)\) and the null coordinates \(u=t-r_*\), \(v=t+r_*\) are used throughout.</p>
+  <p data-l="it">Unità: \(G=c=\hbar=k_B=1\) salvo diversa indicazione; la forma SI di \(T_H\) dà \(6.17\times10^{-8}\,\mathrm K\) per una massa solare. La prima legge \(dM=T_H\,dS_{BH}\) vale con questi coefficienti, e la capacità termica \(C=dM/dT_H=-8\pi M^2\) è negativa: un buco che irraggia si scalda. Ovunque si usano la coordinata tartaruga \(r_*=r+2M\ln(r/2M-1)\) e le coordinate nulle \(u=t-r_*\), \(v=t+r_*\).</p>
+  <div class="keys">
+    <div><b><span data-l="en">§1 Exponential redshift</span><span data-l="it">§1 Redshift esponenziale</span></b><span data-l="en">Rays near the horizon: \(v_H-v\propto e^{-\kappa u}\).</span><span data-l="it">Raggi vicino all'orizzonte: \(v_H-v\propto e^{-\kappa u}\).</span></div>
+    <div><b><span data-l="en">§2 Thermal spectrum</span><span data-l="it">§2 Spettro termico</span></b><span data-l="en">The in-vacuum seen at late times is Planckian.</span><span data-l="it">Il vuoto iniziale visto a tempi tardi è planckiano.</span></div>
+    <div><b><span data-l="en">§3 Greybody factors</span><span data-l="it">§3 Fattori di corpo grigio</span></b><span data-l="en">Scattering off the Regge–Wheeler potential.</span><span data-l="it">Diffusione dal potenziale di Regge–Wheeler.</span></div>
+    <div><b><span data-l="en">§4 Evaporation</span><span data-l="it">§4 Evaporazione</span></b><span data-l="en">\(\dot M=-\alpha/M^2\) and the SI numbers.</span><span data-l="it">\(\dot M=-\alpha/M^2\) e i numeri SI.</span></div>
+    <div><b><span data-l="en">§5 Information</span><span data-l="it">§5 Informazione</span></b><span data-l="en">The Page curve from random states.</span><span data-l="it">La curva di Page da stati casuali.</span></div>
+  </div>
+</header>
+
+<!-- §1 -->
+<section id="sec1">
+  <h2><span class="n">§1</span><span data-l="en">Collapse and the exponential redshift</span><span data-l="it">Collasso e redshift esponenziale</span></h2>
+  <div class="prose" data-l="en">
+    <p>The simplest collapse is a spherical null shell of mass \(M\) falling in along \(v=v_0\): flat space inside, Schwarzschild outside. A radial light ray that comes in from past null infinity at advanced time \(v<v_0\) passes through the centre, becomes outgoing, and crosses the shell at radius \(r_s=(v_0-v)/2\). From there it climbs out through the Schwarzschild exterior and reaches future null infinity at retarded time \(u=v_0-2r_*(r_s)\). Rays with \(v\ge v_H=v_0-4M\) cross the shell inside \(r=2M\) and never escape. The map \(v=p(u)\) is therefore exact:</p>
+    <div class="eq">\[ p(u)=v_0-2r_s,\qquad u=v_0-2\Big[r_s+2M\ln\Big(\frac{r_s}{2M}-1\Big)\Big]\quad\Longrightarrow\quad v_H-p(u)\simeq 4M\,e^{-1}\,e^{-\kappa(u-v_0)}\ \ (u\to\infty). \]</div>
+    <p>A wave of frequency \(\omega\) received at late \(u\) left past infinity with frequency \(\omega/p'(u)\), exponentially higher. This is the origin of the thermal spectrum: the outgoing modes at late times are built from arbitrarily short wavelengths near the horizon, where the state is the in-vacuum. For a conformal field in two dimensions the renormalized energy flux at infinity follows from the map alone (Fulling and Davies 1976),</p>
+    <div class="eq">\[ \langle T_{uu}\rangle=\frac1{24\pi}\Big[\frac32\Big(\frac{p''}{p'}\Big)^2-\frac{p'''}{p'}\Big]\ \xrightarrow{\;u\to\infty\;}\ \frac{\kappa^2}{48\pi}=\frac{\pi}{12}\,T_H^2, \]</div>
+    <p>which is the flux of a one-dimensional thermal gas at temperature \(T_H\). The figure evaluates the map and its derivatives analytically along the shell radius, with \(M=1\) and \(v_0=0\).</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>Il collasso più semplice è un guscio nullo sferico di massa \(M\) che cade lungo \(v=v_0\): spazio piatto dentro, Schwarzschild fuori. Un raggio di luce radiale che arriva dall'infinito nullo passato al tempo avanzato \(v<v_0\) passa per il centro, diventa uscente e attraversa il guscio al raggio \(r_s=(v_0-v)/2\). Da lì risale attraverso l'esterno di Schwarzschild e raggiunge l'infinito nullo futuro al tempo ritardato \(u=v_0-2r_*(r_s)\). I raggi con \(v\ge v_H=v_0-4M\) attraversano il guscio dentro \(r=2M\) e non sfuggono più. La mappa \(v=p(u)\) è quindi esatta:</p>
+    <div class="eq">\[ p(u)=v_0-2r_s,\qquad u=v_0-2\Big[r_s+2M\ln\Big(\frac{r_s}{2M}-1\Big)\Big]\quad\Longrightarrow\quad v_H-p(u)\simeq 4M\,e^{-1}\,e^{-\kappa(u-v_0)}\ \ (u\to\infty). \]</div>
+    <p>Un'onda di frequenza \(\omega\) ricevuta a \(u\) tardo ha lasciato l'infinito passato con frequenza \(\omega/p'(u)\), esponenzialmente più alta. È l'origine dello spettro termico: i modi uscenti a tempi tardi sono costruiti da lunghezze d'onda arbitrariamente corte vicino all'orizzonte, dove lo stato è il vuoto iniziale. Per un campo conforme in due dimensioni il flusso di energia rinormalizzato all'infinito segue dalla sola mappa (Fulling e Davies 1976),</p>
+    <div class="eq">\[ \langle T_{uu}\rangle=\frac1{24\pi}\Big[\frac32\Big(\frac{p''}{p'}\Big)^2-\frac{p'''}{p'}\Big]\ \xrightarrow{\;u\to\infty\;}\ \frac{\kappa^2}{48\pi}=\frac{\pi}{12}\,T_H^2, \]</div>
+    <p>che è il flusso di un gas termico unidimensionale alla temperatura \(T_H\). La figura valuta la mappa e le sue derivate analiticamente lungo il raggio del guscio, con \(M=1\) e \(v_0=0\).</p>
+  </div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en"><span class="nc">ln[(v_H − v)/M]</span> versus the retarded time <span class="nc">u</span> at which the ray escapes</span><span data-l="it"><span class="nc">ln[(v_H − v)/M]</span> in funzione del tempo ritardato <span class="nc">u</span> a cui il raggio sfugge</span></h3>
+        <div class="cv grow" style="min-height:360px"><canvas id="c1a" aria-label="Logarithm of the distance from the last escaping ray versus retarded time"></canvas></div>
+        <div class="legend"><span class="l-acc"><i></i><span data-l="en">exact shell map</span><span data-l="it">mappa esatta del guscio</span></span><span class="l-hot"><i class="dash"></i><span data-l="en">asymptote, slope −κ = −1/4M</span><span data-l="it">asintoto, pendenza −κ = −1/4M</span></span><span class="l-mut"><i class="dash"></i><span data-l="en">flat space (no hole): v = u</span><span data-l="it">spazio piatto (nessun buco): v = u</span></span></div>
+      </div>
+      <div class="col">
+        <div class="pane">
+          <h3><span data-l="en">Frequency ratio <span class="nc">p′(u) = ω_out/ω_in</span></span><span data-l="it">Rapporto di frequenze <span class="nc">p′(u) = ω_out/ω_in</span></span></h3>
+          <div class="cv" style="height:180px"><canvas id="c1b" aria-label="Redshift factor versus retarded time"></canvas></div>
+        </div>
+        <div class="pane">
+          <h3><span data-l="en">Energy flux at infinity, in units of <span class="nc">κ²/48π</span></span><span data-l="it">Flusso di energia all'infinito, in unità di <span class="nc">κ²/48π</span></span></h3>
+          <div class="cv" style="height:180px"><canvas id="c1c" aria-label="Fulling-Davies energy flux versus retarded time"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="u1"><span class="row"><span><span data-l="en">retarded time u (units of M)</span><span data-l="it">tempo ritardato u (unità di M)</span></span><output for="u1" id="o_u1"></output></span><input type="range" id="u1" min="-60" max="60" step="0.5" value="8"></label>
+    </div>
+    <dl class="ro" id="r1"></dl>
+  </div>
+</section>
+
+<!-- §2 -->
+<section id="sec2">
+  <h2><span class="n">§2</span><span data-l="en">The thermal spectrum from the in-vacuum</span><span data-l="it">Lo spettro termico dal vuoto iniziale</span></h2>
+  <div class="prose" data-l="en">
+    <p>Hawking's computation expands the field in modes \(e^{-i\omega' v}\) at past infinity, where the state is the vacuum, and in modes \(e^{-i\omega u}\) at future infinity. Geometric optics gives the Bogoliubov coefficients through the map \(p(u)\), and for the exponential map \(v_H-p\propto e^{-\kappa u}\) one finds \(|\alpha_{\omega\omega'}|^2=e^{2\pi\omega/\kappa}|\beta_{\omega\omega'}|^2\). Together with the normalization \(\sum_{\omega'}(|\alpha|^2-|\beta|^2)=1\) this gives a Planck distribution of outgoing quanta,</p>
+    <div class="eq">\[ \langle N_\omega\rangle=\frac{1}{e^{2\pi\omega/\kappa}-1}=\frac1{e^{\omega/T_H}-1} . \]</div>
+    <p>The figure computes the occupation number directly from the state, without assuming the late-time form. For a massless field in two dimensions, the in-vacuum two-point function of \(\partial_u\phi\) at infinity is fixed by the map, and its difference from the out-vacuum is regular,</p>
+    <div class="eq">\[ G(u_1,u_2)=-\frac1{4\pi}\Big[\frac{p'(u_1)\,p'(u_2)}{\big(p(u_1)-p(u_2)\big)^2}-\frac1{(u_1-u_2)^2}\Big],\qquad n(\omega;u_0)=\frac2\omega\int d\Delta\,e^{i\omega\Delta}\,G\big(u_0+\tfrac\Delta2,u_0-\tfrac\Delta2\big). \]</div>
+    <p>\(G(u,u)\) is the energy flux of §1, and \(\int_0^\infty\frac{d\omega}{2\pi}\,\omega\,n=G(u_0,u_0)\). For the exact exponential map the integral gives the Planck formula; the code checks this before using the shell map. The slowly decaying tail \(1/4\pi\Delta^2\) is subtracted as \(1/4\pi(\Delta^2+a^2)\), whose transform \(e^{-a\omega}/4a\) is added back. At early \(u_0\) the quantity \(n(\omega;u_0)\) is a time-frequency density, not a number, and can be negative; it becomes Planckian within a few \(1/\kappa\) after the ray from \(v_H\) has passed close to the forming horizon.</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>Il calcolo di Hawking sviluppa il campo in modi \(e^{-i\omega' v}\) all'infinito passato, dove lo stato è il vuoto, e in modi \(e^{-i\omega u}\) all'infinito futuro. L'ottica geometrica dà i coefficienti di Bogoliubov attraverso la mappa \(p(u)\), e per la mappa esponenziale \(v_H-p\propto e^{-\kappa u}\) si trova \(|\alpha_{\omega\omega'}|^2=e^{2\pi\omega/\kappa}|\beta_{\omega\omega'}|^2\). Insieme alla normalizzazione \(\sum_{\omega'}(|\alpha|^2-|\beta|^2)=1\) questo dà una distribuzione di Planck dei quanti uscenti,</p>
+    <div class="eq">\[ \langle N_\omega\rangle=\frac{1}{e^{2\pi\omega/\kappa}-1}=\frac1{e^{\omega/T_H}-1} . \]</div>
+    <p>La figura calcola il numero di occupazione direttamente dallo stato, senza assumere la forma a tempi tardi. Per un campo senza massa in due dimensioni, la funzione a due punti del vuoto iniziale per \(\partial_u\phi\) all'infinito è fissata dalla mappa, e la sua differenza dal vuoto finale è regolare,</p>
+    <div class="eq">\[ G(u_1,u_2)=-\frac1{4\pi}\Big[\frac{p'(u_1)\,p'(u_2)}{\big(p(u_1)-p(u_2)\big)^2}-\frac1{(u_1-u_2)^2}\Big],\qquad n(\omega;u_0)=\frac2\omega\int d\Delta\,e^{i\omega\Delta}\,G\big(u_0+\tfrac\Delta2,u_0-\tfrac\Delta2\big). \]</div>
+    <p>\(G(u,u)\) è il flusso di energia del §1, e \(\int_0^\infty\frac{d\omega}{2\pi}\,\omega\,n=G(u_0,u_0)\). Per la mappa esponenziale esatta l'integrale dà la formula di Planck; il codice lo verifica prima di usare la mappa del guscio. La coda \(1/4\pi\Delta^2\), che decade lentamente, è sottratta come \(1/4\pi(\Delta^2+a^2)\), la cui trasformata \(e^{-a\omega}/4a\) viene poi riaggiunta. A \(u_0\) precoce la quantità \(n(\omega;u_0)\) è una densità tempo-frequenza, non un numero, e può essere negativa; diventa planckiana entro pochi \(1/\kappa\) dopo che il raggio da \(v_H\) è passato vicino all'orizzonte in formazione.</p>
+  </div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">Occupation number <span class="nc">n(ω; u₀)</span> at the chosen retarded time</span><span data-l="it">Numero di occupazione <span class="nc">n(ω; u₀)</span> al tempo ritardato scelto</span></h3>
+        <div class="cv grow" style="min-height:340px"><canvas id="c2a" aria-label="Occupation number versus frequency"></canvas></div>
+        <div class="legend"><span class="l-fg"><i></i><span data-l="en">Planck at T_H</span><span data-l="it">Planck a T_H</span></span><span class="l-acc"><span data-l="en">● shell collapse, at u₀</span><span data-l="it">● collasso del guscio, a u₀</span></span><span class="l-hot"><span data-l="en">○ exact exponential map (check)</span><span data-l="it">○ mappa esponenziale esatta (verifica)</span></span></div>
+      </div>
+      <div class="pane">
+        <h3><span data-l="en"><span class="nc">n / n_Planck</span> versus <span class="nc">u₀</span></span><span data-l="it"><span class="nc">n / n_Planck</span> in funzione di <span class="nc">u₀</span></span></h3>
+        <div class="cv grow" style="min-height:340px"><canvas id="c2b" aria-label="Ratio to the Planck distribution versus retarded time"></canvas></div>
+        <div class="legend" id="lg2"></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="u2"><span class="row"><span><span data-l="en">retarded time u₀ (units of M)</span><span data-l="it">tempo ritardato u₀ (unità di M)</span></span><output for="u2" id="o_u2"></output></span><input type="range" id="u2" min="-20" max="40" step="0.5" value="0"></label>
+    </div>
+    <dl class="ro" id="r2"></dl>
+  </div>
+</section>
+
+<!-- §3 -->
+<section id="sec3">
+  <h2><span class="n">§3</span><span data-l="en">Greybody factors and the spectrum in four dimensions</span><span data-l="it">Fattori di corpo grigio e spettro in quattro dimensioni</span></h2>
+  <div class="prose" data-l="en">
+    <p>In four dimensions the radiation must climb out of the potential barrier around the hole, and part of it is reflected back. For a massless field of spin \(s=0,1,2\) (axial perturbations for \(s=2\)) the radial equation in the tortoise coordinate is the Regge–Wheeler equation,</p>
+    <div class="eq">\[ \frac{d^2\psi}{dr_*^2}+\big(\omega^2-V_\ell\big)\psi=0,\qquad V_\ell=f(r)\Big[\frac{\ell(\ell+1)}{r^2}+(1-s^2)\frac{2M}{r^3}\Big],\qquad \ell\ge s . \]</div>
+    <p>The transmission probability \(\Gamma_\ell(\omega)\) is computed by integrating from \(r_*=-40M\), where the solution is purely ingoing, \(\psi=e^{-i\omega r_*}\), out to large \(r_*\). There the solution is decomposed into Riccati–Hankel functions; \(\Gamma_\ell=1/|B|^2\), with \(B\) the incoming amplitude. The emission rate and absorption cross-section are</p>
+    <div class="eq">\[ \frac{dN}{dt\,d\omega}=\frac{g_s}{2\pi}\sum_{\ell\ge s}(2\ell+1)\,\frac{\Gamma_\ell(\omega)}{e^{\omega/T_H}-1},\qquad \sigma_{\rm abs}(\omega)=\frac{\pi}{\omega^2}\sum_\ell(2\ell+1)\Gamma_\ell(\omega), \]</div>
+    <p>with \(g_s\) the number of helicities (1 for a scalar, 2 for photons and gravitons). Two limits check the numerics. As \(\omega\to0\) the scalar cross-section tends to the horizon area \(16\pi M^2\) (Das, Gibbons and Mathur 1997). At high frequency it oscillates around the geometric-optics capture cross-section \(27\pi M^2\) (Sanchez 1978). The total power, \(P=\alpha_s/M^2\), reproduces Page's 1976 values for photons, \(3.37\times10^{-5}\), and gravitons, \(3.8\times10^{-6}\).</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>In quattro dimensioni la radiazione deve risalire la barriera di potenziale attorno al buco, e una parte viene riflessa indietro. Per un campo senza massa di spin \(s=0,1,2\) (perturbazioni assiali per \(s=2\)) l'equazione radiale nella coordinata tartaruga è l'equazione di Regge–Wheeler,</p>
+    <div class="eq">\[ \frac{d^2\psi}{dr_*^2}+\big(\omega^2-V_\ell\big)\psi=0,\qquad V_\ell=f(r)\Big[\frac{\ell(\ell+1)}{r^2}+(1-s^2)\frac{2M}{r^3}\Big],\qquad \ell\ge s . \]</div>
+    <p>La probabilità di trasmissione \(\Gamma_\ell(\omega)\) si calcola integrando da \(r_*=-40M\), dove la soluzione è puramente entrante, \(\psi=e^{-i\omega r_*}\), fino a \(r_*\) grande. Lì la soluzione viene scomposta in funzioni di Riccati–Hankel; \(\Gamma_\ell=1/|B|^2\), con \(B\) l'ampiezza entrante. Il tasso di emissione e la sezione d'urto di assorbimento sono</p>
+    <div class="eq">\[ \frac{dN}{dt\,d\omega}=\frac{g_s}{2\pi}\sum_{\ell\ge s}(2\ell+1)\,\frac{\Gamma_\ell(\omega)}{e^{\omega/T_H}-1},\qquad \sigma_{\rm abs}(\omega)=\frac{\pi}{\omega^2}\sum_\ell(2\ell+1)\Gamma_\ell(\omega), \]</div>
+    <p>con \(g_s\) il numero di elicità (1 per uno scalare, 2 per fotoni e gravitoni). Due limiti verificano la numerica. Per \(\omega\to0\) la sezione d'urto scalare tende all'area dell'orizzonte \(16\pi M^2\) (Das, Gibbons e Mathur 1997). Ad alta frequenza oscilla attorno alla sezione d'urto di cattura dell'ottica geometrica \(27\pi M^2\) (Sanchez 1978). La potenza totale, \(P=\alpha_s/M^2\), riproduce i valori di Page del 1976 per i fotoni, \(3.37\times10^{-5}\), e per i gravitoni, \(3.8\times10^{-6}\).</p>
+  </div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">Emission spectrum <span class="nc">M · dN/dt dω</span> versus <span class="nc">Mω</span></span><span data-l="it">Spettro di emissione <span class="nc">M · dN/dt dω</span> in funzione di <span class="nc">Mω</span></span></h3>
+        <div class="cv grow" style="min-height:340px"><canvas id="c3a" aria-label="Emission spectrum with and without greybody factors"></canvas></div>
+        <div class="legend"><span class="l-acc"><i></i><span data-l="en">with greybody factors</span><span data-l="it">con fattori di corpo grigio</span></span><span class="l-mut"><i class="dash"></i><span data-l="en">black body of area 27πM²</span><span data-l="it">corpo nero di area 27πM²</span></span></div>
+      </div>
+      <div class="col">
+        <div class="pane">
+          <h3><span data-l="en">Transmission <span class="nc">Γ_ℓ(ω)</span></span><span data-l="it">Trasmissione <span class="nc">Γ_ℓ(ω)</span></span></h3>
+          <div class="cv" style="height:180px"><canvas id="c3b" aria-label="Transmission probabilities by multipole"></canvas></div>
+          <div class="legend" id="lg3"></div>
+        </div>
+        <div class="pane">
+          <h3><span data-l="en">Absorption cross-section <span class="nc">σ/πM²</span></span><span data-l="it">Sezione d'urto di assorbimento <span class="nc">σ/πM²</span></span></h3>
+          <div class="cv" style="height:180px"><canvas id="c3c" aria-label="Absorption cross-section versus frequency"></canvas></div>
+          <div class="legend"><span class="l-acc"><i></i>σ/πM²</span><span class="l-mut"><i class="dash"></i>27, 16</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="s3"><span class="row"><span><span data-l="en">field</span><span data-l="it">campo</span></span></span>
+        <select id="s3"><option value="0" data-en="scalar (s = 0)" data-it="scalare (s = 0)">scalar (s = 0)</option><option value="1" data-en="photon (s = 1)" data-it="fotone (s = 1)">photon (s = 1)</option><option value="2" data-en="graviton (s = 2)" data-it="gravitone (s = 2)">graviton (s = 2)</option></select></label>
+      <div class="btns"><span class="stat" id="st3"></span></div>
+    </div>
+    <dl class="ro" id="r3"></dl>
+    <p class="cap" data-l="en">The three fields are integrated once, in the background, on 80 frequencies up to Mω = 1 and eight multipoles each; that takes a few seconds. Higher spin means a higher barrier at low ℓ and a stronger suppression of low frequencies, which is why gravitons carry about a tenth of the photon power.</p>
+    <p class="cap" data-l="it">I tre campi vengono integrati una volta, in background, su 80 frequenze fino a Mω = 1 e otto multipoli ciascuno; ci vogliono pochi secondi. Uno spin più alto significa una barriera più alta a ℓ basso e una soppressione più forte delle basse frequenze, ed è per questo che i gravitoni trasportano circa un decimo della potenza dei fotoni.</p>
+  </div>
+</section>
+
+<!-- §4 -->
+<section id="sec4">
+  <h2><span class="n">§4</span><span data-l="en">Evaporation and the numbers in SI units</span><span data-l="it">Evaporazione e i numeri in unità SI</span></h2>
+  <div class="prose" data-l="en">
+    <p>Summing the powers of §3 over the fields that are light compared with \(T_H\) gives \(dM/dt=-\alpha/M^2\), with \(\alpha=\sum_s\alpha_s\). The mass decreases as \(M(t)=M_0(1-t/\tau)^{1/3}\), with lifetime \(\tau=M_0^3/3\alpha\); the temperature diverges as \(T\propto(1-t/\tau)^{-1/3}\), and the last stages lie beyond the semiclassical approximation. In SI units,</p>
+    <div class="eq">\[ T_H=\frac{\hbar c^3}{8\pi Gk_BM}\approx\frac{1.227\times10^{23}\ \mathrm{K\,kg}}{M},\qquad \frac{S_{BH}}{k_B}=\frac{4\pi GM^2}{\hbar c},\qquad \tau=\frac{M_0^3}{3\alpha}\,\frac{t_P}{m_P^3}. \]</div>
+    <p>A stellar black hole is far colder than the cosmic microwave background (2.7255 K): it absorbs more than it emits and grows. The two temperatures are equal at about \(4.5\times10^{22}\) kg, some 60% of the mass of the Moon. Only holes much lighter than that, which could only be primordial, evaporate today. Above about \(10^{14}\) kg the emitted quanta are photons, gravitons and neutrinos. Lighter holes are hot enough to emit electrons and then hadrons, which shortens their lifetime (Page 1977; MacGibbon and Webber 1990). The calculator includes only the massless fields selected below, using the α computed in §3.</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>Sommando le potenze del §3 sui campi leggeri rispetto a \(T_H\) si ottiene \(dM/dt=-\alpha/M^2\), con \(\alpha=\sum_s\alpha_s\). La massa diminuisce come \(M(t)=M_0(1-t/\tau)^{1/3}\), con vita media \(\tau=M_0^3/3\alpha\); la temperatura diverge come \(T\propto(1-t/\tau)^{-1/3}\), e le ultime fasi sono al di là dell'approssimazione semiclassica. In unità SI,</p>
+    <div class="eq">\[ T_H=\frac{\hbar c^3}{8\pi Gk_BM}\approx\frac{1.227\times10^{23}\ \mathrm{K\,kg}}{M},\qquad \frac{S_{BH}}{k_B}=\frac{4\pi GM^2}{\hbar c},\qquad \tau=\frac{M_0^3}{3\alpha}\,\frac{t_P}{m_P^3}. \]</div>
+    <p>Un buco nero stellare è molto più freddo della radiazione cosmica di fondo (2.7255 K): assorbe più di quanto emette e cresce. Le due temperature sono uguali a circa \(4.5\times10^{22}\) kg, circa il 60% della massa della Luna. Solo buchi molto più leggeri, che potrebbero essere solo primordiali, evaporano oggi. Sopra circa \(10^{14}\) kg i quanti emessi sono fotoni, gravitoni e neutrini. I buchi più leggeri sono abbastanza caldi da emettere elettroni e poi adroni, il che ne accorcia la vita (Page 1977; MacGibbon e Webber 1990). Il calcolatore include solo i campi senza massa selezionati sotto, con l'α calcolato nel §3.</p>
+  </div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">Temperature and lifetime versus mass (SI)</span><span data-l="it">Temperatura e vita media in funzione della massa (SI)</span></h3>
+        <div class="cv grow" style="min-height:360px"><canvas id="c4a" aria-label="Hawking temperature and lifetime versus mass"></canvas></div>
+        <div class="legend"><span class="l-acc"><i></i><span data-l="en">T_H (K)</span><span data-l="it">T_H (K)</span></span><span class="l-hot"><i></i><span data-l="en">lifetime τ (years)</span><span data-l="it">vita media τ (anni)</span></span><span class="l-mut"><i class="dash"></i><span data-l="en">CMB 2.7255 K, age of the universe</span><span data-l="it">CMB 2.7255 K, età dell'universo</span></span></div>
+      </div>
+      <div class="pane">
+        <h3><span data-l="en">Evaporation history: <span class="nc">M/M₀</span> and <span class="nc">T/T₀</span> versus <span class="nc">t/τ</span></span><span data-l="it">Storia dell'evaporazione: <span class="nc">M/M₀</span> e <span class="nc">T/T₀</span> in funzione di <span class="nc">t/τ</span></span></h3>
+        <div class="cv grow" style="min-height:360px"><canvas id="c4b" aria-label="Mass and temperature during evaporation"></canvas></div>
+        <div class="legend"><span class="l-acc"><i></i>M/M₀</span><span class="l-hot"><i></i>T/T₀</span></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="m4"><span class="row"><span><span data-l="en">mass, log₁₀(M/kg)</span><span data-l="it">massa, log₁₀(M/kg)</span></span><output for="m4" id="o_m4"></output></span><input type="range" id="m4" min="8" max="36" step="0.05" value="30.3"></label>
+      <label class="chk"><input type="checkbox" id="k40" checked><span data-l="en">scalar</span><span data-l="it">scalare</span></label>
+      <label class="chk"><input type="checkbox" id="k41" checked><span data-l="en">photons</span><span data-l="it">fotoni</span></label>
+      <label class="chk"><input type="checkbox" id="k42" checked><span data-l="en">gravitons</span><span data-l="it">gravitoni</span></label>
+    </div>
+    <dl class="ro" id="r4"></dl>
+  </div>
+</section>
+
+<!-- §5 -->
+<section id="sec5">
+  <h2><span class="n">§5</span><span data-l="en">Information and the Page curve</span><span data-l="it">Informazione e curva di Page</span></h2>
+  <div class="prose" data-l="en">
+    <p>In Hawking's calculation each emitted quantum is entangled with a partner behind the horizon, so the radiation is in a mixed state and its entropy grows monotonically. If the hole disappears completely, a pure initial state ends as a mixed state: unitarity would fail. Page (1993) asked what unitarity requires instead. Model the hole plus radiation as a random pure state of \(N\) qubits, of which \(k\) have been emitted. The average entanglement entropy of the radiation is then nearly maximal for the smaller subsystem,</p>
+    <div class="eq">\[ \langle S_{m,n}\rangle=\sum_{j=n+1}^{mn}\frac1j-\frac{m-1}{2n}\approx\ln m-\frac{m}{2n},\qquad m=2^k\le n=2^{N-k}. \]</div>
+    <p>It rises like the thermal count \(k\ln2\) until half the qubits have left, then falls back to zero: the <b>Page curve</b>. For an evaporating hole the coarse-grained entropy of the radiation grows as \(\beta\,(S_0-S_{BH}(t))\), with \(\beta=\dot S_{\rm rad}/|\dot S_{BH}|\) computed in §3 from the greybody spectrum. A unitary evaporation must follow \(\min\big(\beta(S_0-S_{BH}),\,S_{BH}\big)\), which turns over at the Page time. Since 2019 semiclassical computations of the fine-grained entropy with quantum extremal surfaces and “islands” reproduce this curve (Penington; Almheiri, Engelhardt, Marolf and Maxfield).</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>Nel calcolo di Hawking ogni quanto emesso è entangled con un partner dietro l'orizzonte, quindi la radiazione è in uno stato misto e la sua entropia cresce in modo monotono. Se il buco scompare del tutto, uno stato iniziale puro finisce come stato misto: l'unitarietà verrebbe meno. Page (1993) si chiese che cosa richieda invece l'unitarietà. Si modellino buco più radiazione come uno stato puro casuale di \(N\) qubit, di cui \(k\) sono stati emessi. L'entropia di entanglement media della radiazione è allora quasi massima per il sottosistema più piccolo,</p>
+    <div class="eq">\[ \langle S_{m,n}\rangle=\sum_{j=n+1}^{mn}\frac1j-\frac{m-1}{2n}\approx\ln m-\frac{m}{2n},\qquad m=2^k\le n=2^{N-k}. \]</div>
+    <p>Cresce come il conteggio termico \(k\ln2\) finché metà dei qubit non è uscita, poi torna a zero: la <b>curva di Page</b>. Per un buco che evapora, l'entropia a grana grossa della radiazione cresce come \(\beta\,(S_0-S_{BH}(t))\), con \(\beta=\dot S_{\rm rad}/|\dot S_{BH}|\) calcolato nel §3 dallo spettro di corpo grigio. Un'evaporazione unitaria deve seguire \(\min\big(\beta(S_0-S_{BH}),\,S_{BH}\big)\), che inverte l'andamento al tempo di Page. Dal 2019 calcoli semiclassici dell'entropia a grana fine con superfici estremali quantistiche e “isole” riproducono questa curva (Penington; Almheiri, Engelhardt, Marolf e Maxfield).</p>
+  </div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">Entanglement entropy of <span class="nc">k</span> of <span class="nc">N</span> qubits in random pure states</span><span data-l="it">Entropia di entanglement di <span class="nc">k</span> su <span class="nc">N</span> qubit in stati puri casuali</span></h3>
+        <div class="cv grow" style="min-height:340px"><canvas id="c5a" aria-label="Page curve from random states"></canvas></div>
+        <div class="legend"><span class="l-acc"><span data-l="en">● Haar-random states</span><span data-l="it">● stati casuali di Haar</span></span><span class="l-fg"><i></i><span data-l="en">Page's formula</span><span data-l="it">formula di Page</span></span><span class="l-mut"><i class="dash"></i><span data-l="en">thermal count k ln 2, and (N − k) ln 2</span><span data-l="it">conteggio termico k ln 2, e (N − k) ln 2</span></span></div>
+      </div>
+      <div class="pane">
+        <h3><span data-l="en">Evaporating hole: entropies versus <span class="nc">t/τ</span>, in units of <span class="nc">S₀</span></span><span data-l="it">Buco che evapora: entropie in funzione di <span class="nc">t/τ</span>, in unità di <span class="nc">S₀</span></span></h3>
+        <div class="cv grow" style="min-height:340px"><canvas id="c5b" aria-label="Black hole entropy, coarse-grained radiation entropy and Page curve versus time"></canvas></div>
+        <div class="legend"><span class="l-hot"><i></i>S_BH</span><span class="l-mut"><i class="dash"></i><span data-l="en">radiation, Hawking</span><span data-l="it">radiazione, Hawking</span></span><span class="l-acc"><i></i><span data-l="en">radiation, unitary (Page)</span><span data-l="it">radiazione, unitaria (Page)</span></span></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="n5"><span class="row"><span><span data-l="en">qubits N</span><span data-l="it">qubit N</span></span></span>
+        <select id="n5"><option>8</option><option selected>10</option><option>12</option></select></label>
+      <div class="btns"><button id="b5" type="button"><span data-l="en">New random states</span><span data-l="it">Nuovi stati casuali</span></button></div>
+    </div>
+    <dl class="ro" id="r5"></dl>
+    <p class="cap" data-l="en">Each point is the entropy of the first k qubits of one random state, computed from the eigenvalues of the reduced density matrix (Jacobi on the real 2m × 2m form of the m × m Hermitian matrix). The right panel uses the β of the fields selected in §4.</p>
+    <p class="cap" data-l="it">Ogni punto è l'entropia dei primi k qubit di uno stato casuale, calcolata dagli autovalori della matrice densità ridotta (Jacobi sulla forma reale 2m × 2m della matrice hermitiana m × m). Il pannello a destra usa il β dei campi selezionati nel §4.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span data-l="en">References</span><span data-l="it">Riferimenti</span></h2>
+  <ol class="refs">
+    <li>J. D. Bekenstein, Black holes and entropy, Phys. Rev. D 7, 2333 (1973).</li>
+    <li>S. W. Hawking, Black hole explosions?, Nature 248, 30 (1974).</li>
+    <li>S. W. Hawking, Particle creation by black holes, Commun. Math. Phys. 43, 199 (1975).</li>
+    <li>S. A. Fulling, P. C. W. Davies, Radiation from a moving mirror in two dimensional space-time: conformal anomaly, Proc. R. Soc. Lond. A 348, 393 (1976).</li>
+    <li>D. N. Page, Particle emission rates from a black hole: massless particles from an uncharged, nonrotating hole, Phys. Rev. D 13, 198 (1976).</li>
+    <li>W. G. Unruh, Notes on black-hole evaporation, Phys. Rev. D 14, 870 (1976).</li>
+    <li>D. N. Page, Particle emission rates from a black hole. II. Massless particles from a rotating hole, Phys. Rev. D 14, 3260 (1976); III. Charged leptons from a nonrotating hole, Phys. Rev. D 16, 2402 (1977).</li>
+    <li>T. Regge, J. A. Wheeler, Stability of a Schwarzschild singularity, Phys. Rev. 108, 1063 (1957).</li>
+    <li>N. Sanchez, Absorption and emission spectra of a Schwarzschild black hole, Phys. Rev. D 18, 1030 (1978).</li>
+    <li>J. H. MacGibbon, B. R. Webber, Quark- and gluon-jet emission from primordial black holes: the instantaneous spectra, Phys. Rev. D 41, 3052 (1990).</li>
+    <li>D. N. Page, Average entropy of a subsystem, Phys. Rev. Lett. 71, 1291 (1993).</li>
+    <li>D. N. Page, Information in black hole radiation, Phys. Rev. Lett. 71, 3743 (1993).</li>
+    <li>S. R. Das, G. Gibbons, S. D. Mathur, Universality of low energy absorption cross sections for black holes, Phys. Rev. Lett. 78, 417 (1997).</li>
+    <li>G. Penington, Entanglement wedge reconstruction and the information paradox, JHEP 09 (2020) 002.</li>
+    <li>A. Almheiri, N. Engelhardt, D. Marolf, H. Maxfield, The entropy of bulk quantum fields and the entanglement wedge of an evaporating black hole, JHEP 12 (2019) 063.</li>
+  </ol>
+  <footer><span data-l="en">Units G = c = ħ = k_B = 1 (M = 1 in §1–§3) except in the SI calculator of §4. All computations run in the browser.</span><span data-l="it">Unità G = c = ħ = k_B = 1 (M = 1 nei §1–§3) tranne nel calcolatore SI del §4. Tutti i calcoli sono eseguiti nel browser.</span></footer>
+</section>
+
+</div>
+<script>
+(() => {
+'use strict';
+const TAU = Math.PI * 2, PI = Math.PI;
+const MONO = '"IBM Plex Mono", ui-monospace, Menlo, monospace';
+const $ = id => document.getElementById(id);
+let P = {};
+function readPal() {
+  const s = getComputedStyle(document.documentElement), g = n => s.getPropertyValue(n).trim();
+  P = { bg: g('--bg'), panel: g('--panel'), fg: g('--fg'), mut: g('--muted'), rule: g('--rule'), grid: g('--grid'),
+        acc: g('--accent'), hot: g('--hot'), teal: g('--teal') };
+}
+const mfmt = (v, d = 3) => Number.isFinite(v) ? (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d).replace(/^-/, '−') : '—';
+const pm = (v, e, d = 3) => `${mfmt(v, d)} ± ${mfmt(e, d)}`;
+function fit(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  return { ctx, w, h };
+}
+function ticks(a, b, n) {
+  const span = b - a; if (!(span > 0)) return [a];
+  const s0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(s0))), r = s0 / mag, step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag;
+  const out = []; for (let v = Math.ceil(a / step - 1e-9) * step; v <= b + 1e-9 * span; v += step) out.push(+v.toFixed(10)); return out;
+}
+function tfmt(v) { if (Math.abs(v) < 1e-12) return '0'; const a = Math.abs(v); return ((a >= 1e4 || a < 1e-3) ? v.toExponential(0) : String(+v.toPrecision(3))).replace('-', '−'); }
+function frame(ctx, b, xr, yr, o = {}) {
+  const X = v => b.x + (v - xr[0]) / (xr[1] - xr[0]) * b.w, Y = v => b.y + b.h - (v - yr[0]) / (yr[1] - yr[0]) * b.h;
+  ctx.save(); ctx.lineWidth = 1; ctx.font = '10.5px ' + MONO; ctx.fillStyle = P.mut; ctx.strokeStyle = P.grid;
+  const xt = o.xt || ticks(xr[0], xr[1], o.nx || 5), yt = o.yt || ticks(yr[0], yr[1], o.ny || 4), fx = o.fx || tfmt, fy = o.fy || tfmt;
+  for (const v of xt) { const px = Math.round(X(v)) + .5; if (px < b.x - 1 || px > b.x + b.w + 1) continue;
+    ctx.beginPath(); ctx.moveTo(px, b.y); ctx.lineTo(px, b.y + b.h); ctx.stroke(); ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(fx(v), px, b.y + b.h + 4); }
+  for (const v of yt) { const py = Math.round(Y(v)) + .5; if (py < b.y - 1 || py > b.y + b.h + 1) continue;
+    ctx.beginPath(); ctx.moveTo(b.x, py); ctx.lineTo(b.x + b.w, py); ctx.stroke(); ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(fy(v), b.x - 5, py); }
+  ctx.strokeStyle = P.rule; ctx.strokeRect(b.x + .5, b.y + .5, b.w - 1, b.h - 1);
+  ctx.fillStyle = P.mut; ctx.font = 'italic 11.5px ' + MONO;
+  if (o.xl) { ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText(o.xl, b.x + b.w, b.y + b.h + 17); }
+  if (o.yl) { ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(o.yl, b.x + 5, b.y + 4); }
+  ctx.restore(); return { X, Y, b, xr, yr };
+}
+function clip(ctx, b) { ctx.save(); ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip(); }
+function poly(ctx, f, xs, ys, col, lw = 1.6, dash) {
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash); ctx.beginPath(); let on = false;
+  for (let i = 0; i < xs.length; i++) { const y = ys[i]; if (!Number.isFinite(y) || !Number.isFinite(xs[i])) { on = false; continue; }
+    const px = f.X(xs[i]), py = f.Y(y); on ? ctx.lineTo(px, py) : ctx.moveTo(px, py); on = true; }
+  ctx.stroke(); ctx.restore();
+}
+function disc(ctx, x, y, r, col, hollow) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); if (hollow) { ctx.lineWidth = 1.5; ctx.strokeStyle = col; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); } }
+function hline(ctx, f, y, col, dash, lw = 1.2) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(f.b.x, f.Y(y)); ctx.lineTo(f.b.x + f.b.w, f.Y(y)); ctx.stroke(); ctx.restore(); }
+function vline(ctx, f, x, col, dash, lw = 1.2) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(f.X(x), f.b.y); ctx.lineTo(f.X(x), f.b.y + f.b.h); ctx.stroke(); ctx.restore(); }
+function ebar(ctx, f, x, y, e, col) { if (!(e > 0)) return; ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(f.X(x), f.Y(y - e)); ctx.lineTo(f.X(x), f.Y(y + e)); ctx.stroke(); ctx.restore(); }
+function arrow(ctx, x0, y0, x1, y1, col, lw = 2, hd = 8) {
+  const ang = Math.atan2(y1 - y0, x1 - x0), len = Math.hypot(x1 - x0, y1 - y0);
+  ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - Math.cos(ang) * Math.min(hd, len) * .6, y1 - Math.sin(ang) * Math.min(hd, len) * .6); ctx.stroke();
+  if (len > 3) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - hd * Math.cos(ang - .38), y1 - hd * Math.sin(ang - .38)); ctx.lineTo(x1 - hd * Math.cos(ang + .38), y1 - hd * Math.sin(ang + .38)); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+function label(ctx, s, x, y, col, al = 'left', bl = 'middle', font = '11px ') { ctx.fillStyle = col; ctx.font = font + MONO; ctx.textAlign = al; ctx.textBaseline = bl; ctx.fillText(s, x, y); }
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(R) { let u = 0; while (u === 0) u = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * R()); }
+function readouts(el, rows) { el.innerHTML = rows.map(([k, v, c]) => `<div><dt>${k}</dt><dd class="${c || ''}">${v}</dd></div>`).join(''); }
+const tr = (en, it) => document.documentElement.getAttribute('data-ui') === 'it' ? it : en;
+function setOut(id, txt) { const o = $('o_' + id); if (o) o.textContent = txt; }
+function hex2rgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function mix(a, b, t) { const A = hex2rgb(a), B = hex2rgb(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; }
+
+function msg(ctx, w, h, s) { ctx.fillStyle = P.mut; ctx.font = '12px ' + MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, w / 2, h / 2); }
+function runTask(gen, done, budget = 12) {
+  let alive = true;
+  const step = () => { if (!alive) return; const t0 = performance.now(); let r;
+    do { r = gen.next(); } while (!r.done && performance.now() - t0 < budget);
+    if (r.done) { alive = false; done(r.value); } else setTimeout(step, 0); };
+  setTimeout(step, 0); return () => { alive = false; };
+}
+const LN10 = Math.LN10;
+const efmt = (v, d = 2) => { if (!Number.isFinite(v)) return '—'; if (v === 0) return '0'; if (Math.abs(v) >= 0.01 && Math.abs(v) < 1e4) return String(+v.toPrecision(d + 1)); const e = Math.floor(Math.log10(Math.abs(v))), m = v / 10 ** e;
+  return `${m.toFixed(d)}×10${String(e).replace('-', '⁻').replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c])}`; };
+
+/* ================================================================ geometry: null-shell collapse, M = 1, v0 = 0 */
+const MM = 1, KAP = 1 / (4 * MM), TH = KAP / (2 * PI), FTH = KAP * KAP / (48 * PI), VH = -4 * MM;
+function yOfZ(z) {   // solve 1 + y + ln y = z for y > 0 (y = r/2M - 1)
+  let y = z > 1.5 ? z - 1 : Math.exp(z - 1);
+  for (let i = 0; i < 60; i++) { const g = 1 + y + Math.log(y) - z, ny = y - g / (1 + 1 / y); y = ny > 0 ? ny : y / 10; if (Math.abs(g) < 1e-14 * Math.max(1, Math.abs(z))) break; }
+  return y;
+}
+const rOfU = u => 2 * MM * (1 + yOfZ(-u / (4 * MM)));   // u = -2 r_*(r)
+const pOf = r => -2 * r, p1 = r => 1 - 2 * MM / r, p2 = r => -MM * p1(r) / (r * r);
+const p3 = r => { const dg = -MM * ((2 * MM / (r * r)) / (r * r) - 2 * p1(r) / (r * r * r)); return dg * (-p1(r) / 2); };
+const fluxR = r => (1.5 * (p2(r) / p1(r)) ** 2 - p3(r) / p1(r)) / (24 * PI);
+
+/* ================================================================ §1 */
+const S1 = { u: 8 };
+function draw1() {
+  setOut('u1', S1.u.toFixed(1));
+  const ca = fit($('c1a')), cb = fit($('c1b')), cc = fit($('c1c')), us = [], lv = [], rd = [], fl = [];
+  for (let u = -60; u <= 60.0001; u += 0.25) { const r = rOfU(u); us.push(u); lv.push(Math.log((2 * r - 4 * MM) / MM)); rd.push(Math.log10(p1(r))); fl.push(fluxR(r) / FTH); }   // v_H - v = 2(r - 2M)
+  { const { ctx, w, h } = ca, bx = { x: 46, y: 10, w: w - 58, h: h - 42 };
+    const f = frame(ctx, bx, [-60, 60], [-16, 6], { xl: 'u / M', yl: 'ln[(v_H − v)/M]', ny: 4 });
+    clip(ctx, bx);
+    poly(ctx, f, us, us.map(u => Math.log(Math.max(1e-300, (VH - u)) / MM)), P.mut, 1.2, [4, 4]);
+    poly(ctx, f, us, us.map(u => Math.log(4 * Math.exp(-1)) - KAP * u), P.hot, 1.3, [5, 3]);
+    poly(ctx, f, us, lv, P.acc, 2.2);
+    const r0 = rOfU(S1.u); disc(ctx, f.X(S1.u), f.Y(Math.log((2 * r0 - 4 * MM) / MM)), 5, P.acc);
+    ctx.restore();
+  }
+  { const { ctx, w, h } = cb, bx = { x: 44, y: 8, w: w - 54, h: h - 34 };
+    const f = frame(ctx, bx, [-60, 60], [-7, 0.3], { xl: 'u / M', ny: 4, fy: v => v ? '10' + String(v).replace('-', '⁻').replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]) : '1' });
+    clip(ctx, bx); poly(ctx, f, us, rd, P.acc, 2); ctx.restore(); vline(ctx, f, S1.u, P.mut, [2, 3], 1);
+  }
+  { const { ctx, w, h } = cc, bx = { x: 44, y: 8, w: w - 54, h: h - 34 };
+    const f = frame(ctx, bx, [-60, 60], [-0.1, 1.15], { xl: 'u / M', ny: 4 }); hline(ctx, f, 1, P.mut, [5, 4]); hline(ctx, f, 0, P.rule, null, 1);
+    clip(ctx, bx); poly(ctx, f, us, fl, P.acc, 2); ctx.restore(); vline(ctx, f, S1.u, P.mut, [2, 3], 1);
+  }
+  const r = rOfU(S1.u), e = 1e-4, rp = rOfU(S1.u + e), rm = rOfU(S1.u - e), slope = (Math.log(rp - 2 * MM) - Math.log(rm - 2 * MM)) / (2 * e);
+  readouts($('r1'), [
+    [tr('shell crossing radius r_s − 2M', 'raggio di attraversamento r_s − 2M'), efmt(r - 2 * MM, 3)],
+    [tr('frequency ratio p′(u)', 'rapporto di frequenze p′(u)'), efmt(p1(r), 3), 'acc'],
+    [tr('d ln(v_H − v)/du (late: −κ = −0.25)', 'd ln(v_H − v)/du (tardi: −κ = −0.25)'), mfmt(slope, 5)],
+    [tr('flux / (κ²/48π)', 'flusso / (κ²/48π)'), mfmt(fluxR(r) / FTH, 6), 'hot'],
+    [tr('T_H = κ/2π (M = 1)', 'T_H = κ/2π (M = 1)'), mfmt(TH, 6)]]);
+}
+$('u1').addEventListener('input', () => { S1.u = +$('u1').value; draw1(); });
+
+/* ================================================================ §2 local spectrum */
+const A2 = 4 * MM, L2 = 150, N2 = 6000;
+function Gshell(u1, u2) { const D = u1 - u2, r1 = rOfU(u1); if (Math.abs(D) < 1e-6) return fluxR(r1); const r2 = rOfU(u2), a = pOf(r1) - pOf(r2); return -(p1(r1) * p1(r2) / (a * a) - 1 / (D * D)) / (4 * PI); }
+function Gexp(D) { if (Math.abs(D) < 1e-6) return FTH; const x = KAP * D / 2; return -((KAP * KAP / 4) / Math.sinh(x) ** 2 - 1 / (D * D)) / (4 * PI); }
+function nLocal(Gfun, w) {   // n = (2/w) int dD cos(w D) [G - 1/(4 pi (D^2 + a^2))] + (2/w) e^{-a w}/(4a)
+  let s = 0; const h = 2 * L2 / N2;
+  for (let i = 0; i <= N2; i++) { const D = -L2 + i * h, wt = (i % N2 ? 1 : 0.5); s += wt * Math.cos(w * D) * (Gfun(D) - 1 / (4 * PI * (D * D + A2 * A2))); }
+  return 2 / w * (s * h + Math.exp(-A2 * w) / (4 * A2));
+}
+const planck = x => 1 / Math.expm1(x);
+const XS2 = [0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8], XR2 = [0.5, 1, 2, 4];
+const S2 = { u: 0, check: null, curve: null, ratio: null };
+function ensure2() {
+  if (!S2.check) S2.check = XS2.map(x => nLocal(Gexp, x * TH));
+  if (!S2.ratio) { S2.ratio = { us: [], r: XR2.map(() => []) }; for (let u = -20; u <= 40.0001; u += 2) { S2.ratio.us.push(u); XR2.forEach((x, k) => S2.ratio.r[k].push(nLocal(D => Gshell(u + D / 2, u - D / 2), x * TH) / planck(x))); } }
+  if (!S2.curve || S2.curve.u !== S2.u) S2.curve = { u: S2.u, n: XS2.map(x => nLocal(D => Gshell(S2.u + D / 2, S2.u - D / 2), x * TH)) };
+}
+function draw2() {
+  setOut('u2', S2.u.toFixed(1)); ensure2();
+  const ca = fit($('c2a')), cb = fit($('c2b')), cols = XR2.map((_, k) => mix(P.hot, P.acc, k / (XR2.length - 1)));
+  $('lg2').innerHTML = XR2.map((x, k) => `<span style="color:${cols[k]}"><i></i>ω/T_H = ${x}</span>`).join('');
+  { const { ctx, w, h } = ca, bx = { x: 46, y: 10, w: w - 58, h: h - 42 };
+    const f = frame(ctx, bx, [0, 8.3], [-4, 1], { xl: 'ω / T_H', yl: 'log₁₀ n', ny: 5 });
+    const xs = [], ys = []; for (let i = 1; i <= 200; i++) { const x = 0.1 + 8.2 * i / 200; xs.push(x); ys.push(Math.log10(planck(x))); }
+    clip(ctx, bx); poly(ctx, f, xs, ys, P.fg, 1.6);
+    XS2.forEach((x, i) => { disc(ctx, f.X(x), f.Y(Math.log10(S2.check[i])), 5, P.hot, true); const v = S2.curve.n[i]; if (v > 0) disc(ctx, f.X(x), f.Y(Math.log10(v)), 3.4, P.acc); else disc(ctx, f.X(x), f.b.y + f.b.h - 4, 3.4, P.mut, true); });
+    ctx.restore();
+  }
+  { const { ctx, w, h } = cb, bx = { x: 46, y: 10, w: w - 58, h: h - 42 };
+    const f = frame(ctx, bx, [-20, 40], [-0.2, 1.2], { xl: 'u₀ / M', ny: 7 }); hline(ctx, f, 1, P.mut, [5, 4]); hline(ctx, f, 0, P.rule, null, 1);
+    clip(ctx, bx); XR2.forEach((_, k) => poly(ctx, f, S2.ratio.us, S2.ratio.r[k], cols[k], 2)); ctx.restore();
+    vline(ctx, f, S2.u, P.mut, [2, 3], 1);
+  }
+  const maxDev = Math.max(...XS2.map((x, i) => Math.abs(S2.check[i] / planck(x) - 1)));
+  const i1 = XS2.indexOf(1), i4 = XS2.indexOf(4);
+  readouts($('r2'), [
+    [tr('exponential map: max |n/n_Planck − 1|', 'mappa esponenziale: max |n/n_Planck − 1|'), efmt(maxDev, 1)],
+    [tr('shell at u₀: n/n_Planck at ω = T_H', 'guscio a u₀: n/n_Planck a ω = T_H'), mfmt(S2.curve.n[i1] / planck(1), 4), 'acc'],
+    [tr('shell at u₀: n/n_Planck at ω = 4T_H', 'guscio a u₀: n/n_Planck a ω = 4T_H'), mfmt(S2.curve.n[i4] / planck(4), 4), 'acc'],
+    [tr('κ u₀', 'κ u₀'), mfmt(KAP * S2.u, 2)]]);
+}
+let db2 = 0; $('u2').addEventListener('input', () => { S2.u = +$('u2').value; setOut('u2', S2.u.toFixed(1)); clearTimeout(db2); db2 = setTimeout(draw2, 40); });
+
+/* ================================================================ §3 greybody factors */
+const SPIN = [{ s: 0, g: 1 }, { s: 1, g: 2 }, { s: 2, g: 2 }], NL3 = 8, W3 = Array.from({ length: 80 }, (_, i) => 0.0125 * (i + 0.5));
+function rFromRstar(rs) { return 2 * MM * (1 + yOfZ(rs / (2 * MM))); }
+function hankel(l, x) {   // u_l = x h_l^(1)(x) and its derivative, as [re, im]
+  const c = Math.cos(x), s = Math.sin(x);
+  const u0 = [s, -c], u1 = [-(c - s / x), -(s + c / x)];
+  if (l === 0) return { u: u0, du: [c, s] };
+  let um = u0, u = u1;
+  for (let k = 1; k < l; k++) { const nu = [(2 * k + 1) / x * u[0] - um[0], (2 * k + 1) / x * u[1] - um[1]]; um = u; u = nu; }
+  return { u, du: [um[0] - l / x * u[0], um[1] - l / x * u[1]] };
+}
+function greybody(l, w, s) {
+  const V = r => (1 - 2 * MM / r) * (l * (l + 1) / (r * r) + (1 - s * s) * 2 * MM / (r * r * r));
+  let rs = -40 * MM, r = rFromRstar(rs), y = [Math.cos(w * rs), -Math.sin(w * rs), -w * Math.sin(w * rs), -w * Math.cos(w * rs)];
+  const Rend = Math.max(600 * MM, Math.min(60 * (l + 1) * (l + 1) / w, 3000 * MM)), F = (rr, yy) => { const q = V(rr) - w * w; return [yy[2], yy[3], q * yy[0], q * yy[1]]; }, fr = rr => 1 - 2 * MM / rr;
+  while (rs < Rend) {
+    const h = Math.min(2 * PI / (40 * w), 0.04 * Math.max(r, 2 * MM), Rend - rs + 1e-12);
+    const k1 = F(r, y), l1 = fr(r), y2 = y.map((v, i) => v + h / 2 * k1[i]), r2 = r + h / 2 * l1, k2 = F(r2, y2), l2 = fr(r2);
+    const y3 = y.map((v, i) => v + h / 2 * k2[i]), r3 = r + h / 2 * l2, k3 = F(r3, y3), l3 = fr(r3);
+    const y4 = y.map((v, i) => v + h * k3[i]), r4 = r + h * l3, k4 = F(r4, y4), l4 = fr(r4);
+    y = y.map((v, i) => v + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i])); r += h / 6 * (l1 + 2 * l2 + 2 * l3 + l4); rs += h;
+  }
+  const H = hankel(l, w * rs), u = H.u, du = H.du;
+  const mul = (p, q) => [p[0] * q[0] - p[1] * q[1], p[0] * q[1] + p[1] * q[0]], sub = (p, q) => [p[0] - q[0], p[1] - q[1]];
+  const div = (p, q) => { const d = q[0] * q[0] + q[1] * q[1]; return [(p[0] * q[0] + p[1] * q[1]) / d, (p[1] * q[0] - p[0] * q[1]) / d]; };
+  const ub = [u[0], -u[1]], wdu = [w * du[0], w * du[1]], wdub = [w * du[0], -w * du[1]], psi = [y[0], y[1]], dpsi = [y[2], y[3]];
+  const B = div(sub(mul(u, dpsi), mul(wdu, psi)), sub(mul(u, wdub), mul(ub, wdu)));
+  return 1 / (B[0] * B[0] + B[1] * B[1]);
+}
+const S3 = { s: 0, G: null, done: 0, stats: null };
+function* task3() {
+  const G = SPIN.map(() => Array.from({ length: NL3 }, () => new Float64Array(W3.length)));
+  S3.G = G;
+  for (let k = 0; k < SPIN.length; k++) for (let j = 0; j < NL3; j++) { const l = SPIN[k].s + j; for (let i = 0; i < W3.length; i++) { G[k][j][i] = greybody(l, W3[i], SPIN[k].s); S3.done++; if (S3.done % 4 === 0) yield; } }
+  S3.stats = SPIN.map((sp, k) => {   // power, number rate and entropy rate by the midpoint rule on the frequency grid
+    let Pw = 0, Nd = 0, Sd = 0; const dw = W3[1] - W3[0];
+    W3.forEach((w, i) => { const n = planck(w / TH); let g = 0, ss = 0;
+      for (let j = 0; j < NL3; j++) { const l = sp.s + j, Gm = G[k][j][i], Nn = Gm * n; g += (2 * l + 1) * Gm; ss += (2 * l + 1) * ((1 + Nn) * Math.log1p(Nn) - (Nn > 0 ? Nn * Math.log(Nn) : 0)); }
+      Pw += sp.g * w * g * n / (2 * PI) * dw; Nd += sp.g * g * n / (2 * PI) * dw; Sd += sp.g * ss / (2 * PI) * dw; });
+    return { P: Pw, N: Nd, beta: Sd / (Pw / TH) };
+  });
+}
+function draw3() {
+  const tot = SPIN.length * NL3 * W3.length; $('st3').textContent = S3.stats ? '' : `${tr('integrating', 'integrazione')} ${S3.done}/${tot}`;
+  const ca = fit($('c3a')), cb = fit($('c3b')), cc = fit($('c3c')), k = S3.s, sp = SPIN[k];
+  if (!S3.stats) { [ca, cb, cc].forEach(c => msg(c.ctx, c.w, c.h, tr('computing…', 'calcolo in corso…'))); readouts($('r3'), [[tr('status', 'stato'), `${S3.done}/${tot}`]]); return; }
+  const G = S3.G[k], cols = Array.from({ length: 5 }, (_, j) => mix(P.hot, P.acc, j / 4));
+  $('lg3').innerHTML = cols.map((c, j) => `<span style="color:${c}"><i></i>ℓ = ${sp.s + j}</span>`).join('');
+  const dN = W3.map((w, i) => { let g = 0; for (let j = 0; j < NL3; j++) g += (2 * (sp.s + j) + 1) * G[j][i]; return sp.g * g * planck(w / TH) / (2 * PI); });
+  const bb = W3.map(w => sp.g * 27 * w * w * planck(w / TH) / (2 * PI));
+  { const { ctx, w, h } = ca, bx = { x: 52, y: 10, w: w - 64, h: h - 42 }, ym = Math.max(...dN, ...bb) * 1.1;
+    const f = frame(ctx, bx, [0, 0.6], [0, ym], { xl: 'Mω', ny: 4 }); clip(ctx, bx);
+    poly(ctx, f, W3, bb, P.mut, 1.5, [5, 4]); poly(ctx, f, W3, dN, P.acc, 2.2); ctx.restore();
+  }
+  { const { ctx, w, h } = cb, bx = { x: 40, y: 8, w: w - 50, h: h - 34 }, f = frame(ctx, bx, [0, 1], [0, 1.05], { xl: 'Mω', ny: 4 });
+    clip(ctx, bx); for (let j = 0; j < 5; j++) poly(ctx, f, W3, Array.from(G[j]), cols[j], 1.8); ctx.restore(); }
+  { const { ctx, w, h } = cc, bx = { x: 40, y: 8, w: w - 50, h: h - 34 }, sig = W3.map((w, i) => { let g = 0; for (let j = 0; j < NL3; j++) g += (2 * (sp.s + j) + 1) * G[j][i]; return g / (w * w); });
+    const f = frame(ctx, bx, [0, 1], [0, 32], { xl: 'Mω', ny: 4 }); hline(ctx, f, 27, P.mut, [5, 4]); if (sp.s === 0) hline(ctx, f, 16, P.mut, [5, 4]);
+    clip(ctx, bx); poly(ctx, f, W3, sig, P.acc, 2); ctx.restore(); }
+  const st = S3.stats[k], g0 = G[0][0] / (16 * W3[0] * W3[0]);
+  readouts($('r3'), [
+    [tr('power P·M²', 'potenza P·M²'), efmt(st.P, 3) + (sp.s === 1 ? tr(' (Page: 3.37×10⁻⁵)', ' (Page: 3.37×10⁻⁵)') : sp.s === 2 ? tr(' (Page: 3.8×10⁻⁶)', ' (Page: 3.8×10⁻⁶)') : ''), 'acc'],
+    [tr('emission rate dN/dt · M', 'tasso di emissione dN/dt · M'), efmt(st.N, 3)],
+    [tr('mean energy / T_H', 'energia media / T_H'), mfmt(st.P / st.N / TH, 3)],
+    [tr('entropy ratio β = Ṡ_rad/|Ṡ_BH|', 'rapporto di entropia β = Ṡ_rad/|Ṡ_BH|'), mfmt(st.beta, 3), 'hot'],
+    [sp.s === 0 ? tr(`Γ₀/(16M²ω²) at Mω = ${W3[0]}`, `Γ₀/(16M²ω²) a Mω = ${W3[0]}`) : tr('T_H (M = 1)', 'T_H (M = 1)'), sp.s === 0 ? mfmt(g0, 4) : mfmt(TH, 5)]]);
+}
+$('s3').addEventListener('change', () => { S3.s = +$('s3').value; draw3(); });
+
+/* ================================================================ §4 evaporation, SI */
+const HB = 1.054571817e-34, CL = 2.99792458e8, GN = 6.6743e-11, KB = 1.380649e-23, MP = Math.sqrt(HB * CL / GN), TP = Math.sqrt(HB * GN / CL ** 5), YR = 3.15576e7;
+const TCMB = 2.7255, AGE = 13.8e9;
+const S4 = { lm: 30.3 };
+function alpha4() { if (!S3.stats) return NaN; return [0, 1, 2].reduce((a, k) => a + ($('k4' + k).checked ? S3.stats[k].P : 0), 0); }
+function beta4() { if (!S3.stats) return NaN; let p = 0, s = 0; [0, 1, 2].forEach(k => { if ($('k4' + k).checked) { p += S3.stats[k].P; s += S3.stats[k].P * S3.stats[k].beta; } }); return p ? s / p : NaN; }
+const THsi = Mkg => HB * CL ** 3 / (8 * PI * GN * KB * Mkg);
+const tauYr = (Mkg, al) => Math.pow(Mkg / MP, 3) / (3 * al) * TP / YR;
+function draw4() {
+  setOut('m4', S4.lm.toFixed(2)); const al = alpha4(), M = 10 ** S4.lm;
+  const ca = fit($('c4a')), cb = fit($('c4b'));
+  { const { ctx, w, h } = ca, bx = { x: 52, y: 10, w: w - 64, h: h - 42 };
+    const f = frame(ctx, bx, [8, 36], [-30, 90], { xl: 'log₁₀(M / kg)', yl: 'log₁₀', ny: 6 });
+    hline(ctx, f, Math.log10(TCMB), P.mut, [5, 4]); hline(ctx, f, Math.log10(AGE), P.mut, [5, 4]);
+    label(ctx, 'CMB', bx.x + bx.w - 4, f.Y(Math.log10(TCMB)) - 8, P.mut, 'right', 'middle', '10.5px '); label(ctx, tr('age', 'età'), bx.x + bx.w - 4, f.Y(Math.log10(AGE)) - 8, P.mut, 'right', 'middle', '10.5px ');
+    const xs = [], yt = [], yl = []; for (let i = 0; i <= 280; i++) { const x = 8 + 28 * i / 280; xs.push(x); yt.push(Math.log10(THsi(10 ** x))); yl.push(Number.isFinite(al) ? Math.log10(tauYr(10 ** x, al)) : NaN); }
+    clip(ctx, bx); poly(ctx, f, xs, yt, P.acc, 2); poly(ctx, f, xs, yl, P.hot, 2); ctx.restore();
+    disc(ctx, f.X(S4.lm), f.Y(Math.log10(THsi(M))), 4.5, P.acc); if (Number.isFinite(al)) disc(ctx, f.X(S4.lm), f.Y(Math.log10(tauYr(M, al))), 4.5, P.hot);
+  }
+  { const { ctx, w, h } = cb, bx = { x: 44, y: 10, w: w - 56, h: h - 42 };
+    const f = frame(ctx, bx, [0, 1], [0, 3], { xl: 't / τ', ny: 3 });
+    const xs = [], ym = [], yt = []; for (let i = 0; i <= 400; i++) { const x = i / 400 * 0.9999; xs.push(x); ym.push(Math.cbrt(1 - x)); yt.push(1 / Math.cbrt(1 - x)); }
+    clip(ctx, bx); poly(ctx, f, xs, ym, P.acc, 2); poly(ctx, f, xs, yt, P.hot, 2); ctx.restore();
+  }
+  const Meq = HB * CL ** 3 / (8 * PI * GN * KB * TCMB), Mage = Number.isFinite(al) ? MP * Math.cbrt(3 * al * AGE * YR / TP) : NaN;
+  readouts($('r4'), [
+    [tr('mass', 'massa'), `${efmt(M, 2)} kg = ${efmt(M / 1.98892e30, 2)} M☉`],
+    [tr('Hawking temperature', 'temperatura di Hawking'), `${efmt(THsi(M), 3)} K`, 'acc'],
+    [tr('Schwarzschild radius', 'raggio di Schwarzschild'), `${efmt(2 * GN * M / CL ** 2, 3)} m`],
+    [tr('entropy S/k_B', 'entropia S/k_B'), efmt(4 * PI * GN * M * M / (HB * CL), 3)],
+    [tr('α (selected fields)', 'α (campi selezionati)'), Number.isFinite(al) ? efmt(al, 3) : tr('computing…', 'calcolo…')],
+    [tr('lifetime τ', 'vita media τ'), Number.isFinite(al) ? `${efmt(tauYr(M, al), 2)} ${tr('years', 'anni')}` : '…', 'hot'],
+    [tr('T_H = T_CMB at', 'T_H = T_CMB a'), `${efmt(Meq, 2)} kg`],
+    [tr('τ = age of the universe at', 'τ = età dell\'universo a'), Number.isFinite(Mage) ? `${efmt(Mage, 2)} kg` : '…']]);
+}
+$('m4').addEventListener('input', () => { S4.lm = +$('m4').value; draw4(); });
+for (const k of [0, 1, 2]) $('k4' + k).addEventListener('change', () => { draw4(); draw5(); });
+
+/* ================================================================ §5 Page curve */
+const S5 = { N: 10, seed: 1, S: null };
+function jacobiVals(A0) { const n = A0.length, A = A0.map(r => Float64Array.from(r));
+  for (let sw = 0; sw < 60; sw++) { let off = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += A[i][j] * A[i][j]; if (off < 1e-24) break;
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) { if (Math.abs(A[p][q]) < 1e-300) continue;
+      const th = (A[q][q] - A[p][p]) / (2 * A[p][q]), t = (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < n; k++) { const akp = A[k][p], akq = A[k][q]; A[k][p] = c * akp - s * akq; A[k][q] = s * akp + c * akq; }
+      for (let k = 0; k < n; k++) { const apk = A[p][k], aqk = A[q][k]; A[p][k] = c * apk - s * aqk; A[q][k] = s * apk + c * aqk; } } }
+  return A.map((r, i) => r[i]); }
+function haarEntropies(N, R) {
+  const D = 1 << N, re = new Float64Array(D), im = new Float64Array(D); let nn = 0;
+  for (let i = 0; i < D; i++) { re[i] = gauss(R); im[i] = gauss(R); nn += re[i] * re[i] + im[i] * im[i]; } nn = Math.sqrt(nn); for (let i = 0; i < D; i++) { re[i] /= nn; im[i] /= nn; }
+  const out = [0];
+  for (let k = 1; k <= N; k++) { const m = 1 << k, n = D / m, small = Math.min(m, n), rowsA = m <= n, big = rowsA ? n : m;
+    const E = Array.from({ length: 2 * small }, () => new Float64Array(2 * small));
+    for (let i = 0; i < small; i++) for (let j = i; j < small; j++) { let sr = 0, si = 0;
+      for (let b = 0; b < big; b++) { const ii = rowsA ? i * n + b : b * n + i, jj = rowsA ? j * n + b : b * n + j; sr += re[ii] * re[jj] + im[ii] * im[jj]; si += im[ii] * re[jj] - re[ii] * im[jj]; }
+      E[i][j] = E[j][i] = sr; E[i + small][j + small] = E[j + small][i + small] = sr; E[i][j + small] = -si; E[j + small][i] = -si; E[i + small][j] = si; E[j][i + small] = si; }
+    const ev = jacobiVals(E).sort((a, b) => b - a); let S = 0; for (let i = 0; i < 2 * small; i += 2) { const lam = (ev[i] + ev[i + 1]) / 2; if (lam > 1e-15) S -= lam * Math.log(lam); } out.push(S); }
+  return out;
+}
+const pageS = (k, N) => { let m = 2 ** k, n = 2 ** (N - k); if (m > n) [m, n] = [n, m]; let s = 0; for (let j = n + 1; j <= m * n; j++) s += 1 / j; return s - (m - 1) / (2 * n); };
+function run5() { const R = rng(500 + 13 * S5.seed); S5.S = [0, 1, 2].map(() => haarEntropies(S5.N, R)); }
+function draw5() {
+  const ca = fit($('c5a')), cb = fit($('c5b')), N = S5.N, ks = Array.from({ length: N + 1 }, (_, k) => k);
+  { const { ctx, w, h } = ca, bx = { x: 46, y: 10, w: w - 58, h: h - 42 };
+    const f = frame(ctx, bx, [0, N], [0, N * Math.LN2 * 0.55], { xl: tr('qubits emitted k', 'qubit emessi k'), yl: 'S', ny: 4, xt: ks.filter(k => k % (N > 10 ? 2 : 1) === 0) });
+    clip(ctx, bx); poly(ctx, f, ks, ks.map(k => k * Math.LN2), P.mut, 1.3, [5, 4]); poly(ctx, f, ks, ks.map(k => (N - k) * Math.LN2), P.mut, 1.3, [5, 4]);
+    poly(ctx, f, ks, ks.map(k => pageS(k, N)), P.fg, 1.8);
+    S5.S.forEach((arr, t) => arr.forEach((v, k) => disc(ctx, f.X(k + (t - 1) * 0.08), f.Y(v), 3, P.acc)));
+    ctx.restore();
+  }
+  const be = beta4(), sP = Number.isFinite(be) ? be / (1 + be) : NaN, xP = 1 - Math.pow(sP, 1.5);
+  { const { ctx, w, h } = cb, bx = { x: 44, y: 10, w: w - 56, h: h - 42 };
+    const f = frame(ctx, bx, [0, 1], [0, 1.05], { xl: 't / τ', ny: 4 });
+    if (!Number.isFinite(be)) msg(ctx, w, h, tr('waiting for §3…', 'in attesa del §3…'));
+    else { const xs = [], sb = [], sr = [], sf = []; for (let i = 0; i <= 400; i++) { const x = i / 400, s = Math.pow(1 - x, 2 / 3); xs.push(x); sb.push(s); sr.push(be * (1 - s)); sf.push(Math.min(s, be * (1 - s))); }
+      clip(ctx, bx); poly(ctx, f, xs, sb, P.hot, 2); poly(ctx, f, xs, sr, P.mut, 1.5, [5, 4]); poly(ctx, f, xs, sf, P.acc, 2.4); ctx.restore();
+      disc(ctx, f.X(xP), f.Y(sP), 4.5, P.fg); label(ctx, tr('Page time', 'tempo di Page'), f.X(xP) + 8, f.Y(sP) - 10, P.fg, 'left', 'middle', '10.5px '); }
+  }
+  const half = Math.floor(N / 2), mean = S5.S.reduce((a, arr) => a + arr[half], 0) / S5.S.length;
+  readouts($('r5'), [
+    [tr(`S at k = ${half}: random states | Page`, `S a k = ${half}: stati casuali | Page`), `${mfmt(mean, 4)} | ${mfmt(pageS(half, N), 4)}`, 'acc'],
+    [tr(`thermal count at k = ${half}`, `conteggio termico a k = ${half}`), mfmt(half * Math.LN2, 4)],
+    [tr('β of the selected fields', 'β dei campi selezionati'), mfmt(be, 3), 'hot'],
+    [tr('Page time t/τ', 'tempo di Page t/τ'), mfmt(xP, 3)],
+    [tr('M/M₀ at the Page time', 'M/M₀ al tempo di Page'), mfmt(Math.sqrt(sP), 3)]]);
+}
+$('n5').addEventListener('change', () => { S5.N = +$('n5').value; run5(); draw5(); });
+$('b5').addEventListener('click', () => { S5.seed++; run5(); draw5(); });
+
+/* ================================================================ global */
+function drawAll() { readPal(); draw1(); draw2(); draw3(); draw4(); draw5(); }
+let pend = 0; const sched = () => { if (!pend) pend = requestAnimationFrame(() => { pend = 0; drawAll(); }); };
+new ResizeObserver(sched).observe(document.querySelector('.wrap'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sched);
+new MutationObserver(sched).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(sched);
+function setLang(l) {
+  document.documentElement.setAttribute('data-ui', l); document.documentElement.lang = l;
+  try { localStorage.setItem('pi-lang', l); } catch (e) {}
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === l)));
+  document.querySelectorAll('option[data-en]').forEach(o => { o.textContent = o.dataset[l]; });
+  document.querySelectorAll('#theme button').forEach(b => { b.title = { auto: tr('System theme', 'Tema di sistema'), light: tr('Light', 'Chiaro'), dark: tr('Dark', 'Scuro') }[b.dataset.themeSet]; b.setAttribute('aria-label', b.title); });
+  sched();
+}
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.set)));
+function setTheme(t) {
+  const root = document.documentElement;
+  if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t); else root.removeAttribute('data-theme');
+  try { t === 'auto' ? localStorage.removeItem('pi-theme') : localStorage.setItem('pi-theme', t); } catch (e) {}
+  document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)));
+}
+document.querySelectorAll('#theme button').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
+{ const t0 = document.documentElement.getAttribute('data-theme'); setTheme(t0 === 'light' || t0 === 'dark' ? t0 : 'auto'); }
+readPal();
+S1.u = +$('u1').value; S2.u = +$('u2').value; S3.s = +$('s3').value; S4.lm = +$('m4').value; S5.N = +$('n5').value;
+run5();
+drawAll();
+setLang(document.documentElement.getAttribute('data-ui') === 'it' ? 'it' : 'en');
+let last3 = 0;
+runTask(task3(), () => { draw3(); draw4(); draw5(); });
+(function poll3() { if (S3.stats) return; const now = performance.now(); if (now - last3 > 400) { last3 = now; draw3(); } setTimeout(poll3, 400); })();
+})();
+</script>

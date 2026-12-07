@@ -1,0 +1,893 @@
+<title>EPR, Bell Nonlocality and Quantum Teleportation</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<script>
+(function(){var l='en';try{var v=localStorage.getItem('pi-lang');if(v==='it'||v==='en')l=v;}catch(e){}document.documentElement.setAttribute('data-ui',l);document.documentElement.lang=l;var t=null;try{t=localStorage.getItem('pi-theme');}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);})();
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<style>
+:root {
+  --bg: #f4f3ee;
+  --panel: #fcfbf8;
+  --fg: #141413;
+  --muted: #67655d;
+  --rule: #dddacf;
+  --grid: #ebe8df;
+  --accent: #b9542f;
+  --hot: #2e66a3;
+  --teal: #2f7a68;
+  --phaseL: 48%;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1f1e1c; --panel: #292826; --fg: #eceae3; --muted: #a29f96; --rule: #3e3c38; --grid: #33312e;
+    --accent: #e28a68; --hot: #74a9e0; --teal: #5dc1ac; --phaseL: 62%; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1f1e1c; --panel: #292826; --fg: #eceae3; --muted: #a29f96; --rule: #3e3c38; --grid: #33312e;
+  --accent: #e28a68; --hot: #74a9e0; --teal: #5dc1ac; --phaseL: 62%; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html[data-ui="it"] [data-l="en"], html:not([data-ui="it"]) [data-l="it"] { display: none !important; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tools { display: inline-flex; gap: 10px; flex-wrap: wrap; }
+.lang, .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; font: 500 12px var(--mono); }
+.lang button, .seg button { border: 0; background: transparent; color: var(--muted); padding: 5px 12px; cursor: pointer; font: inherit; letter-spacing: .06em; }
+.lang button + button, .seg button + button { border-left: 1px solid var(--rule); }
+.lang button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--accent); color: var(--panel); }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--sans); font-size: 15.5px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+header { display: flex; flex-direction: column; gap: 14px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.12; font-weight: 600; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+h2 { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -.005em; text-wrap: balance; display: flex; gap: 14px; align-items: baseline; }
+h2 .n { font-family: var(--mono); font-weight: 400; font-size: 14px; color: var(--accent); }
+h3 { font-size: 13px; font-family: var(--mono); font-weight: 500; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0; }
+p { margin: 0; max-width: 70ch; }
+.lead { font-size: 17px; color: var(--fg); max-width: 72ch; }
+.prose { display: flex; flex-direction: column; gap: 12px; }
+.eq { overflow-x: auto; overflow-y: hidden; padding: 6px 0; max-width: 100%; }
+mjx-container { color: var(--fg); }
+mjx-container[display="true"] { margin: 0.4em 0 !important; }
+section { display: flex; flex-direction: column; gap: 18px; border-top: 1px solid var(--rule); padding-top: 28px; }
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); background: var(--panel); border: 1px solid var(--rule); border-width: 1px 0 0 1px; }
+.keys div { border: solid var(--rule); border-width: 0 1px 1px 0; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.keys b { font-family: var(--mono); font-weight: 500; font-size: 12px; color: var(--accent); }
+.keys span { font-size: 14px; color: var(--muted); }
+
+.fig { background: var(--panel); border: 1px solid var(--rule); display: flex; flex-direction: column; }
+.fig-grid { display: grid; gap: 1px; background: var(--rule); }
+.fig-grid > * { background: var(--panel); min-width: 0; }
+.g-3-2 { grid-template-columns: 3fr 2fr; }
+.col { display: flex; flex-direction: column; gap: 1px; background: var(--rule); }
+.col > * { background: var(--panel); }
+.pane { position: relative; padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 6px; }
+.pane h3 { font-size: 11px; }
+.nc { text-transform: none; letter-spacing: .02em; }
+.cv { position: relative; width: 100%; }
+.cv canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.cv.grow { flex: 1 1 auto; }
+.sq { aspect-ratio: 1 / 1; max-width: 100%; }
+.cap { font-size: 13px; color: var(--muted); padding: 10px 14px; border-top: 1px solid var(--rule); max-width: none; }
+.cap b { color: var(--fg); font-weight: 500; }
+
+.ctl { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 22px; padding: 14px 16px; border-top: 1px solid var(--rule); }
+.ctl label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); min-width: 0; }
+.ctl .row { display: flex; justify-content: space-between; gap: 8px; }
+.ctl output { font-family: var(--mono); font-size: 12px; color: var(--fg); font-variant-numeric: tabular-nums; }
+.ctl input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+.ctl select, .ctl button {
+  font: 500 12.5px var(--mono); color: var(--fg); background: var(--bg);
+  border: 1px solid var(--rule); padding: 6px 10px; border-radius: 3px; cursor: pointer;
+}
+.ctl button:hover, .ctl select:hover { border-color: var(--accent); }
+.ctl button.on { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+.ctl .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; flex-direction: row; }
+.ctl .stat { font: 12px var(--mono); color: var(--muted); align-self: end; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.ro { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); background: var(--panel); border-top: 1px solid var(--rule); margin: 0; }
+.ro div { border: solid var(--rule); border-width: 0 1px 1px 0; padding: 9px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ro dt { font-size: 11.5px; color: var(--muted); }
+.ro dd { margin: 0; font-family: var(--mono); font-size: 13.5px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ro dd.hot { color: var(--hot); }
+.ro dd.acc { color: var(--accent); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; background: currentColor; }
+.legend i.dash { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px); }
+.l-acc { color: var(--accent); } .l-hot { color: var(--hot); } .l-teal { color: var(--teal); } .l-fg { color: var(--fg); } .l-mut { color: var(--muted); }
+
+.refs { font-size: 13.5px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; padding-left: 1.2em; margin: 0; }
+.refs li { max-width: 90ch; }
+footer { font-size: 12.5px; color: var(--muted); font-family: var(--mono); }
+
+@media (max-width: 820px) {
+  .g-3-2 { grid-template-columns: 1fr; }
+  body { font-size: 15px; padding-block: 24px 48px; }
+}
+.col > .pane:last-child { flex: 1 1 auto; }
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="topbar">
+    <div class="eyebrow"><span data-l="en">Quantum mechanics · entanglement · nonlocality</span><span data-l="it">Meccanica quantistica · entanglement · non località</span></div>
+    <div class="tools">
+      <div class="seg" id="theme" role="group" aria-label="Theme / Tema">
+        <button type="button" data-theme-set="auto" aria-pressed="true">AUTO</button>
+        <button type="button" data-theme-set="light" aria-pressed="false">☀</button>
+        <button type="button" data-theme-set="dark" aria-pressed="false">☾</button>
+      </div>
+      <div class="lang" role="group" aria-label="Language / Lingua">
+        <button type="button" id="lang-en" data-set="en" aria-pressed="true">EN</button>
+        <button type="button" id="lang-it" data-set="it" aria-pressed="false">IT</button>
+      </div>
+    </div>
+  </div>
+  <h1><span data-l="en">EPR, Bell Nonlocality and Quantum Teleportation</span><span data-l="it">EPR, non località di Bell e teletrasporto quantistico</span></h1>
+  <p class="lead" data-l="en">In 1935 Einstein, Podolsky and Rosen argued that quantum mechanics is incomplete. For two particles in an entangled state, a measurement on one predicts with certainty the result of the same measurement on the other, far away, for either of two incompatible observables; if nothing done here can disturb what is there, both values must have existed all along, and the wave function does not contain them. Bell showed in 1964 that this reasoning has testable consequences: every theory in which outcomes are fixed by local variables obeys inequalities that quantum mechanics violates. The five figures below compute this chain of ideas for two qubits: the EPR–Bohm correlations, the CHSH inequality against local models, steering and no-signalling, the hierarchy of entanglement, steering and nonlocality in mixed states, and the use of entanglement as a resource in teleportation.</p>
+  <p class="lead" data-l="it">Nel 1935 Einstein, Podolsky e Rosen sostennero che la meccanica quantistica è incompleta. Per due particelle in uno stato entangled, una misura su una predice con certezza il risultato della stessa misura sull'altra, lontana, per l'una o l'altra di due osservabili incompatibili; se nulla di ciò che si fa qui può disturbare ciò che è là, entrambi i valori devono essere esistiti fin dall'inizio, e la funzione d'onda non li contiene. Bell mostrò nel 1964 che questo ragionamento ha conseguenze verificabili: ogni teoria in cui i risultati sono fissati da variabili locali obbedisce a disuguaglianze che la meccanica quantistica viola. Le cinque figure che seguono calcolano questa catena di idee per due qubit: le correlazioni EPR–Bohm, la disuguaglianza CHSH contro i modelli locali, steering e assenza di segnalazione, la gerarchia tra entanglement, steering e non località negli stati misti, e l'uso dell'entanglement come risorsa nel teletrasporto.</p>
+  <div class="eq">\[
+  |\Psi^-\rangle=\frac1{\sqrt2}\big(|{\uparrow}\rangle_A|{\downarrow}\rangle_B-|{\downarrow}\rangle_A|{\uparrow}\rangle_B\big),\qquad
+  \langle\Psi^-|\,(\boldsymbol a\cdot\boldsymbol\sigma)\otimes(\boldsymbol b\cdot\boldsymbol\sigma)\,|\Psi^-\rangle=-\boldsymbol a\cdot\boldsymbol b
+  \]</div>
+  <p data-l="en">EPR used positions and momenta; Bohm's version with two spins is the one used here. The singlet is invariant under joint rotations, so along any common direction \(\boldsymbol n\) the two results are always opposite. Measuring \(\sigma_z\) on A predicts \(\sigma_z\) on B with certainty; by the EPR criterion of reality, \(\sigma_z\) of B is then an element of reality. A could equally have measured \(\sigma_x\), so \(\sigma_x\) of B is one too. No quantum state assigns definite values to both non-commuting observables, hence the charge of incompleteness. The unstated premise is locality: A's choice of measurement cannot change the state of affairs at B. A local hidden-variable model makes it precise,</p>
+  <p data-l="it">EPR usarono posizioni e impulsi; qui si usa la versione di Bohm con due spin. Il singoletto è invariante per rotazioni congiunte, quindi lungo qualunque direzione comune \(\boldsymbol n\) i due risultati sono sempre opposti. Misurare \(\sigma_z\) su A predice con certezza \(\sigma_z\) su B; per il criterio di realtà di EPR, \(\sigma_z\) di B è allora un elemento di realtà. A avrebbe potuto misurare \(\sigma_x\), quindi anche \(\sigma_x\) di B lo è. Nessuno stato quantistico assegna valori definiti a entrambe le osservabili non commutanti, da cui l'accusa di incompletezza. La premessa non dichiarata è la località: la scelta della misura in A non può cambiare lo stato delle cose in B. Un modello locale a variabili nascoste la rende precisa,</p>
+  <div class="eq">\[
+  P(s,t\,|\,\boldsymbol a,\boldsymbol b)=\int d\lambda\;\rho(\lambda)\,P_A(s\,|\,\boldsymbol a,\lambda)\,P_B(t\,|\,\boldsymbol b,\lambda),\qquad s,t=\pm1,
+  \]</div>
+  <p data-l="en">with \(\lambda\) the hidden variables, distributed independently of the settings. Conventions: qubits with Pauli operators \(\sigma_x,\sigma_y,\sigma_z\), \(|0\rangle=|{\uparrow}\rangle\) the \(+1\) eigenstate of \(\sigma_z\); measurement directions in §1–§3 lie in the \(x\)–\(z\) plane, at an angle from the \(z\) axis. All probabilities are computed from density matrices with the Born rule.</p>
+  <p data-l="it">con \(\lambda\) le variabili nascoste, distribuite indipendentemente dalle impostazioni. Convenzioni: qubit con operatori di Pauli \(\sigma_x,\sigma_y,\sigma_z\), \(|0\rangle=|{\uparrow}\rangle\) l'autostato \(+1\) di \(\sigma_z\); nei §1–§3 le direzioni di misura giacciono nel piano \(x\)–\(z\), a un angolo dall'asse \(z\). Tutte le probabilità sono calcolate da matrici densità con la regola di Born.</p>
+  <div class="keys">
+    <div><b><span data-l="en">§1 EPR–Bohm</span><span data-l="it">§1 EPR–Bohm</span></b><span data-l="en">Random outcomes, perfect correlations, \(E=-\cos\theta\).</span><span data-l="it">Risultati casuali, correlazioni perfette, \(E=-\cos\theta\).</span></div>
+    <div><b><span data-l="en">§2 CHSH</span><span data-l="it">§2 CHSH</span></b><span data-l="en">Local models give \(S\le2\), quantum up to \(2\sqrt2\).</span><span data-l="it">I modelli locali danno \(S\le2\), quelli quantistici fino a \(2\sqrt2\).</span></div>
+    <div><b><span data-l="en">§3 Steering</span><span data-l="it">§3 Steering</span></b><span data-l="en">A chooses B's ensemble, not B's statistics.</span><span data-l="it">A sceglie l'insieme di B, non la statistica di B.</span></div>
+    <div><b><span data-l="en">§4 Mixed states</span><span data-l="it">§4 Stati misti</span></b><span data-l="en">Entangled is not the same as nonlocal.</span><span data-l="it">Entangled non è lo stesso che non locale.</span></div>
+    <div><b><span data-l="en">§5 Teleportation</span><span data-l="it">§5 Teletrasporto</span></b><span data-l="en">One pair plus two bits; fidelity against 2/3.</span><span data-l="it">Una coppia più due bit; fedeltà contro 2/3.</span></div>
+  </div>
+</header>
+
+<!-- §1 -->
+<section id="sec1">
+  <h2><span class="n">§1</span><span data-l="en">EPR–Bohm correlations</span><span data-l="it">Correlazioni EPR–Bohm</span></h2>
+  <div class="prose" data-l="en">
+    <p>A measures along \(\boldsymbol a\) and B along \(\boldsymbol b\), at angles \(\alpha\) and \(\beta\) from the \(z\) axis. With projectors \(\Pi^{\boldsymbol a}_s=\tfrac12(\mathbb 1+s\,\boldsymbol a\cdot\boldsymbol\sigma)\) the Born rule gives, for the singlet,</p>
+    <div class="eq">\[ P(s,t)=\operatorname{Tr}\big[\rho\,(\Pi^{\boldsymbol a}_s\otimes\Pi^{\boldsymbol b}_t)\big]=\frac{1-st\cos(\alpha-\beta)}4,\qquad P_A(s)=P_B(t)=\frac12,\qquad E=\langle st\rangle=-\cos(\alpha-\beta). \]</div>
+    <p>Each result on its own is a fair coin, yet for \(\alpha=\beta\) the two coins always disagree. After A obtains \(s\), B is left in the pure state with Bloch vector \(-s\,\boldsymbol a\), whatever \(\boldsymbol a\) A chose: this is the reduction EPR objected to, and the reason A can predict B's result along \(\boldsymbol a\) with certainty. The figure draws pairs from the joint distribution computed from \(\rho\) and estimates \(E\) with its statistical error \(\sqrt{(1-E^2)/N}\).</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>A misura lungo \(\boldsymbol a\) e B lungo \(\boldsymbol b\), ad angoli \(\alpha\) e \(\beta\) dall'asse \(z\). Con i proiettori \(\Pi^{\boldsymbol a}_s=\tfrac12(\mathbb 1+s\,\boldsymbol a\cdot\boldsymbol\sigma)\) la regola di Born dà, per il singoletto,</p>
+    <div class="eq">\[ P(s,t)=\operatorname{Tr}\big[\rho\,(\Pi^{\boldsymbol a}_s\otimes\Pi^{\boldsymbol b}_t)\big]=\frac{1-st\cos(\alpha-\beta)}4,\qquad P_A(s)=P_B(t)=\frac12,\qquad E=\langle st\rangle=-\cos(\alpha-\beta). \]</div>
+    <p>Ogni risultato preso da solo è una moneta equa, eppure per \(\alpha=\beta\) le due monete sono sempre in disaccordo. Dopo che A ottiene \(s\), B resta nello stato puro con vettore di Bloch \(-s\,\boldsymbol a\), qualunque \(\boldsymbol a\) A abbia scelto: è la riduzione contestata da EPR, ed è il motivo per cui A può predire con certezza il risultato di B lungo \(\boldsymbol a\). La figura estrae coppie dalla distribuzione congiunta calcolata da \(\rho\) e stima \(E\) con il suo errore statistico \(\sqrt{(1-E^2)/N}\).</p>
+  </div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">Correlation <span class="nc">E</span> versus <span class="nc">β − α</span>: sampled pairs and Born rule</span><span data-l="it">Correlazione <span class="nc">E</span> in funzione di <span class="nc">β − α</span>: coppie campionate e regola di Born</span></h3>
+        <div class="cv grow" style="min-height:360px"><canvas id="c1a" aria-label="Correlation versus relative angle"></canvas></div>
+        <div class="legend"><span class="l-fg"><i></i>−cos(β − α)</span><span class="l-acc"><span data-l="en">● sampled, N pairs per angle</span><span data-l="it">● campionato, N coppie per angolo</span></span><span class="l-hot"><span data-l="en">● current settings</span><span data-l="it">● impostazioni correnti</span></span></div>
+      </div>
+      <div class="col">
+        <div class="pane">
+          <h3><span data-l="en">Analyzers and B's state after A's result</span><span data-l="it">Analizzatori e stato di B dopo il risultato di A</span></h3>
+          <div class="cv" style="height:200px"><canvas id="c1b" aria-label="Measurement directions and conditional state of B"></canvas></div>
+          <div class="legend"><span class="l-acc"><i></i><span data-l="en">A's direction a</span><span data-l="it">direzione a di A</span></span><span class="l-hot"><i></i><span data-l="en">B's direction b</span><span data-l="it">direzione b di B</span></span><span class="l-teal"><i></i><span data-l="en">B's Bloch vector if s = +1</span><span data-l="it">vettore di Bloch di B se s = +1</span></span></div>
+        </div>
+        <div class="pane">
+          <h3><span data-l="en">Joint counts at the current settings</span><span data-l="it">Conteggi congiunti alle impostazioni correnti</span></h3>
+          <div class="cv" style="height:160px"><canvas id="c1c" aria-label="Joint outcome counts"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="a1"><span class="row"><span><span data-l="en">A's angle α</span><span data-l="it">angolo α di A</span></span><output for="a1" id="o_a1"></output></span><input type="range" id="a1" min="0" max="180" step="1" value="0"></label>
+      <label for="b1"><span class="row"><span><span data-l="en">B's angle β</span><span data-l="it">angolo β di B</span></span><output for="b1" id="o_b1"></output></span><input type="range" id="b1" min="0" max="360" step="1" value="60"></label>
+      <label for="n1"><span class="row"><span><span data-l="en">pairs per angle N</span><span data-l="it">coppie per angolo N</span></span></span>
+        <select id="n1"><option>100</option><option selected>1000</option><option>10000</option></select></label>
+      <div class="btns"><button id="r1b" type="button"><span data-l="en">New sample</span><span data-l="it">Nuovo campione</span></button></div>
+    </div>
+    <dl class="ro" id="r1"></dl>
+  </div>
+</section>
+
+<!-- §2 -->
+<section id="sec2">
+  <h2><span class="n">§2</span><span data-l="en">The CHSH inequality and local models</span><span data-l="it">La disuguaglianza CHSH e i modelli locali</span></h2>
+  <div class="prose" data-l="en">
+    <p>With two settings per side and outcomes \(\pm1\), every local model obeys the Clauser–Horne–Shimony–Holt inequality,</p>
+    <div class="eq">\[ S=\big|E(\boldsymbol a,\boldsymbol b)-E(\boldsymbol a,\boldsymbol b')+E(\boldsymbol a',\boldsymbol b)+E(\boldsymbol a',\boldsymbol b')\big|\le2 . \]</div>
+    <p>For fixed \(\lambda\) the outcomes can be taken deterministic (randomness can be moved into \(\lambda\)), and \(A(B-B')+A'(B+B')=\pm2\) for any assignment of \(\pm1\) values; averaging over \(\lambda\) cannot exceed 2. The 16 deterministic strategies are the vertices of the local polytope. Quantum mechanics reaches \(S=2\sqrt2\) (Tsirelson's bound) for coplanar settings \(45^\circ\) apart, and that bound is itself below the value 4 allowed by no-signalling alone (Popescu and Rohrlich 1994).</p>
+    <p>Bell's 1964 paper also gives an explicit local model that reproduces the EPR perfect anticorrelation: \(\lambda\) is a unit vector uniform on the sphere, \(A=\operatorname{sgn}(\boldsymbol a\cdot\lambda)\), \(B=-\operatorname{sgn}(\boldsymbol b\cdot\lambda)\). It gives \(E_{\rm LHV}=-1+2\theta/\pi\), with \(\theta\) the angle between the settings. It agrees with quantum mechanics at \(\theta=0,\pi/2,\pi\), and the linear dependence never lets \(S\) exceed 2. The figure samples both: quantum pairs from the Born rule, local pairs by drawing \(\lambda\). Repeated experiments show the statistical side: with finite \(N\) a local model gives \(\hat S>2\) in a fraction of runs, which is why a violation has to be stated with its error. The 2015 loophole-free tests closed the detection and locality loopholes together; Hensen et al. measured \(S=2.42\pm0.20\) with electron spins 1.3 km apart.</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>Con due impostazioni per lato e risultati \(\pm1\), ogni modello locale obbedisce alla disuguaglianza di Clauser–Horne–Shimony–Holt,</p>
+    <div class="eq">\[ S=\big|E(\boldsymbol a,\boldsymbol b)-E(\boldsymbol a,\boldsymbol b')+E(\boldsymbol a',\boldsymbol b)+E(\boldsymbol a',\boldsymbol b')\big|\le2 . \]</div>
+    <p>Per \(\lambda\) fissato i risultati si possono prendere deterministici (la casualità si può spostare in \(\lambda\)), e \(A(B-B')+A'(B+B')=\pm2\) per ogni assegnazione di valori \(\pm1\); la media su \(\lambda\) non può superare 2. Le 16 strategie deterministiche sono i vertici del politopo locale. La meccanica quantistica raggiunge \(S=2\sqrt2\) (limite di Tsirelson) per impostazioni complanari a \(45^\circ\) l'una dall'altra, e quel limite è a sua volta sotto il valore 4 permesso dalla sola assenza di segnalazione (Popescu e Rohrlich 1994).</p>
+    <p>L'articolo di Bell del 1964 dà anche un modello locale esplicito che riproduce l'anticorrelazione perfetta di EPR: \(\lambda\) è un vettore unitario uniforme sulla sfera, \(A=\operatorname{sgn}(\boldsymbol a\cdot\lambda)\), \(B=-\operatorname{sgn}(\boldsymbol b\cdot\lambda)\). Dà \(E_{\rm LHV}=-1+2\theta/\pi\), con \(\theta\) l'angolo tra le impostazioni. Coincide con la meccanica quantistica per \(\theta=0,\pi/2,\pi\), e la dipendenza lineare non lascia mai superare 2 a \(S\). La figura li campiona entrambi: coppie quantistiche dalla regola di Born, coppie locali estraendo \(\lambda\). Gli esperimenti ripetuti mostrano il lato statistico: con \(N\) finito un modello locale dà \(\hat S>2\) in una frazione delle prove, ed è per questo che una violazione va dichiarata con il suo errore. I test del 2015 privi di scappatoie hanno chiuso insieme le scappatoie della rivelazione e della località; Hensen et al. hanno misurato \(S=2.42\pm0.20\) con spin elettronici a 1.3 km di distanza.</p>
+  </div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">Correlation versus angle: quantum and Bell's local model</span><span data-l="it">Correlazione in funzione dell'angolo: quantistica e modello locale di Bell</span></h3>
+        <div class="cv grow" style="min-height:340px"><canvas id="c2a" aria-label="Quantum and local correlation functions with sampled CHSH terms"></canvas></div>
+        <div class="legend"><span class="l-acc"><i></i><span data-l="en">quantum −cos θ</span><span data-l="it">quantistica −cos θ</span></span><span class="l-hot"><i></i><span data-l="en">Bell's model −1 + 2θ/π</span><span data-l="it">modello di Bell −1 + 2θ/π</span></span><span class="l-mut"><span data-l="en">● sampled, the four CHSH pairs</span><span data-l="it">● campionati, le quattro coppie CHSH</span></span></div>
+      </div>
+      <div class="col">
+        <div class="pane">
+          <h3><span data-l="en">Settings in the <span class="nc">x–z</span> plane</span><span data-l="it">Impostazioni nel piano <span class="nc">x–z</span></span></h3>
+          <div class="cv" style="height:170px"><canvas id="c2b" aria-label="The four measurement directions"></canvas></div>
+        </div>
+        <div class="pane">
+          <h3><span data-l="en">Ŝ in 300 repeated experiments of <span class="nc">N</span> pairs per setting</span><span data-l="it">Ŝ in 300 esperimenti ripetuti di <span class="nc">N</span> coppie per impostazione</span></h3>
+          <div class="cv" style="height:190px"><canvas id="c2c" aria-label="Histogram of estimated S for both models"></canvas></div>
+          <div class="legend"><span class="l-acc"><i></i><span data-l="en">quantum</span><span data-l="it">quantistica</span></span><span class="l-hot"><i></i><span data-l="en">Bell's model</span><span data-l="it">modello di Bell</span></span><span class="l-fg"><i></i>S = 2</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="a2"><span class="row"><span>a</span><output for="a2" id="o_a2"></output></span><input type="range" id="a2" min="0" max="180" step="1" value="0"></label>
+      <label for="a2p"><span class="row"><span>a′</span><output for="a2p" id="o_a2p"></output></span><input type="range" id="a2p" min="0" max="180" step="1" value="90"></label>
+      <label for="b2"><span class="row"><span>b</span><output for="b2" id="o_b2"></output></span><input type="range" id="b2" min="0" max="180" step="1" value="45"></label>
+      <label for="b2p"><span class="row"><span>b′</span><output for="b2p" id="o_b2p"></output></span><input type="range" id="b2p" min="0" max="180" step="1" value="135"></label>
+      <label for="n2"><span class="row"><span><span data-l="en">pairs per setting N</span><span data-l="it">coppie per impostazione N</span></span></span>
+        <select id="n2"><option>50</option><option selected>200</option><option>1000</option></select></label>
+      <div class="btns"><button id="r2b" type="button"><span data-l="en">New experiment</span><span data-l="it">Nuovo esperimento</span></button><button id="t2b" type="button"><span data-l="en">Tsirelson angles</span><span data-l="it">Angoli di Tsirelson</span></button></div>
+    </div>
+    <dl class="ro" id="r2"></dl>
+    <p class="cap" data-l="en">The single experiment draws the hidden vector λ explicitly for every local pair. The 300 repetitions sample each model from its exact joint distribution at the four settings, P(s,t) = (1 − st E)/4, which for both models has uniform marginals. At the Tsirelson angles Bell's model sits exactly on the bound, S = 2, so it gives Ŝ &gt; 2 in about half the runs at any N. Increasing N narrows both histograms and separates them, but a single Ŝ above 2 means nothing without its error bar.</p>
+    <p class="cap" data-l="it">L'esperimento singolo estrae esplicitamente il vettore nascosto λ per ogni coppia locale. Le 300 ripetizioni campionano ogni modello dalla sua distribuzione congiunta esatta alle quattro impostazioni, P(s,t) = (1 − st E)/4, che per entrambi i modelli ha marginali uniformi. Agli angoli di Tsirelson il modello di Bell sta esattamente sul limite, S = 2, quindi dà Ŝ &gt; 2 in circa metà delle prove per ogni N. Aumentando N i due istogrammi si stringono e si separano, ma un singolo Ŝ sopra 2 non significa nulla senza la sua barra d'errore.</p>
+  </div>
+</section>
+
+<!-- §3 -->
+<section id="sec3">
+  <h2><span class="n">§3</span><span data-l="en">Steering and no-signalling</span><span data-l="it">Steering e assenza di segnalazione</span></h2>
+  <div class="prose" data-l="en">
+    <p>From here on the shared state is a family that interpolates between product, entangled and noisy states,</p>
+    <div class="eq">\[ \rho(\vartheta,p)=p\,|\psi_\vartheta\rangle\langle\psi_\vartheta|+(1-p)\,\frac{\mathbb 1}4,\qquad |\psi_\vartheta\rangle=\cos\vartheta\,|{\uparrow\downarrow}\rangle-\sin\vartheta\,|{\downarrow\uparrow}\rangle, \]</div>
+    <p>with \(\vartheta=\pi/4\) the singlet and \(p\) the visibility; at \(\vartheta=\pi/4\) these are the Werner states. When A measures along \(\boldsymbol a\) and obtains \(s\), with probability \(p_s\), B is left in</p>
+    <div class="eq">\[ \rho_{B|s}=\frac{\operatorname{Tr}_A\big[(\Pi^{\boldsymbol a}_s\otimes\mathbb 1)\,\rho\big]}{p_s},\qquad p_+\rho_{B|+}+p_-\rho_{B|-}=\operatorname{Tr}_A\rho=\rho_B . \]</div>
+    <p>Schrödinger called this steering in 1935. As \(\boldsymbol a\) varies, the conditional states sweep the steering ellipsoid of the state (Jevtic, Pusey, Jennings and Rudolph 2014): the whole Bloch sphere for a pure entangled state, a smaller ellipsoid when there is noise, a single point for a product state. The second identity holds for every \(\boldsymbol a\). A's choice changes the ensemble B's state is drawn from, but not the average, so no statistic measured at B alone depends on what A does. That is no-signalling, and it is why EPR correlations cannot carry a message. These states are real, so \(\langle\sigma_y\rangle=0\) and the figure shows the \(x\)–\(z\) cross-section.</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>Da qui in avanti lo stato condiviso è una famiglia che interpola tra stati prodotto, entangled e rumorosi,</p>
+    <div class="eq">\[ \rho(\vartheta,p)=p\,|\psi_\vartheta\rangle\langle\psi_\vartheta|+(1-p)\,\frac{\mathbb 1}4,\qquad |\psi_\vartheta\rangle=\cos\vartheta\,|{\uparrow\downarrow}\rangle-\sin\vartheta\,|{\downarrow\uparrow}\rangle, \]</div>
+    <p>con \(\vartheta=\pi/4\) il singoletto e \(p\) la visibilità; per \(\vartheta=\pi/4\) sono gli stati di Werner. Quando A misura lungo \(\boldsymbol a\) e ottiene \(s\), con probabilità \(p_s\), B resta in</p>
+    <div class="eq">\[ \rho_{B|s}=\frac{\operatorname{Tr}_A\big[(\Pi^{\boldsymbol a}_s\otimes\mathbb 1)\,\rho\big]}{p_s},\qquad p_+\rho_{B|+}+p_-\rho_{B|-}=\operatorname{Tr}_A\rho=\rho_B . \]</div>
+    <p>Schrödinger lo chiamò steering nel 1935. Al variare di \(\boldsymbol a\), gli stati condizionati descrivono l'ellissoide di steering dello stato (Jevtic, Pusey, Jennings e Rudolph 2014): l'intera sfera di Bloch per uno stato puro entangled, un ellissoide più piccolo in presenza di rumore, un solo punto per uno stato prodotto. La seconda identità vale per ogni \(\boldsymbol a\). La scelta di A cambia l'insieme da cui è estratto lo stato di B, ma non la media, quindi nessuna statistica misurata solo in B dipende da ciò che fa A. È l'assenza di segnalazione, ed è il motivo per cui le correlazioni EPR non possono trasportare un messaggio. Questi stati sono reali, quindi \(\langle\sigma_y\rangle=0\) e la figura mostra la sezione \(x\)–\(z\).</p>
+  </div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">B's Bloch disk: conditional states and steering ellipse</span><span data-l="it">Disco di Bloch di B: stati condizionati ed ellisse di steering</span></h3>
+        <div class="cv sq"><canvas id="c3a" aria-label="Steering ellipse and conditional states of B"></canvas></div>
+        <div class="legend"><span class="l-teal"><i></i><span data-l="en">steering ellipse (all a in the x–z plane)</span><span data-l="it">ellisse di steering (tutti gli a nel piano x–z)</span></span><span class="l-acc"><span data-l="en">● ρ_B|+ , ρ_B|− (area ∝ probability)</span><span data-l="it">● ρ_B|+ , ρ_B|− (area ∝ probabilità)</span></span><span class="l-fg"><span data-l="en">✕ their average ρ_B</span><span data-l="it">✕ la loro media ρ_B</span></span></div>
+      </div>
+      <div class="col">
+        <div class="pane">
+          <h3><span data-l="en">B's averages versus A's setting <span class="nc">α</span></span><span data-l="it">Medie di B in funzione dell'impostazione <span class="nc">α</span> di A</span></h3>
+          <div class="cv" style="height:220px"><canvas id="c3b" aria-label="Unconditional and conditional expectation values at B versus A's setting"></canvas></div>
+          <div class="legend"><span class="l-acc"><i></i>⟨σ_z⟩_B</span><span class="l-hot"><i></i>⟨σ_x⟩_B</span><span class="l-mut"><i class="dash"></i><span data-l="en">conditional on s = +1</span><span data-l="it">condizionate a s = +1</span></span></div>
+        </div>
+        <div class="pane">
+          <h3><span data-l="en">A's outcome probabilities</span><span data-l="it">Probabilità dei risultati di A</span></h3>
+          <div class="cv" style="height:110px"><canvas id="c3c" aria-label="Probabilities of A's outcomes"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="a3"><span class="row"><span><span data-l="en">A's angle α</span><span data-l="it">angolo α di A</span></span><output for="a3" id="o_a3"></output></span><input type="range" id="a3" min="0" max="360" step="1" value="30"></label>
+      <label for="th3"><span class="row"><span>ϑ</span><output for="th3" id="o_th3"></output></span><input type="range" id="th3" min="0" max="45" step="0.5" value="30"></label>
+      <label for="p3"><span class="row"><span><span data-l="en">visibility p</span><span data-l="it">visibilità p</span></span><output for="p3" id="o_p3"></output></span><input type="range" id="p3" min="0" max="1" step="0.01" value="0.9"></label>
+    </div>
+    <dl class="ro" id="r3"></dl>
+  </div>
+</section>
+
+<!-- §4 -->
+<section id="sec4">
+  <h2><span class="n">§4</span><span data-l="en">Entanglement, steering and nonlocality in mixed states</span><span data-l="it">Entanglement, steering e non località negli stati misti</span></h2>
+  <div class="prose" data-l="en">
+    <p>For pure states, entangled means nonlocal (Gisin 1991). For mixed states the two notions separate, with steerability in between. Entanglement of two qubits is decided by the Peres–Horodecki criterion: \(\rho\) is entangled if and only if the partial transpose \(\rho^{T_B}\) has a negative eigenvalue. Wootters' concurrence quantifies it,</p>
+    <div class="eq">\[ C=\max(0,\lambda_1-\lambda_2-\lambda_3-\lambda_4),\qquad \lambda_i^2=\operatorname{eig}\Big(\sqrt\rho\,(\sigma_y\otimes\sigma_y)\rho^*(\sigma_y\otimes\sigma_y)\sqrt\rho\Big),\ \lambda_1\ge\dots\ge\lambda_4 . \]</div>
+    <p>The largest CHSH value over all settings follows from the correlation matrix \(T_{ij}=\operatorname{Tr}[\rho\,\sigma_i\otimes\sigma_j]\) (Horodecki, Horodecki and Horodecki 1995): \(S_{\max}=2\sqrt{u_1+u_2}\), with \(u_1\ge u_2\) the two largest eigenvalues of \(T^{\mathsf T}T\). For Werner states these give entanglement for \(p>1/3\) and a CHSH violation for \(p>1/\sqrt2\); steering with projective measurements is possible exactly for \(p>1/2\) (Wiseman, Jones and Doherty 2007). Werner built in 1989 an explicit local hidden-variable model for every projective measurement on these states when \(p\le1/2\): entanglement is necessary for nonlocality, but not sufficient. The map computes \(C\) and \(S_{\max}\) numerically over the whole family.</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>Per gli stati puri, entangled significa non locale (Gisin 1991). Per gli stati misti le due nozioni si separano, con lo steering nel mezzo. L'entanglement di due qubit è deciso dal criterio di Peres–Horodecki: \(\rho\) è entangled se e solo se la trasposta parziale \(\rho^{T_B}\) ha un autovalore negativo. La concorrenza di Wootters lo quantifica,</p>
+    <div class="eq">\[ C=\max(0,\lambda_1-\lambda_2-\lambda_3-\lambda_4),\qquad \lambda_i^2=\operatorname{eig}\Big(\sqrt\rho\,(\sigma_y\otimes\sigma_y)\rho^*(\sigma_y\otimes\sigma_y)\sqrt\rho\Big),\ \lambda_1\ge\dots\ge\lambda_4 . \]</div>
+    <p>Il massimo valore CHSH su tutte le impostazioni segue dalla matrice di correlazione \(T_{ij}=\operatorname{Tr}[\rho\,\sigma_i\otimes\sigma_j]\) (Horodecki, Horodecki e Horodecki 1995): \(S_{\max}=2\sqrt{u_1+u_2}\), con \(u_1\ge u_2\) i due autovalori più grandi di \(T^{\mathsf T}T\). Per gli stati di Werner questi danno entanglement per \(p>1/3\) e violazione CHSH per \(p>1/\sqrt2\); lo steering con misure proiettive è possibile esattamente per \(p>1/2\) (Wiseman, Jones e Doherty 2007). Werner costruì nel 1989 un modello locale esplicito a variabili nascoste per ogni misura proiettiva su questi stati quando \(p\le1/2\): l'entanglement è necessario per la non località, ma non sufficiente. La mappa calcola numericamente \(C\) e \(S_{\max}\) su tutta la famiglia.</p>
+  </div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">Map of the family <span class="nc">ρ(ϑ, p)</span></span><span data-l="it">Mappa della famiglia <span class="nc">ρ(ϑ, p)</span></span></h3>
+        <div class="cv grow" style="min-height:360px"><canvas id="c4a" aria-label="Map of separable, entangled and CHSH-violating states"></canvas></div>
+        <div class="legend" id="lg4"></div>
+      </div>
+      <div class="col">
+        <div class="pane">
+          <h3><span data-l="en">Along <span class="nc">p</span> at the current <span class="nc">ϑ</span>: concurrence and PPT</span><span data-l="it">Lungo <span class="nc">p</span> al <span class="nc">ϑ</span> corrente: concorrenza e PPT</span></h3>
+          <div class="cv" style="height:180px"><canvas id="c4b" aria-label="Concurrence and smallest partial-transpose eigenvalue versus visibility"></canvas></div>
+          <div class="legend"><span class="l-acc"><i></i>C</span><span class="l-hot"><i></i><span data-l="en">min eig ρ^T_B</span><span data-l="it">min autov. ρ^T_B</span></span></div>
+        </div>
+        <div class="pane">
+          <h3><span data-l="en">Along <span class="nc">p</span>: maximal CHSH value</span><span data-l="it">Lungo <span class="nc">p</span>: valore CHSH massimo</span></h3>
+          <div class="cv" style="height:180px"><canvas id="c4c" aria-label="Maximal CHSH value versus visibility"></canvas></div>
+          <div class="legend"><span class="l-acc"><i></i>S_max</span><span class="l-mut"><i class="dash"></i>2, 2√2</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="th4"><span class="row"><span>ϑ</span><output for="th4" id="o_th4"></output></span><input type="range" id="th4" min="0" max="45" step="0.5" value="45"></label>
+      <label for="p4"><span class="row"><span><span data-l="en">visibility p</span><span data-l="it">visibilità p</span></span><output for="p4" id="o_p4"></output></span><input type="range" id="p4" min="0" max="1" step="0.005" value="0.6"></label>
+    </div>
+    <dl class="ro" id="r4"></dl>
+    <p class="cap" data-l="en">Click the map to choose a state. Along the right edge (Werner states) the marks are the thresholds 1/3 (entanglement), 1/2 (steering, projective measurements) and 1/√2 (CHSH). Towards ϑ = 0 the pure state becomes less entangled, and more visibility is needed for each property; at ϑ = 0 the state is a product and nothing survives.</p>
+    <p class="cap" data-l="it">Cliccare sulla mappa per scegliere uno stato. Lungo il bordo destro (stati di Werner) i segni sono le soglie 1/3 (entanglement), 1/2 (steering, misure proiettive) e 1/√2 (CHSH). Verso ϑ = 0 lo stato puro diventa meno entangled, e per ogni proprietà serve più visibilità; a ϑ = 0 lo stato è un prodotto e non sopravvive nulla.</p>
+  </div>
+</section>
+
+<!-- §5 -->
+<section id="sec5">
+  <h2><span class="n">§5</span><span data-l="en">Quantum teleportation</span><span data-l="it">Teletrasporto quantistico</span></h2>
+  <div class="prose" data-l="en">
+    <p>Teleportation (Bennett et al. 1993) transfers an unknown qubit state with one shared entangled pair and two classical bits. A holds the input qubit 1 and qubit 2 of the pair; B holds qubit 3. Expanding in the Bell basis \(\{|\Phi^\pm\rangle,|\Psi^\pm\rangle\}\) of qubits 1 and 2,</p>
+    <div class="eq">\[ |\phi\rangle_1\,|\Psi^-\rangle_{23}=\frac12\sum_{k=1}^{4}|\beta_k\rangle_{12}\otimes\big(U_k^{\dagger}|\phi\rangle\big)_3,\qquad U_k\in\{\mathbb 1,\sigma_x,\sigma_y,\sigma_z\}\ \text{up to phases}, \]</div>
+    <p>so a Bell measurement by A has four equally likely outcomes, and leaves B with the input state rotated by a known Pauli operator. A sends two bits; B applies \(U_k\). Before the bits arrive, B's state averaged over A's outcomes is \(\rho_B\) of the pair, independent of \(|\phi\rangle\): nothing travels faster than the classical message, and the no-cloning theorem is respected because A's copy is destroyed by the measurement.</p>
+    <p>With a noisy pair the average fidelity over input states uniform on the Bloch sphere is \(\bar F=(2f+1)/3\), with \(f\) the fully entangled fraction, the largest overlap of \(\rho\) with a maximally entangled state (Horodecki, Horodecki and Horodecki 1999). For the family of §3–§4 it is \(f=\tfrac14\big(1+p(1+2\sin2\vartheta)\big)\). Without entanglement the best strategy is to measure the input and prepare a guess, which gives \(\bar F=2/3\) (Massar and Popescu 1995). The figure simulates the protocol with \(8\times8\) density matrices. Each correction \(U_k\) is chosen at start-up as the Pauli operator that gives fidelity 1 with the pure singlet, and the average is taken over 600 input states spread uniformly on the sphere.</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>Il teletrasporto (Bennett et al. 1993) trasferisce uno stato di qubit sconosciuto con una coppia entangled condivisa e due bit classici. A possiede il qubit di ingresso 1 e il qubit 2 della coppia; B possiede il qubit 3. Sviluppando nella base di Bell \(\{|\Phi^\pm\rangle,|\Psi^\pm\rangle\}\) dei qubit 1 e 2,</p>
+    <div class="eq">\[ |\phi\rangle_1\,|\Psi^-\rangle_{23}=\frac12\sum_{k=1}^{4}|\beta_k\rangle_{12}\otimes\big(U_k^{\dagger}|\phi\rangle\big)_3,\qquad U_k\in\{\mathbb 1,\sigma_x,\sigma_y,\sigma_z\}\ \text{a meno di fasi}, \]</div>
+    <p>quindi una misura di Bell di A ha quattro risultati equiprobabili, e lascia B con lo stato di ingresso ruotato da un operatore di Pauli noto. A invia due bit; B applica \(U_k\). Prima che i bit arrivino, lo stato di B mediato sui risultati di A è il \(\rho_B\) della coppia, indipendente da \(|\phi\rangle\): nulla viaggia più veloce del messaggio classico, e il teorema di non clonazione è rispettato perché la copia di A è distrutta dalla misura.</p>
+    <p>Con una coppia rumorosa la fedeltà media sugli stati di ingresso uniformi sulla sfera di Bloch è \(\bar F=(2f+1)/3\), con \(f\) la frazione completamente entangled, la massima sovrapposizione di \(\rho\) con uno stato massimamente entangled (Horodecki, Horodecki e Horodecki 1999). Per la famiglia dei §3–§4 vale \(f=\tfrac14\big(1+p(1+2\sin2\vartheta)\big)\). Senza entanglement la strategia migliore è misurare l'ingresso e preparare una stima, che dà \(\bar F=2/3\) (Massar e Popescu 1995). La figura simula il protocollo con matrici densità \(8\times8\). Ogni correzione \(U_k\) è scelta all'avvio come l'operatore di Pauli che dà fedeltà 1 con il singoletto puro, e la media è presa su 600 stati di ingresso distribuiti uniformemente sulla sfera.</p>
+  </div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">Protocol and Bloch sphere of qubit 3</span><span data-l="it">Protocollo e sfera di Bloch del qubit 3</span></h3>
+        <div class="cv grow" style="min-height:400px"><canvas id="c5a" aria-label="Teleportation circuit and Bloch sphere"></canvas></div>
+        <div class="legend"><span class="l-fg"><i></i><span data-l="en">input |φ⟩</span><span data-l="it">ingresso |φ⟩</span></span><span class="l-hot"><i></i><span data-l="en">B's state for outcome k, before U_k</span><span data-l="it">stato di B per il risultato k, prima di U_k</span></span><span class="l-acc"><i></i><span data-l="en">after U_k</span><span data-l="it">dopo U_k</span></span><span class="l-mut"><span data-l="en">● B's state before the bits arrive</span><span data-l="it">● stato di B prima che arrivino i bit</span></span></div>
+      </div>
+      <div class="col">
+        <div class="pane">
+          <h3><span data-l="en">Outcome probabilities and fidelity per outcome</span><span data-l="it">Probabilità dei risultati e fedeltà per risultato</span></h3>
+          <div class="cv" style="height:170px"><canvas id="c5b" aria-label="Probabilities and fidelities of the four Bell outcomes"></canvas></div>
+          <div class="legend"><span class="l-mut"><span data-l="en">■ probability</span><span data-l="it">■ probabilità</span></span><span class="l-acc"><span data-l="en">■ fidelity after U_k</span><span data-l="it">■ fedeltà dopo U_k</span></span></div>
+        </div>
+        <div class="pane">
+          <h3><span data-l="en">Average fidelity versus visibility <span class="nc">p</span></span><span data-l="it">Fedeltà media in funzione della visibilità <span class="nc">p</span></span></h3>
+          <div class="cv" style="height:200px"><canvas id="c5c" aria-label="Average teleportation fidelity versus visibility"></canvas></div>
+          <div class="legend"><span class="l-acc"><span data-l="en">● simulated</span><span data-l="it">● simulata</span></span><span class="l-hot"><i class="dash"></i>(2f + 1)/3</span><span class="l-fg"><i></i><span data-l="en">classical 2/3</span><span data-l="it">classico 2/3</span></span><span class="l-teal"><i></i><span data-l="en">entangled (C &gt; 0)</span><span data-l="it">entangled (C &gt; 0)</span></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="u5"><span class="row"><span><span data-l="en">input polar angle</span><span data-l="it">angolo polare dell'ingresso</span></span><output for="u5" id="o_u5"></output></span><input type="range" id="u5" min="0" max="180" step="1" value="60"></label>
+      <label for="v5"><span class="row"><span><span data-l="en">input azimuth</span><span data-l="it">azimut dell'ingresso</span></span><output for="v5" id="o_v5"></output></span><input type="range" id="v5" min="0" max="360" step="1" value="40"></label>
+      <label for="th5"><span class="row"><span><span data-l="en">pair ϑ</span><span data-l="it">coppia ϑ</span></span><output for="th5" id="o_th5"></output></span><input type="range" id="th5" min="0" max="45" step="0.5" value="45"></label>
+      <label for="p5"><span class="row"><span><span data-l="en">pair visibility p</span><span data-l="it">visibilità della coppia p</span></span><output for="p5" id="o_p5"></output></span><input type="range" id="p5" min="0" max="1" step="0.01" value="1"></label>
+      <label for="k5"><span class="row"><span><span data-l="en">Bell outcome shown</span><span data-l="it">risultato di Bell mostrato</span></span></span>
+        <select id="k5"><option value="0">Φ⁺</option><option value="1">Φ⁻</option><option value="2" selected>Ψ⁺</option><option value="3">Ψ⁻</option></select></label>
+    </div>
+    <dl class="ro" id="r5"></dl>
+    <p class="cap" data-l="en">Lower p: the corrected state shrinks towards the inside of the sphere and the average fidelity falls along (2f + 1)/3, crossing the classical 2/3 at p = 1/3 for the singlet, which is also where the Werner state stops being entangled. In this family the two thresholds coincide for every ϑ, at p = 1/(1 + 2 sin 2ϑ). That is special to these states: ρ = q|Ψ⁻⟩⟨Ψ⁻| + (1 − q)|00⟩⟨00| is entangled for every q &gt; 0 but has f = max(q, (1 − q)/2) ≤ 1/2 for q ≤ 1/2, and teleports no better than a classical channel unless it is first processed locally (Badziąg et al. 2000).</p>
+    <p class="cap" data-l="it">Abbassando p lo stato corretto si contrae verso l'interno della sfera e la fedeltà media scende lungo (2f + 1)/3, attraversando il limite classico 2/3 a p = 1/3 per il singoletto, che è anche il punto in cui lo stato di Werner smette di essere entangled. In questa famiglia le due soglie coincidono per ogni ϑ, a p = 1/(1 + 2 sin 2ϑ). È una particolarità di questi stati: ρ = q|Ψ⁻⟩⟨Ψ⁻| + (1 − q)|00⟩⟨00| è entangled per ogni q &gt; 0 ma ha f = max(q, (1 − q)/2) ≤ 1/2 per q ≤ 1/2, e non teletrasporta meglio di un canale classico a meno di non essere prima elaborato localmente (Badziąg et al. 2000).</p>
+  </div>
+</section>
+
+<section>
+  <h2><span data-l="en">References</span><span data-l="it">Riferimenti</span></h2>
+  <ol class="refs">
+    <li>A. Einstein, B. Podolsky, N. Rosen, Can quantum-mechanical description of physical reality be considered complete?, Phys. Rev. 47, 777 (1935).</li>
+    <li>N. Bohr, Can quantum-mechanical description of physical reality be considered complete?, Phys. Rev. 48, 696 (1935).</li>
+    <li>E. Schrödinger, Discussion of probability relations between separated systems, Proc. Camb. Phil. Soc. 31, 555 (1935).</li>
+    <li>D. Bohm, Y. Aharonov, Discussion of experimental proof for the paradox of Einstein, Rosen, and Podolsky, Phys. Rev. 108, 1070 (1957).</li>
+    <li>J. S. Bell, On the Einstein Podolsky Rosen paradox, Physics 1, 195 (1964).</li>
+    <li>J. F. Clauser, M. A. Horne, A. Shimony, R. A. Holt, Proposed experiment to test local hidden-variable theories, Phys. Rev. Lett. 23, 880 (1969).</li>
+    <li>B. S. Cirel'son, Quantum generalizations of Bell's inequality, Lett. Math. Phys. 4, 93 (1980).</li>
+    <li>A. Aspect, J. Dalibard, G. Roger, Experimental test of Bell's inequalities using time-varying analyzers, Phys. Rev. Lett. 49, 1804 (1982).</li>
+    <li>R. F. Werner, Quantum states with Einstein-Podolsky-Rosen correlations admitting a hidden-variable model, Phys. Rev. A 40, 4277 (1989).</li>
+    <li>N. Gisin, Bell's inequality holds for all non-product states, Phys. Lett. A 154, 201 (1991).</li>
+    <li>C. H. Bennett, G. Brassard, C. Crépeau, R. Jozsa, A. Peres, W. K. Wootters, Teleporting an unknown quantum state via dual classical and Einstein-Podolsky-Rosen channels, Phys. Rev. Lett. 70, 1895 (1993).</li>
+    <li>S. Popescu, D. Rohrlich, Quantum nonlocality as an axiom, Found. Phys. 24, 379 (1994).</li>
+    <li>R. Horodecki, P. Horodecki, M. Horodecki, Violating Bell inequality by mixed spin-1/2 states: necessary and sufficient condition, Phys. Lett. A 200, 340 (1995).</li>
+    <li>S. Massar, S. Popescu, Optimal extraction of information from finite quantum ensembles, Phys. Rev. Lett. 74, 1259 (1995).</li>
+    <li>A. Peres, Separability criterion for density matrices, Phys. Rev. Lett. 77, 1413 (1996).</li>
+    <li>D. Bouwmeester, J.-W. Pan, K. Mattle, M. Eibl, H. Weinfurter, A. Zeilinger, Experimental quantum teleportation, Nature 390, 575 (1997).</li>
+    <li>W. K. Wootters, Entanglement of formation of an arbitrary state of two qubits, Phys. Rev. Lett. 80, 2245 (1998).</li>
+    <li>M. Horodecki, P. Horodecki, R. Horodecki, General teleportation channel, singlet fraction, and quasidistillation, Phys. Rev. A 60, 1888 (1999).</li>
+    <li>P. Badziąg, M. Horodecki, P. Horodecki, R. Horodecki, Local environment can enhance fidelity of quantum teleportation, Phys. Rev. A 62, 012311 (2000).</li>
+    <li>H. M. Wiseman, S. J. Jones, A. C. Doherty, Steering, entanglement, nonlocality, and the Einstein-Podolsky-Rosen paradox, Phys. Rev. Lett. 98, 140402 (2007).</li>
+    <li>S. Jevtic, M. Pusey, D. Jennings, T. Rudolph, Quantum steering ellipsoids, Phys. Rev. Lett. 113, 020402 (2014).</li>
+    <li>B. Hensen et al., Loophole-free Bell inequality violation using electron spins separated by 1.3 kilometres, Nature 526, 682 (2015).</li>
+    <li>M. Giustina et al., Phys. Rev. Lett. 115, 250401 (2015); L. K. Shalm et al., Phys. Rev. Lett. 115, 250402 (2015).</li>
+  </ol>
+  <footer><span data-l="en">Qubits, Pauli operators, outcomes ±1. All probabilities computed from density matrices in the browser; sampled data use a seeded pseudo-random generator.</span><span data-l="it">Qubit, operatori di Pauli, risultati ±1. Tutte le probabilità sono calcolate da matrici densità nel browser; i dati campionati usano un generatore pseudocasuale con seme.</span></footer>
+</section>
+
+</div>
+
+<script>
+(() => {
+'use strict';
+const TAU = Math.PI * 2, PI = Math.PI, D2R = PI / 180, SQ2 = Math.SQRT2;
+const MONO = '"IBM Plex Mono", ui-monospace, Menlo, monospace';
+const $ = id => document.getElementById(id);
+let P = {};
+function readPal() {
+  const s = getComputedStyle(document.documentElement), g = n => s.getPropertyValue(n).trim();
+  P = { bg: g('--bg'), panel: g('--panel'), fg: g('--fg'), mut: g('--muted'), rule: g('--rule'), grid: g('--grid'),
+        acc: g('--accent'), hot: g('--hot'), teal: g('--teal') };
+}
+const mfmt = (v, d = 3) => Number.isFinite(v) ? (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d).replace(/^-/, '−') : '—';
+const pm = (v, e, d = 3) => `${mfmt(v, d)} ± ${mfmt(e, d)}`;
+function fit(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  return { ctx, w, h };
+}
+function ticks(a, b, n) {
+  const span = b - a; if (!(span > 0)) return [a];
+  const s0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(s0))), r = s0 / mag, step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag;
+  const out = []; for (let v = Math.ceil(a / step - 1e-9) * step; v <= b + 1e-9 * span; v += step) out.push(+v.toFixed(10)); return out;
+}
+function tfmt(v) { if (Math.abs(v) < 1e-12) return '0'; const a = Math.abs(v); return ((a >= 1e4 || a < 1e-3) ? v.toExponential(0) : String(+v.toPrecision(3))).replace('-', '−'); }
+function frame(ctx, b, xr, yr, o = {}) {
+  const X = v => b.x + (v - xr[0]) / (xr[1] - xr[0]) * b.w, Y = v => b.y + b.h - (v - yr[0]) / (yr[1] - yr[0]) * b.h;
+  ctx.save(); ctx.lineWidth = 1; ctx.font = '10.5px ' + MONO; ctx.fillStyle = P.mut; ctx.strokeStyle = P.grid;
+  const xt = o.xt || ticks(xr[0], xr[1], o.nx || 5), yt = o.yt || ticks(yr[0], yr[1], o.ny || 4), fx = o.fx || tfmt, fy = o.fy || tfmt;
+  for (const v of xt) { const px = Math.round(X(v)) + .5; if (px < b.x - 1 || px > b.x + b.w + 1) continue;
+    ctx.beginPath(); ctx.moveTo(px, b.y); ctx.lineTo(px, b.y + b.h); ctx.stroke(); ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(fx(v), px, b.y + b.h + 4); }
+  for (const v of yt) { const py = Math.round(Y(v)) + .5; if (py < b.y - 1 || py > b.y + b.h + 1) continue;
+    ctx.beginPath(); ctx.moveTo(b.x, py); ctx.lineTo(b.x + b.w, py); ctx.stroke(); ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(fy(v), b.x - 5, py); }
+  ctx.strokeStyle = P.rule; ctx.strokeRect(b.x + .5, b.y + .5, b.w - 1, b.h - 1);
+  ctx.fillStyle = P.mut; ctx.font = 'italic 11.5px ' + MONO;
+  if (o.xl) { ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText(o.xl, b.x + b.w, b.y + b.h + 17); }
+  if (o.yl) { ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(o.yl, b.x + 5, b.y + 4); }
+  ctx.restore(); return { X, Y, b, xr, yr };
+}
+function clip(ctx, b) { ctx.save(); ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip(); }
+function poly(ctx, f, xs, ys, col, lw = 1.6, dash) {
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash); ctx.beginPath(); let on = false;
+  for (let i = 0; i < xs.length; i++) { const y = ys[i]; if (!Number.isFinite(y) || !Number.isFinite(xs[i])) { on = false; continue; }
+    const px = f.X(xs[i]), py = f.Y(y); on ? ctx.lineTo(px, py) : ctx.moveTo(px, py); on = true; }
+  ctx.stroke(); ctx.restore();
+}
+function disc(ctx, x, y, r, col, hollow) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); if (hollow) { ctx.lineWidth = 1.5; ctx.strokeStyle = col; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); } }
+function hline(ctx, f, y, col, dash, lw = 1.2) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(f.b.x, f.Y(y)); ctx.lineTo(f.b.x + f.b.w, f.Y(y)); ctx.stroke(); ctx.restore(); }
+function vline(ctx, f, x, col, dash, lw = 1.2) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(f.X(x), f.b.y); ctx.lineTo(f.X(x), f.b.y + f.b.h); ctx.stroke(); ctx.restore(); }
+function ebar(ctx, f, x, y, e, col) { if (!(e > 0)) return; ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(f.X(x), f.Y(y - e)); ctx.lineTo(f.X(x), f.Y(y + e)); ctx.stroke(); ctx.restore(); }
+function arrow(ctx, x0, y0, x1, y1, col, lw = 2, hd = 8) {
+  const ang = Math.atan2(y1 - y0, x1 - x0), len = Math.hypot(x1 - x0, y1 - y0);
+  ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - Math.cos(ang) * Math.min(hd, len) * .6, y1 - Math.sin(ang) * Math.min(hd, len) * .6); ctx.stroke();
+  if (len > 3) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - hd * Math.cos(ang - .38), y1 - hd * Math.sin(ang - .38)); ctx.lineTo(x1 - hd * Math.cos(ang + .38), y1 - hd * Math.sin(ang + .38)); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+function label(ctx, s, x, y, col, al = 'left', bl = 'middle', font = '11px ') { ctx.fillStyle = col; ctx.font = font + MONO; ctx.textAlign = al; ctx.textBaseline = bl; ctx.fillText(s, x, y); }
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(R) { let u = 0; while (u === 0) u = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * R()); }
+function readouts(el, rows) { el.innerHTML = rows.map(([k, v, c]) => `<div><dt>${k}</dt><dd class="${c || ''}">${v}</dd></div>`).join(''); }
+const tr = (en, it) => document.documentElement.getAttribute('data-ui') === 'it' ? it : en;
+function setOut(id, txt) { const o = $('o_' + id); if (o) o.textContent = txt; }
+function hex2rgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function mix(a, b, t) { const A = hex2rgb(a), B = hex2rgb(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; }
+function canvasXY(cv, ev) { const r = cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
+
+/* ================================================================ linear algebra */
+// real matrices as arrays of rows; basis of two qubits |AB> = |00>,|01>,|10>,|11>, |0> = up
+const I2 = [[1, 0], [0, 1]], SX = [[0, 1], [1, 0]], SZ = [[1, 0], [0, -1]];
+const kron = (A, B) => { const n = A.length, m = B.length, K = []; for (let i = 0; i < n * m; i++) { K.push([]); for (let j = 0; j < n * m; j++) K[i].push(A[(i / m) | 0][(j / m) | 0] * B[i % m][j % m]); } return K; };
+const mmul = (A, B) => A.map(r => B[0].map((_, j) => r.reduce((s, v, k) => s + v * B[k][j], 0)));
+const trace = A => A.reduce((s, r, i) => s + r[i], 0);
+const trMul = (A, B) => { let s = 0; for (let i = 0; i < A.length; i++) for (let k = 0; k < A.length; k++) s += A[i][k] * B[k][i]; return s; };
+const YY = [[0, 0, 0, -1], [0, 0, 1, 0], [0, 1, 0, 0], [-1, 0, 0, 0]];   // sigma_y (x) sigma_y, a real matrix
+function jacobi(A0) {   // symmetric eigen-decomposition: A = V diag(vals) V^T
+  const n = A0.length, A = A0.map(r => r.slice()), V = A.map((_, i) => A.map((__, j) => +(i === j)));
+  for (let sw = 0; sw < 80; sw++) {
+    let off = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += A[i][j] * A[i][j];
+    if (off < 1e-26) break;
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+      if (Math.abs(A[p][q]) < 1e-300) continue;
+      const th = (A[q][q] - A[p][p]) / (2 * A[p][q]), t = (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < n; k++) { const akp = A[k][p], akq = A[k][q]; A[k][p] = c * akp - s * akq; A[k][q] = s * akp + c * akq; }
+      for (let k = 0; k < n; k++) { const apk = A[p][k], aqk = A[q][k]; A[p][k] = c * apk - s * aqk; A[q][k] = s * apk + c * aqk; }
+      for (let k = 0; k < n; k++) { const vkp = V[k][p], vkq = V[k][q]; V[k][p] = c * vkp - s * vkq; V[k][q] = s * vkp + c * vkq; }
+    }
+  }
+  return { vals: A.map((r, i) => r[i]), vecs: V };
+}
+function msqrt(A) { const { vals, vecs } = jacobi(A), n = A.length, R = [];
+  for (let i = 0; i < n; i++) { R.push([]); for (let j = 0; j < n; j++) { let s = 0; for (let k = 0; k < n; k++) s += vecs[i][k] * Math.sqrt(Math.max(0, vals[k])) * vecs[j][k]; R[i].push(s); } } return R; }
+
+/* ================================================================ the state family and its invariants */
+function rhoFam(th, p) {   // p |psi><psi| + (1-p) 1/4, psi = cos th |01> - sin th |10>
+  const v = [0, Math.cos(th), -Math.sin(th), 0], R = [];
+  for (let i = 0; i < 4; i++) { R.push([]); for (let j = 0; j < 4; j++) R[i].push(p * v[i] * v[j] + (i === j ? (1 - p) / 4 : 0)); } return R;
+}
+const proj = (ang, s) => { const a = [Math.sin(ang), Math.cos(ang)]; return [[(1 + s * a[1]) / 2, s * a[0] / 2], [s * a[0] / 2, (1 - s * a[1]) / 2]]; };   // (1 + s a.sigma)/2, a in x-z
+function joint(rho, al, be) {   // P(s,t) for s,t = +1,-1 (index 0 = +1)
+  const P2 = [[0, 0], [0, 0]]; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) P2[i][j] = trMul(rho, kron(proj(al, 1 - 2 * i), proj(be, 1 - 2 * j))); return P2;
+}
+function condB(rho, al) {   // conditional Bloch vectors (x, z) of B and probabilities for A's outcomes
+  const out = [];
+  for (const s of [1, -1]) { const M = mmul(kron(proj(al, s), I2), rho);
+    const rB = [[M[0][0] + M[2][2], M[0][1] + M[2][3]], [M[1][0] + M[3][2], M[1][1] + M[3][3]]], pr = rB[0][0] + rB[1][1];
+    out.push({ p: pr, x: pr > 1e-15 ? 2 * rB[0][1] / pr : 0, z: pr > 1e-15 ? (rB[0][0] - rB[1][1]) / pr : 0 }); }
+  return out;
+}
+function invariants(rho) {
+  const sq = msqrt(rho), R = mmul(mmul(sq, mmul(mmul(YY, rho), YY)), sq), lam = jacobi(R).vals.map(v => Math.sqrt(Math.max(0, v))).sort((a, b) => b - a);
+  const C = Math.max(0, lam[0] - lam[1] - lam[2] - lam[3]);
+  const PT = rho.map((r, i) => r.map((_, j) => rho[(i & 2) | (j & 1)][(j & 2) | (i & 1)]));   // partial transpose on B
+  const ppt = Math.min(...jacobi(PT).vals);
+  // correlation matrix; for real rho the mixed terms with one sigma_y vanish
+  const T = [[trMul(rho, kron(SX, SX)), 0, trMul(rho, kron(SX, SZ))], [0, trMul(rho, YY), 0], [trMul(rho, kron(SZ, SX)), 0, trMul(rho, kron(SZ, SZ))]];
+  const TT = T[0].map((_, j) => T[0].map((__, k) => T.reduce((s, r) => s + r[j] * r[k], 0)));
+  const u = jacobi(TT).vals.sort((a, b) => b - a), Smax = 2 * Math.sqrt(Math.max(0, u[0] + u[1]));
+  return { C, ppt, Smax };
+}
+const fFam = (th, p) => (1 + p * (1 + 2 * Math.sin(2 * th))) / 4;
+
+/* ================================================================ §1 EPR-Bohm */
+const S1 = { a: 0, b: 60, N: 1000, seed: 1, sweep: null, cur: null };
+const SINGLET = rhoFam(PI / 4, 1);
+function sample(P2, N, R) { const c = [0, 0, 0, 0], cum = [P2[0][0], P2[0][0] + P2[0][1], P2[0][0] + P2[0][1] + P2[1][0]];
+  for (let n = 0; n < N; n++) { const u = R(); c[u < cum[0] ? 0 : u < cum[1] ? 1 : u < cum[2] ? 2 : 3]++; } return c; }
+const Eof = c => (c[0] - c[1] - c[2] + c[3]) / (c[0] + c[1] + c[2] + c[3]);
+function run1() {
+  const R = rng(1000 + S1.seed), N = S1.N, al = S1.a * D2R;
+  S1.sweep = []; for (let k = 0; k <= 36; k++) { const d = k * 10 * D2R, c = sample(joint(SINGLET, al, al + d), N, R); S1.sweep.push([k * 10, Eof(c)]); }
+  S1.cur = sample(joint(SINGLET, al, S1.b * D2R), N, R);
+}
+function draw1() {
+  setOut('a1', S1.a + '°'); setOut('b1', S1.b + '°');
+  const ca = fit($('c1a')), cb = fit($('c1b')), cc = fit($('c1c')), N = S1.N, d = ((S1.b - S1.a) % 360 + 360) % 360;
+  const Eq = -Math.cos(d * D2R), Eh = Eof(S1.cur), err = Math.sqrt((1 - Eh * Eh) / N);
+  { const { ctx, w, h } = ca, bx = { x: 46, y: 10, w: w - 58, h: h - 42 };
+    const f = frame(ctx, bx, [0, 360], [-1.1, 1.1], { xl: 'β − α (°)', yl: 'E', xt: [0, 90, 180, 270, 360] });
+    hline(ctx, f, 0, P.rule, null, 1);
+    const xs = [], ys = []; for (let i = 0; i <= 360; i++) { xs.push(i); ys.push(-Math.cos(i * D2R)); } poly(ctx, f, xs, ys, P.fg, 1.6);
+    for (const [x, E] of S1.sweep) { ebar(ctx, f, x, E, Math.sqrt(Math.max(0, 1 - E * E) / N), P.acc); disc(ctx, f.X(x), f.Y(E), 3, P.acc); }
+    ebar(ctx, f, d, Eh, err, P.hot); disc(ctx, f.X(d), f.Y(Eh), 5, P.hot);
+  }
+  { const { ctx, w, h } = cb, r = Math.min(h / 2 - 18, w / 4 - 16), cy = h / 2, xA = w / 4, xB = 3 * w / 4;
+    for (const [cx, nm] of [[xA, 'A'], [xB, 'B']]) { ctx.strokeStyle = P.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = P.grid; ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r); ctx.stroke();
+      label(ctx, nm, cx - r, cy - r, P.mut, 'left', 'top'); label(ctx, 'z', cx + 4, cy - r + 2, P.mut, 'left', 'top', 'italic 10.5px '); label(ctx, 'x', cx + r - 2, cy + 4, P.mut, 'right', 'top', 'italic 10.5px '); }
+    const va = [Math.sin(S1.a * D2R), Math.cos(S1.a * D2R)], vb = [Math.sin(S1.b * D2R), Math.cos(S1.b * D2R)];
+    arrow(ctx, xA, cy, xA + r * va[0], cy - r * va[1], P.acc, 2);
+    arrow(ctx, xB, cy, xB + r * vb[0], cy - r * vb[1], P.hot, 2);
+    const cnd = condB(SINGLET, S1.a * D2R)[0]; arrow(ctx, xB, cy, xB + r * cnd.x, cy - r * cnd.z, P.teal, 2.4);
+  }
+  { const { ctx, w, h } = cc, bx = { x: 40, y: 8, w: w - 50, h: h - 30 }, c = S1.cur, P2 = joint(SINGLET, S1.a * D2R, S1.b * D2R), labs = ['++', '+−', '−+', '−−'];
+    const ym = Math.max(...c) / N * 1.25 + 0.02, f = frame(ctx, bx, [-0.5, 3.5], [0, ym], { xt: [], ny: 3 });
+    labs.forEach((lb, i) => { const pexp = P2[i >> 1][i & 1], x0 = f.X(i - 0.3), x1 = f.X(i + 0.3), y = f.Y(c[i] / N);
+      ctx.fillStyle = mix(P.panel, P.acc, 0.75); ctx.fillRect(x0, y, x1 - x0, f.Y(0) - y);
+      ctx.strokeStyle = P.fg; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x0 - 3, f.Y(pexp)); ctx.lineTo(x1 + 3, f.Y(pexp)); ctx.stroke();
+      label(ctx, `st = ${lb}`, f.X(i), bx.y + bx.h + 4, P.mut, 'center', 'top', '10.5px '); });
+  }
+  const cnd = condB(SINGLET, S1.a * D2R);
+  readouts($('r1'), [
+    [tr('E: sampled | Born rule', 'E: campionata | regola di Born'), `${pm(Eh, err, 3)} | ${mfmt(Eq, 3)}`, 'hot'],
+    [tr('P_A(+), P_B(+) sampled', 'P_A(+), P_B(+) campionate'), `${mfmt((S1.cur[0] + S1.cur[1]) / N, 3)}, ${mfmt((S1.cur[0] + S1.cur[2]) / N, 3)}`],
+    [tr('B after A = +1: Bloch (x, z)', 'B dopo A = +1: Bloch (x, z)'), `(${mfmt(cnd[0].x, 3)}, ${mfmt(cnd[0].z, 3)})`, 'acc'],
+    [tr('P(B = −1 along a | A = +1)', 'P(B = −1 lungo a | A = +1)'), mfmt(joint(SINGLET, S1.a * D2R, S1.a * D2R)[0][1] / 0.5, 6)],
+    [tr('pairs at this setting', 'coppie a questa impostazione'), String(N)]]);
+}
+for (const [id, k] of [['a1', 'a'], ['b1', 'b']]) $(id).addEventListener('input', () => { S1[k] = +$(id).value; run1(); draw1(); });
+$('n1').addEventListener('change', () => { S1.N = +$('n1').value; run1(); draw1(); });
+$('r1b').addEventListener('click', () => { S1.seed++; run1(); draw1(); });
+
+/* ================================================================ §2 CHSH */
+const S2 = { ang: [0, 90, 45, 135], N: 200, seed: 1, one: null, hist: null };
+const Eqm = th => -Math.cos(th);
+const Elhv = th => { const t = Math.abs(((th % TAU) + TAU) % TAU); const u = t > PI ? TAU - t : t; return -1 + 2 * u / PI; };
+const PAIRS = [[0, 2], [0, 3], [1, 2], [1, 3]], SGN = [1, -1, 1, 1];
+const Sof = E => Math.abs(E.reduce((s, e, i) => s + SGN[i] * e, 0));
+function detMax() { let best = 0; for (let m = 0; m < 16; m++) { const v = [0, 1, 2, 3].map(i => (m >> i) & 1 ? 1 : -1); best = Math.max(best, Sof(PAIRS.map(([i, j]) => v[i] * v[j]))); } return best; }
+function sphere(R) { const z = 2 * R() - 1, ph = TAU * R(), r = Math.sqrt(1 - z * z); return [r * Math.cos(ph), r * Math.sin(ph), z]; }
+function run2() {
+  const R = rng(7000 + 31 * S2.seed), N = S2.N, rad = S2.ang.map(a => a * D2R);
+  const one = { q: [], l: [] };
+  for (const [i, j] of PAIRS) {
+    one.q.push(Eof(sample(joint(SINGLET, rad[i], rad[j]), N, R)));
+    const va = [Math.sin(rad[i]), 0, Math.cos(rad[i])], vb = [Math.sin(rad[j]), 0, Math.cos(rad[j])]; let sum = 0;
+    for (let n = 0; n < N; n++) { const l = sphere(R), A = (va[0] * l[0] + va[2] * l[2]) >= 0 ? 1 : -1, B = (vb[0] * l[0] + vb[2] * l[2]) >= 0 ? -1 : 1; sum += A * B; }
+    one.l.push(sum / N);
+  }
+  S2.one = one;
+  const reps = 300, hq = [], hl = [];
+  const Pq = PAIRS.map(([i, j]) => joint(SINGLET, rad[i], rad[j])), El = PAIRS.map(([i, j]) => Elhv(rad[j] - rad[i]));
+  const Pl = El.map(E => [[(1 - E) / 4, (1 + E) / 4], [(1 + E) / 4, (1 - E) / 4]]);
+  for (let r = 0; r < reps; r++) { hq.push(Sof(Pq.map(P2 => Eof(sample(P2, N, R))))); hl.push(Sof(Pl.map(P2 => Eof(sample(P2, N, R))))); }
+  S2.hist = { hq, hl };
+}
+function draw2() {
+  ['a2', 'a2p', 'b2', 'b2p'].forEach((id, i) => setOut(id, S2.ang[i] + '°'));
+  const ca = fit($('c2a')), cb = fit($('c2b')), cc = fit($('c2c')), rad = S2.ang.map(a => a * D2R), N = S2.N;
+  const th = PAIRS.map(([i, j]) => { const t = Math.abs(rad[j] - rad[i]); return t > PI ? TAU - t : t; });
+  { const { ctx, w, h } = ca, bx = { x: 46, y: 10, w: w - 58, h: h - 42 };
+    const f = frame(ctx, bx, [0, 180], [-1.1, 1.1], { xl: tr('angle between settings θ (°)', 'angolo tra le impostazioni θ (°)'), yl: 'E', xt: [0, 45, 90, 135, 180] });
+    hline(ctx, f, 0, P.rule, null, 1);
+    const xs = [], yq = [], yl = []; for (let i = 0; i <= 180; i++) { xs.push(i); yq.push(Eqm(i * D2R)); yl.push(Elhv(i * D2R)); }
+    poly(ctx, f, xs, yq, P.acc, 2); poly(ctx, f, xs, yl, P.hot, 2);
+    const lab = ['ab', "ab′", "a′b", "a′b′"];
+    PAIRS.forEach((_, k) => { const x = th[k] / D2R, eq = S2.one.q[k], el = S2.one.l[k];
+      ebar(ctx, f, x - 1.5, eq, Math.sqrt(Math.max(0, 1 - eq * eq) / N), P.acc); disc(ctx, f.X(x - 1.5), f.Y(eq), 4, P.acc, true);
+      ebar(ctx, f, x + 1.5, el, Math.sqrt(Math.max(0, 1 - el * el) / N), P.hot); disc(ctx, f.X(x + 1.5), f.Y(el), 4, P.hot, true);
+      label(ctx, lab[k], f.X(x), bx.y + 14 + 13 * k, P.mut, 'center', 'middle', '10.5px '); });
+  }
+  { const { ctx, w, h } = cb, r = Math.min(h / 2 - 14, w / 4 - 12), cy = h / 2, xA = w / 4, xB = 3 * w / 4;
+    for (const [cx, nm, idx, col] of [[xA, 'A', [0, 1], P.acc], [xB, 'B', [2, 3], P.hot]]) {
+      ctx.strokeStyle = P.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke(); label(ctx, nm, cx - r, cy - r, P.mut, 'left', 'top');
+      idx.forEach((k, m) => { const v = [Math.sin(rad[k]), Math.cos(rad[k])]; arrow(ctx, cx, cy, cx + r * v[0], cy - r * v[1], col, m ? 1.4 : 2.2);
+        label(ctx, ['a', 'a′', 'b', 'b′'][k], cx + (r + 9) * v[0], cy - (r + 9) * v[1], col, 'center', 'middle', '11px '); }); }
+  }
+  { const { ctx, w, h } = cc, bx = { x: 34, y: 8, w: w - 44, h: h - 30 }, H = S2.hist, nb = 40, lo = 0, hi = 3.2, bw = (hi - lo) / nb;
+    const cq = new Array(nb).fill(0), cl = new Array(nb).fill(0);
+    H.hq.forEach(v => cq[Math.min(nb - 1, Math.max(0, Math.floor((v - lo) / bw)))]++); H.hl.forEach(v => cl[Math.min(nb - 1, Math.max(0, Math.floor((v - lo) / bw)))]++);
+    const f = frame(ctx, bx, [lo, hi], [0, Math.max(...cq, ...cl) * 1.15], { xl: 'Ŝ', ny: 3 });
+    for (const [arr, col] of [[cl, P.hot], [cq, P.acc]]) { ctx.fillStyle = col; ctx.globalAlpha = 0.6; arr.forEach((c, k) => { if (!c) return; const x0 = f.X(lo + k * bw), x1 = f.X(lo + (k + 1) * bw), y = f.Y(c); ctx.fillRect(x0 + .5, y, x1 - x0 - 1, f.Y(0) - y); }); ctx.globalAlpha = 1; }
+    vline(ctx, f, 2, P.fg, null, 1.5); vline(ctx, f, 2 * SQ2, P.mut, [4, 3], 1);
+  }
+  const Sq = Sof(th.map(Eqm)), Sl = Sof(th.map(Elhv)), sq1 = Sof(S2.one.q), sl1 = Sof(S2.one.l);
+  const eS = E => Math.sqrt(E.reduce((s, e) => s + (1 - e * e) / N, 0));
+  const fr = a => a.filter(v => v > 2).length / a.length;
+  readouts($('r2'), [
+    [tr('S exact: quantum | Bell model', 'S esatto: quantistico | modello di Bell'), `${mfmt(Sq, 4)} | ${mfmt(Sl, 4)}`, 'acc'],
+    [tr('this experiment: quantum Ŝ', 'questo esperimento: Ŝ quantistico'), pm(sq1, eS(S2.one.q), 3), 'acc'],
+    [tr('this experiment: Bell model Ŝ', 'questo esperimento: Ŝ modello di Bell'), pm(sl1, eS(S2.one.l), 3), 'hot'],
+    [tr('runs with Ŝ > 2: quantum | Bell model', 'prove con Ŝ > 2: quantistico | modello di Bell'), `${(100 * fr(S2.hist.hq)).toFixed(1)}% | ${(100 * fr(S2.hist.hl)).toFixed(1)}%`],
+    [tr('max over the 16 deterministic strategies', 'massimo sulle 16 strategie deterministiche'), mfmt(detMax(), 0)],
+    [tr('Tsirelson bound 2√2', 'limite di Tsirelson 2√2'), mfmt(2 * SQ2, 4)]]);
+}
+let db2 = 0; const sched2 = () => { clearTimeout(db2); db2 = setTimeout(() => { run2(); draw2(); }, 60); };
+['a2', 'a2p', 'b2', 'b2p'].forEach((id, i) => $(id).addEventListener('input', () => { S2.ang[i] = +$(id).value; setOut(id, S2.ang[i] + '°'); sched2(); }));
+$('n2').addEventListener('change', () => { S2.N = +$('n2').value; run2(); draw2(); });
+$('r2b').addEventListener('click', () => { S2.seed++; run2(); draw2(); });
+$('t2b').addEventListener('click', () => { S2.ang = [0, 90, 45, 135]; ['a2', 'a2p', 'b2', 'b2p'].forEach((id, i) => { $(id).value = S2.ang[i]; }); run2(); draw2(); });
+
+/* ================================================================ §3 steering */
+const S3 = { a: 30, th: 30, p: 0.9 };
+function draw3() {
+  setOut('a3', S3.a + '°'); setOut('th3', S3.th + '°'); setOut('p3', S3.p.toFixed(2));
+  const rho = rhoFam(S3.th * D2R, S3.p), cnd = condB(rho, S3.a * D2R), ca = fit($('c3a')), cb = fit($('c3b')), cc = fit($('c3c'));
+  const mean = { x: cnd[0].p * cnd[0].x + cnd[1].p * cnd[1].x, z: cnd[0].p * cnd[0].z + cnd[1].p * cnd[1].z };
+  { const { ctx, w, h } = ca, R = Math.min(w, h) / 2 - 26, cx = w / 2, cy = h / 2, X = x => cx + R * x, Y = z => cy - R * z;
+    ctx.fillStyle = mix(P.panel, P.fg, 0.03); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+    ctx.strokeStyle = P.rule; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.strokeStyle = P.grid; ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+    label(ctx, 'z', cx + 5, cy - R - 4, P.mut, 'left', 'bottom', 'italic 11px '); label(ctx, 'x', cx + R + 6, cy, P.mut, 'left', 'middle', 'italic 11px ');
+    ctx.strokeStyle = P.teal; ctx.lineWidth = 2; ctx.beginPath();
+    for (let k = 0; k <= 360; k++) { const c = condB(rho, k * D2R)[0]; k ? ctx.lineTo(X(c.x), Y(c.z)) : ctx.moveTo(X(c.x), Y(c.z)); } ctx.stroke();
+    ctx.strokeStyle = mix(P.panel, P.acc, 0.6); ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(cnd[0].x), Y(cnd[0].z)); ctx.lineTo(X(cnd[1].x), Y(cnd[1].z)); ctx.stroke(); ctx.setLineDash([]);
+    cnd.forEach((c, i) => { disc(ctx, X(c.x), Y(c.z), 3 + 11 * Math.sqrt(c.p), P.acc, i === 1); label(ctx, i ? 'ρ_B|−' : 'ρ_B|+', X(c.x) + 12, Y(c.z) - 10, P.acc, 'left', 'middle', '11px '); });
+    ctx.strokeStyle = P.fg; ctx.lineWidth = 2; const m = 6; ctx.beginPath(); ctx.moveTo(X(mean.x) - m, Y(mean.z) - m); ctx.lineTo(X(mean.x) + m, Y(mean.z) + m); ctx.moveTo(X(mean.x) + m, Y(mean.z) - m); ctx.lineTo(X(mean.x) - m, Y(mean.z) + m); ctx.stroke();
+    const va = [Math.sin(S3.a * D2R), Math.cos(S3.a * D2R)]; label(ctx, tr(`A measures at α = ${S3.a}°`, `A misura ad α = ${S3.a}°`), 8, 8, P.mut, 'left', 'top');
+    arrow(ctx, 26, h - 26, 26 + 18 * va[0], h - 26 - 18 * va[1], P.acc, 1.6, 6); label(ctx, 'a', 50, h - 26, P.acc, 'left', 'middle');
+  }
+  const as = [], ez = [], ex = [], cz = [], cx_ = [];
+  for (let k = 0; k <= 360; k += 3) { const c = condB(rho, k * D2R); as.push(k); ez.push(c[0].p * c[0].z + c[1].p * c[1].z); ex.push(c[0].p * c[0].x + c[1].p * c[1].x); cz.push(c[0].z); cx_.push(c[0].x); }
+  { const { ctx, w, h } = cb, bx = { x: 40, y: 8, w: w - 50, h: h - 34 };
+    const f = frame(ctx, bx, [0, 360], [-1.05, 1.05], { xl: 'α (°)', xt: [0, 90, 180, 270, 360], ny: 4 });
+    poly(ctx, f, as, cz, P.acc, 1.2, [4, 3]); poly(ctx, f, as, cx_, P.hot, 1.2, [4, 3]); poly(ctx, f, as, ez, P.acc, 2.2); poly(ctx, f, as, ex, P.hot, 2.2);
+    vlineC(ctx, f, S3.a);
+  }
+  { const { ctx, w, h } = cc, bx = { x: 40, y: 6, w: w - 50, h: h - 28 };
+    const f = frame(ctx, bx, [0, 1], [-0.5, 1.5], { yt: [], xt: [0, 0.25, 0.5, 0.75, 1] });
+    [[cnd[0].p, 'p₊', 1], [cnd[1].p, 'p₋', 0]].forEach(([v, lb, row]) => { const y0 = f.Y(row + 0.3), y1 = f.Y(row - 0.3);
+      ctx.fillStyle = mix(P.panel, P.acc, row ? 0.8 : 0.45); ctx.fillRect(f.X(0), y0, f.X(v) - f.X(0), y1 - y0); label(ctx, lb, bx.x - 6, (y0 + y1) / 2, P.mut, 'right'); });
+  }
+  const rb = Math.hypot(mean.x, mean.z);
+  readouts($('r3'), [
+    [tr('p₊, p₋', 'p₊, p₋'), `${mfmt(cnd[0].p, 4)}, ${mfmt(cnd[1].p, 4)}`],
+    [tr('ρ_B|+ Bloch (x, z)', 'ρ_B|+ Bloch (x, z)'), `(${mfmt(cnd[0].x, 3)}, ${mfmt(cnd[0].z, 3)})`, 'acc'],
+    [tr('ρ_B|− Bloch (x, z)', 'ρ_B|− Bloch (x, z)'), `(${mfmt(cnd[1].x, 3)}, ${mfmt(cnd[1].z, 3)})`, 'acc'],
+    [tr('average = ρ_B (x, z)', 'media = ρ_B (x, z)'), `(${mfmt(mean.x, 4)}, ${mfmt(mean.z, 4)})`],
+    [tr('spread of ρ_B over all α', 'variazione di ρ_B su tutti gli α'), mfmt(Math.max(...ez) - Math.min(...ez) + Math.max(...ex) - Math.min(...ex), 12)],
+    [tr('|r_B|, purity of B', '|r_B|, purezza di B'), `${mfmt(rb, 3)}, ${mfmt((1 + rb * rb) / 2, 3)}`]]);
+}
+function vlineC(ctx, f, x) { vline(ctx, f, x, P.mut, [2, 3], 1); }
+for (const [id, k] of [['a3', 'a'], ['th3', 'th'], ['p3', 'p']]) $(id).addEventListener('input', () => { S3[k] = +$(id).value; draw3(); });
+
+/* ================================================================ §4 map */
+const S4 = { th: 45, p: 0.6, map: null, f: null };
+const NT4 = 181;
+function thr(th, test) {   // smallest p with test(invariants) true, by bisection (NaN if none)
+  if (!test(invariants(rhoFam(th, 1)))) return NaN; let lo = 0, hi = 1;
+  for (let i = 0; i < 30; i++) { const m = 0.5 * (lo + hi); test(invariants(rhoFam(th, m))) ? hi = m : lo = m; } return hi; }
+const isEnt = q => q.C > 1e-12, isNl = q => q.Smax > 2 + 1e-12;
+function buildMap4() { const m = []; for (let i = 0; i < NT4; i++) { const th = (i / (NT4 - 1)) * PI / 4; m.push([i / (NT4 - 1) * 45, thr(th, isEnt), thr(th, isNl)]); } S4.map = m; }
+function draw4() {
+  setOut('th4', S4.th + '°'); setOut('p4', S4.p.toFixed(3));
+  if (!S4.map) buildMap4();
+  const ca = fit($('c4a')), cb = fit($('c4b')), cc = fit($('c4c')), th = S4.th * D2R;
+  const cSep = mix(P.panel, P.fg, 0.06), cEnt = mix(P.panel, P.teal, 0.45), cNl = mix(P.panel, P.acc, 0.6);
+  $('lg4').innerHTML = `<span style="color:${P.mut}"><i style="background:${cSep};height:9px"></i>${tr('separable', 'separabile')}</span><span style="color:${P.mut}"><i style="background:${cEnt};height:9px"></i>${tr('entangled, S_max ≤ 2', 'entangled, S_max ≤ 2')}</span><span style="color:${P.mut}"><i style="background:${cNl};height:9px"></i>${tr('violates CHSH', 'viola CHSH')}</span>`;
+  { const { ctx, w, h } = ca, bx = { x: 46, y: 10, w: w - 58, h: h - 42 };
+    const f = frame(ctx, bx, [0, 45], [0, 1], { xl: 'ϑ (°)', yl: 'p', xt: [0, 15, 30, 45] }); S4.f = f;
+    const band = (k, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(f.X(0), f.Y(1)); ctx.lineTo(f.X(45), f.Y(1));
+      for (let i = NT4 - 1; i >= 0; i--) { const v = S4.map[i][k]; ctx.lineTo(f.X(S4.map[i][0]), f.Y(Number.isFinite(v) ? v : 1)); } ctx.closePath(); ctx.fill(); };
+    ctx.fillStyle = cSep; ctx.fillRect(bx.x, bx.y, bx.w, bx.h); band(1, cEnt); band(2, cNl);
+    ctx.strokeStyle = P.rule; ctx.strokeRect(bx.x + .5, bx.y + .5, bx.w - 1, bx.h - 1);
+    for (const [pv, lb] of [[1 / 3, '1/3'], [0.5, '1/2'], [1 / SQ2, '1/√2']]) { const y = f.Y(pv); ctx.strokeStyle = P.fg; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(bx.x + bx.w - 10, y); ctx.lineTo(bx.x + bx.w, y); ctx.stroke(); label(ctx, lb, bx.x + bx.w - 13, y, P.fg, 'right', 'middle', '10.5px '); }
+    disc(ctx, f.X(S4.th), f.Y(S4.p), 5.5, P.fg); disc(ctx, f.X(S4.th), f.Y(S4.p), 2.5, P.panel);
+  }
+  const ps = [], Cs = [], Ps = [], Ss = []; for (let j = 0; j <= 100; j++) { const p = j / 100, q = invariants(rhoFam(th, p)); ps.push(p); Cs.push(q.C); Ps.push(q.ppt); Ss.push(q.Smax); }
+  { const { ctx, w, h } = cb, bx = { x: 40, y: 8, w: w - 50, h: h - 34 };
+    const f = frame(ctx, bx, [0, 1], [-0.3, 1], { xl: 'p', ny: 4 }); hline(ctx, f, 0, P.mut, null, 1);
+    poly(ctx, f, ps, Cs, P.acc, 2); poly(ctx, f, ps, Ps, P.hot, 2); vlineC(ctx, f, S4.p);
+  }
+  { const { ctx, w, h } = cc, bx = { x: 40, y: 8, w: w - 50, h: h - 34 };
+    const f = frame(ctx, bx, [0, 1], [0, 3], { xl: 'p', ny: 3 }); hline(ctx, f, 2, P.mut, [5, 4]); hline(ctx, f, 2 * SQ2, P.mut, [5, 4]);
+    poly(ctx, f, ps, Ss, P.acc, 2); vlineC(ctx, f, S4.p);
+  }
+  const q = invariants(rhoFam(th, S4.p)), cls = q.Smax > 2 + 1e-9 ? tr('entangled and CHSH-nonlocal', 'entangled e non locale (CHSH)') : q.C > 1e-9 ? tr('entangled, no CHSH violation', 'entangled, nessuna violazione CHSH') : tr('separable', 'separabile');
+  readouts($('r4'), [
+    [tr('class', 'classe'), cls, 'acc'],
+    [tr('concurrence C', 'concorrenza C'), mfmt(q.C, 4)],
+    [tr('min eigenvalue of ρ^T_B', 'min autovalore di ρ^T_B'), mfmt(q.ppt, 4), 'hot'],
+    [tr('S_max (Horodecki)', 'S_max (Horodecki)'), mfmt(q.Smax, 4)],
+    [tr('thresholds in p: C > 0 | S_max > 2', 'soglie in p: C > 0 | S_max > 2'), `${mfmt(thr(th, isEnt), 4)} | ${mfmt(thr(th, isNl), 4)}`],
+    [tr('fully entangled fraction f', 'frazione completamente entangled f'), mfmt(fFam(th, S4.p), 4)]]);
+}
+for (const [id, k] of [['th4', 'th'], ['p4', 'p']]) $(id).addEventListener('input', () => { S4[k] = +$(id).value; draw4(); });
+$('c4a').addEventListener('pointerdown', ev => { const f = S4.f; if (!f) return; const [px, py] = canvasXY($('c4a'), ev);
+  const t = (px - f.b.x) / f.b.w * 45, p = (f.b.y + f.b.h - py) / f.b.h; if (t < 0 || t > 45 || p < 0 || p > 1) return;
+  S4.th = Math.round(t * 2) / 2; S4.p = Math.round(p * 200) / 200; $('th4').value = S4.th; $('p4').value = S4.p; draw4(); });
+
+/* ================================================================ §5 teleportation (complex density matrices) */
+// complex 2x2 as [re[4], im[4]]; Pauli corrections
+const CI = [[1, 0, 0, 1], [0, 0, 0, 0]], CX = [[0, 1, 1, 0], [0, 0, 0, 0]], CY = [[0, 0, 0, 0], [0, -1, 1, 0]], CZ = [[1, 0, 0, -1], [0, 0, 0, 0]];
+const PAULI = [CI, CX, CY, CZ], PNAME = ['𝟙', 'X', 'Y', 'Z'];
+const BELL = [[1, 0, 0, 1].map(v => v / SQ2), [1, 0, 0, -1].map(v => v / SQ2), [0, 1, 1, 0].map(v => v / SQ2), [0, 1, -1, 0].map(v => v / SQ2)];   // Phi+, Phi-, Psi+, Psi- on qubits 1,2
+const BNAME = ['Φ⁺', 'Φ⁻', 'Ψ⁺', 'Ψ⁻'];
+function c2mul(A, B) { const r = [0, 0, 0, 0], i = [0, 0, 0, 0];
+  for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let k = 0; k < 2; k++) { const ar = A[0][2 * a + k], ai = A[1][2 * a + k], br = B[0][2 * k + b], bi = B[1][2 * k + b]; r[2 * a + b] += ar * br - ai * bi; i[2 * a + b] += ar * bi + ai * br; }
+  return [r, i]; }
+const c2dag = A => [[A[0][0], A[0][2], A[0][1], A[0][3]], [-A[1][0], -A[1][2], -A[1][1], -A[1][3]]];
+const inputState = (u, v) => [Math.cos(u / 2), 0, Math.sin(u / 2) * Math.cos(v), Math.sin(u / 2) * Math.sin(v)];   // [re0, im0, re1, im1]
+function bobStates(phi, r23) {   // unnormalized state of qubit 3 for each Bell outcome on qubits 1,2
+  const out = [];
+  for (const be of BELL) { const re = [0, 0, 0, 0], im = [0, 0, 0, 0];
+    for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let a2 = 0; a2 < 2; a2++) for (let b2 = 0; b2 < 2; b2++) {
+      const w = be[2 * a + b] * be[2 * a2 + b2]; if (!w) continue;
+      const fr = phi[2 * a] * phi[2 * a2] + phi[2 * a + 1] * phi[2 * a2 + 1], fi = phi[2 * a + 1] * phi[2 * a2] - phi[2 * a] * phi[2 * a2 + 1];   // phi_a conj(phi_a2)
+      for (let c = 0; c < 2; c++) for (let c2 = 0; c2 < 2; c2++) { const rr = r23[2 * b + c][2 * b2 + c2] * w; re[2 * c + c2] += fr * rr; im[2 * c + c2] += fi * rr; } }
+    out.push([re, im]); }
+  return out;
+}
+function fidelity(phi, s) { // <phi| s |phi> for normalized 2x2 s
+  let v = 0; for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const pr = phi[2 * a] * phi[2 * b] + phi[2 * a + 1] * phi[2 * b + 1], pi = phi[2 * a] * phi[2 * b + 1] - phi[2 * a + 1] * phi[2 * b];  // conj(phi_a) phi_b
+    v += pr * s[0][2 * a + b] - pi * s[1][2 * a + b]; } return v; }
+const bloch = s => { const t = s[0][0] + s[0][3]; return [2 * s[0][1] / t, -2 * s[1][1] / t, (s[0][0] - s[0][3]) / t]; };
+const CORR = (() => {   // choose for each outcome the Pauli that gives fidelity 1 with the pure singlet
+  const phi = inputState(1.1, 0.7), bs = bobStates(phi, SINGLET);
+  return bs.map(s => { let best = 0, bf = -1; PAULI.forEach((U, k) => { const t = c2mul(c2mul(U, s), c2dag(U)), f = fidelity(phi, t) / (s[0][0] + s[0][3]); if (f > bf) { bf = f; best = k; } }); return best; });
+})();
+function teleport(phi, r23) { return bobStates(phi, r23).map((s, k) => { const pr = s[0][0] + s[0][3], U = PAULI[CORR[k]], t = c2mul(c2mul(U, s), c2dag(U));
+  return { p: pr, raw: s, cor: t, F: fidelity(phi, t) / pr }; }); }
+const FIB = (() => { const M = 600, g = PI * (3 - Math.sqrt(5)), pts = []; for (let i = 0; i < M; i++) { const z = 1 - 2 * (i + 0.5) / M; pts.push(inputState(Math.acos(z), i * g)); } return pts; })();
+function avgF(th, p) { const r23 = rhoFam(th, p); let s = 0; for (const phi of FIB) for (const o of teleport(phi, r23)) s += o.p * o.F; return s / FIB.length; }
+const S5 = { u: 60, v: 40, th: 45, p: 1, k: 2, curve: null, curveTh: NaN };
+function proj3(v, R, cx, cy) { const az = -35 * D2R, el = 18 * D2R, x1 = v[0] * Math.cos(az) - v[1] * Math.sin(az), y1 = v[0] * Math.sin(az) + v[1] * Math.cos(az);
+  return [cx + R * x1, cy - R * (v[2] * Math.cos(el) - y1 * Math.sin(el))]; }
+function draw5() {
+  setOut('u5', S5.u + '°'); setOut('v5', S5.v + '°'); setOut('th5', S5.th + '°'); setOut('p5', S5.p.toFixed(2));
+  const th = S5.th * D2R, phi = inputState(S5.u * D2R, S5.v * D2R), r23 = rhoFam(th, S5.p), out = teleport(phi, r23);
+  if (S5.curveTh !== S5.th) { S5.curveTh = S5.th; S5.curve = []; for (let j = 0; j <= 20; j++) S5.curve.push([j / 20, avgF(th, j / 20)]);
+    S5.pe = NaN; if (invariants(rhoFam(th, 1)).C > 1e-12) { let lo = 0, hi = 1; for (let i = 0; i < 40; i++) { const m = 0.5 * (lo + hi); invariants(rhoFam(th, m)).C > 1e-12 ? hi = m : lo = m; } S5.pe = hi; } }
+  const ca = fit($('c5a')), cb = fit($('c5b')), cc = fit($('c5c')), k = S5.k, o = out[k];
+  const vin = [Math.sin(S5.u * D2R) * Math.cos(S5.v * D2R), Math.sin(S5.u * D2R) * Math.sin(S5.v * D2R), Math.cos(S5.u * D2R)];
+  const nos = [0, 0, 0]; out.forEach(q => { const b = bloch(q.raw); for (let i = 0; i < 3; i++) nos[i] += q.p * b[i]; });
+  { const { ctx, w, h } = ca, top = 118, wy = [24, 58, 92], x0 = 62, x1 = w - 20, xm = x0 + (x1 - x0) * 0.42, xc = x0 + (x1 - x0) * 0.78;
+    ctx.strokeStyle = P.mut; ctx.lineWidth = 1.2;
+    [[wy[0], tr('1  |φ⟩', '1  |φ⟩')], [wy[1], '2'], [wy[2], '3']].forEach(([y, nm], i) => { ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(i < 2 ? xm : x1, y); ctx.stroke(); label(ctx, nm, x0 - 6, y, P.fg, 'right', 'middle', '11px '); });
+    const xe = x0 + (x1 - x0) * 0.08; ctx.strokeStyle = P.teal; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xe, wy[1]); ctx.bezierCurveTo(xe - 14, wy[1] + 12, xe - 14, wy[2] - 12, xe, wy[2]); ctx.stroke();
+    label(ctx, tr('pair ρ(ϑ, p)', 'coppia ρ(ϑ, p)'), xe + 8, (wy[1] + wy[2]) / 2, P.teal, 'left', 'middle', '10.5px ');
+    ctx.fillStyle = P.panel; ctx.strokeStyle = P.fg; ctx.lineWidth = 1.4; ctx.fillRect(xm - 44, wy[0] - 14, 52, wy[1] - wy[0] + 28); ctx.strokeRect(xm - 44, wy[0] - 14, 52, wy[1] - wy[0] + 28);
+    label(ctx, tr('Bell', 'Bell'), xm - 18, (wy[0] + wy[1]) / 2 - 7, P.fg, 'center', 'middle', '11px '); label(ctx, BNAME[k], xm - 18, (wy[0] + wy[1]) / 2 + 8, P.hot, 'center', 'middle', '12px ');
+    ctx.strokeStyle = P.fg; ctx.lineWidth = 1; for (const dy of [-1.5, 1.5]) { ctx.beginPath(); ctx.moveTo(xm + 8, (wy[0] + wy[1]) / 2 + dy); ctx.lineTo(xc + dy, (wy[0] + wy[1]) / 2 + dy); ctx.lineTo(xc + dy, wy[2] - 13); ctx.stroke(); }
+    label(ctx, tr('2 bits', '2 bit'), (xm + xc) / 2, (wy[0] + wy[1]) / 2 - 10, P.mut, 'center', 'middle', '10.5px ');
+    ctx.fillStyle = P.panel; ctx.strokeStyle = P.acc; ctx.lineWidth = 1.6; ctx.fillRect(xc - 16, wy[2] - 13, 32, 26); ctx.strokeRect(xc - 16, wy[2] - 13, 32, 26);
+    label(ctx, PNAME[CORR[k]], xc, wy[2], P.acc, 'center', 'middle', '12px ');
+    const R = Math.min(w * 0.36, (h - top) / 2 - 18), cx = w / 2, cy = top + (h - top) / 2;
+    ctx.strokeStyle = P.rule; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = P.grid; ctx.beginPath(); for (let i = 0; i <= 120; i++) { const t = i / 120 * TAU, [px, py] = proj3([Math.cos(t), Math.sin(t), 0], R, cx, cy); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke();
+    for (const [v, nm] of [[[1, 0, 0], 'x'], [[0, 1, 0], 'y'], [[0, 0, 1], 'z']]) { const [px, py] = proj3(v, R, cx, cy); ctx.strokeStyle = P.grid; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke(); const [qx, qy] = proj3(v.map(t => t * 1.12), R, cx, cy); label(ctx, nm, qx, qy, P.mut, 'center', 'middle', 'italic 11px '); }
+    const tip = v => proj3(v, R, cx, cy);
+    const pin = tip(vin); arrow(ctx, cx, cy, pin[0], pin[1], P.fg, 2.4);
+    const braw = tip(bloch(o.raw)); arrow(ctx, cx, cy, braw[0], braw[1], P.hot, 1.8);
+    const bc = tip(bloch(o.cor)); arrow(ctx, cx, cy, bc[0], bc[1], P.acc, 2.2);
+    const pn = tip(nos); disc(ctx, pn[0], pn[1], 4.5, P.mut);
+  }
+  { const { ctx, w, h } = cb, bx = { x: 40, y: 8, w: w - 50, h: h - 30 };
+    const f = frame(ctx, bx, [-0.5, 3.5], [0, 1.05], { xt: [], ny: 4 });
+    out.forEach((q, i) => { const xa = f.X(i - 0.32), xb = f.X(i), xc2 = f.X(i + 0.32);
+      ctx.fillStyle = mix(P.panel, P.fg, 0.3); ctx.fillRect(xa, f.Y(q.p), xb - xa - 1, f.Y(0) - f.Y(q.p));
+      ctx.fillStyle = mix(P.panel, P.acc, i === k ? 0.95 : 0.6); ctx.fillRect(xb + 1, f.Y(q.F), xc2 - xb - 1, f.Y(0) - f.Y(q.F));
+      label(ctx, `${BNAME[i]} → ${PNAME[CORR[i]]}`, f.X(i), bx.y + bx.h + 4, i === k ? P.hot : P.mut, 'center', 'top', '10.5px '); });
+    hline(ctx, f, 2 / 3, P.fg, [4, 3], 1);
+  }
+  const Fav = S5.curve ? avgF(th, S5.p) : NaN, fth = fFam(th, S5.p);
+  { const { ctx, w, h } = cc, bx = { x: 40, y: 8, w: w - 50, h: h - 34 };
+    const f = frame(ctx, bx, [0, 1], [0.4, 1.02], { xl: 'p', ny: 3 });
+    const pe = S5.pe;
+    if (Number.isFinite(pe)) { ctx.fillStyle = mix(P.panel, P.teal, 0.16); ctx.fillRect(f.X(pe), bx.y, f.X(1) - f.X(pe), bx.h); }
+    hline(ctx, f, 2 / 3, P.fg, null, 1.4);
+    const xs = [], ys = []; for (let j = 0; j <= 100; j++) { xs.push(j / 100); ys.push((2 * fFam(th, j / 100) + 1) / 3); } poly(ctx, f, xs, ys, P.hot, 1.6, [5, 3]);
+    S5.curve.forEach(([p, F]) => disc(ctx, f.X(p), f.Y(F), 3.2, P.acc));
+    disc(ctx, f.X(S5.p), f.Y(Fav), 5.5, P.acc, true);
+  }
+  const R2 = rng(99); let dev = 0; const ref = nos.slice();
+  for (let t = 0; t < 20; t++) { const ph2 = inputState(Math.acos(2 * R2() - 1), TAU * R2()), o2 = teleport(ph2, r23), n2 = [0, 0, 0]; o2.forEach(q => { const b = bloch(q.raw); for (let i = 0; i < 3; i++) n2[i] += q.p * b[i]; }); dev = Math.max(dev, Math.hypot(n2[0] - ref[0], n2[1] - ref[1], n2[2] - ref[2])); }
+  readouts($('r5'), [
+    [tr('outcome probabilities', 'probabilità dei risultati'), out.map(q => mfmt(q.p, 3)).join(' ')],
+    [tr(`fidelity after U for ${BNAME[k]}`, `fedeltà dopo U per ${BNAME[k]}`), mfmt(o.F, 4), 'acc'],
+    [tr('average fidelity: simulated | (2f+1)/3', 'fedeltà media: simulata | (2f+1)/3'), `${mfmt(Fav, 4)} | ${mfmt((2 * fth + 1) / 3, 4)}`, 'acc'],
+    [tr('fully entangled fraction f', 'frazione completamente entangled f'), mfmt(fth, 4)],
+    [tr('beats the classical 2/3?', 'batte il limite classico 2/3?'), Fav > 2 / 3 + 1e-9 ? tr('yes', 'sì') : tr('no', 'no'), 'hot'],
+    [tr('threshold p: entangled | F > 2/3', 'soglia p: entangled | F > 2/3'), `${mfmt(S5.pe, 3)} | ${mfmt(1 / (1 + 2 * Math.sin(2 * th)), 3)}`],
+    [tr('B before the bits: Bloch vector', 'B prima dei bit: vettore di Bloch'), `(${nos.map(v => mfmt(v, 3)).join(', ')})`],
+    [tr('its change over 20 random inputs', 'sua variazione su 20 ingressi casuali'), mfmt(dev, 12)]]);
+}
+for (const [id, kk] of [['u5', 'u'], ['v5', 'v'], ['th5', 'th'], ['p5', 'p']]) $(id).addEventListener('input', () => { S5[kk] = +$(id).value; draw5(); });
+$('k5').addEventListener('change', () => { S5.k = +$('k5').value; draw5(); });
+
+/* ================================================================ global */
+function drawAll() { readPal(); draw1(); draw2(); draw3(); draw4(); draw5(); }
+let pend = 0; const sched = () => { if (!pend) pend = requestAnimationFrame(() => { pend = 0; drawAll(); }); };
+new ResizeObserver(sched).observe(document.querySelector('.wrap'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sched);
+new MutationObserver(sched).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(sched);
+function setLang(l) {
+  document.documentElement.setAttribute('data-ui', l); document.documentElement.lang = l;
+  try { localStorage.setItem('pi-lang', l); } catch (e) {}
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === l)));
+  document.querySelectorAll('#theme button').forEach(b => { b.title = { auto: tr('System theme', 'Tema di sistema'), light: tr('Light', 'Chiaro'), dark: tr('Dark', 'Scuro') }[b.dataset.themeSet]; b.setAttribute('aria-label', b.title); });
+  sched();
+}
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.set)));
+function setTheme(t) {
+  const root = document.documentElement;
+  if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t); else root.removeAttribute('data-theme');
+  try { t === 'auto' ? localStorage.removeItem('pi-theme') : localStorage.setItem('pi-theme', t); } catch (e) {}
+  document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)));
+}
+document.querySelectorAll('#theme button').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
+{ const t0 = document.documentElement.getAttribute('data-theme'); setTheme(t0 === 'light' || t0 === 'dark' ? t0 : 'auto'); }
+readPal();
+S1.a = +$('a1').value; S1.b = +$('b1').value; S1.N = +$('n1').value;
+S2.ang = ['a2', 'a2p', 'b2', 'b2p'].map(id => +$(id).value); S2.N = +$('n2').value;
+S3.a = +$('a3').value; S3.th = +$('th3').value; S3.p = +$('p3').value;
+S4.th = +$('th4').value; S4.p = +$('p4').value;
+S5.u = +$('u5').value; S5.v = +$('v5').value; S5.th = +$('th5').value; S5.p = +$('p5').value; S5.k = +$('k5').value;
+run1(); run2();
+drawAll();
+setLang(document.documentElement.getAttribute('data-ui') === 'it' ? 'it' : 'en');
+})();
+</script>

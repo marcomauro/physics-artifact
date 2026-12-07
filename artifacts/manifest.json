@@ -106,5 +106,23 @@
       "critical phenomena"
     ],
     "updated": "2026-12-07"
+  },
+  {
+    "slug": "epr-bell-teleportation",
+    "source": "epr-bell-teleportation.html",
+    "level": "expert",
+    "title": {
+      "en": "EPR, Bell Nonlocality and Quantum Teleportation",
+      "it": "EPR, non località di Bell e teletrasporto quantistico"
+    },
+    "summary": {
+      "en": "Five interactive figures on two entangled qubits: the EPR–Bohm correlations sampled from the Born rule, the CHSH inequality against Bell's local model with finite-statistics experiments, steering ellipses and no-signalling, the hierarchy of entanglement, steering and nonlocality in mixed states, and quantum teleportation simulated with density matrices.",
+      "it": "Cinque figure interattive su due qubit entangled: le correlazioni EPR–Bohm campionate dalla regola di Born, la disuguaglianza CHSH contro il modello locale di Bell con esperimenti a statistica finita, ellissi di steering e assenza di segnalazione, la gerarchia tra entanglement, steering e non località negli stati misti, e il teletrasporto quantistico simulato con matrici densità."
+    },
+    "topics": [
+      "quantum mechanics",
+      "quantum information"
+    ],
+    "updated": "2026-12-07"
   }
 ]

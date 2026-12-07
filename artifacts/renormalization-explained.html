@@ -1,0 +1,804 @@
+<title>Zooming Out: the Renormalization Group</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<script>
+(function(){var l='en';try{var v=localStorage.getItem('pi-lang');if(v==='it'||v==='en')l=v;}catch(e){}document.documentElement.setAttribute('data-ui',l);document.documentElement.lang=l;var t=null;try{t=localStorage.getItem('pi-theme');}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);})();
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<style>
+:root {
+  --bg: #f4f3ee;
+  --panel: #fcfbf8;
+  --fg: #141413;
+  --muted: #67655d;
+  --rule: #dddacf;
+  --grid: #ebe8df;
+  --accent: #b9542f;
+  --hot: #2e66a3;
+  --teal: #2f7a68;
+  --phaseL: 48%;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1f1e1c; --panel: #292826; --fg: #eceae3; --muted: #a29f96; --rule: #3e3c38; --grid: #33312e;
+    --accent: #e28a68; --hot: #74a9e0; --teal: #5dc1ac; --phaseL: 62%; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1f1e1c; --panel: #292826; --fg: #eceae3; --muted: #a29f96; --rule: #3e3c38; --grid: #33312e;
+  --accent: #e28a68; --hot: #74a9e0; --teal: #5dc1ac; --phaseL: 62%; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html[data-ui="it"] [data-l="en"], html:not([data-ui="it"]) [data-l="it"] { display: none !important; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tools { display: inline-flex; gap: 10px; flex-wrap: wrap; }
+.lang, .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; font: 500 12px var(--mono); }
+.lang button, .seg button { border: 0; background: transparent; color: var(--muted); padding: 5px 12px; cursor: pointer; font: inherit; letter-spacing: .06em; }
+.lang button + button, .seg button + button { border-left: 1px solid var(--rule); }
+.lang button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--accent); color: var(--panel); }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--sans); font-size: 15.5px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+header { display: flex; flex-direction: column; gap: 14px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.12; font-weight: 600; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+h2 { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -.005em; text-wrap: balance; display: flex; gap: 14px; align-items: baseline; }
+h2 .n { font-family: var(--mono); font-weight: 400; font-size: 14px; color: var(--accent); }
+h3 { font-size: 13px; font-family: var(--mono); font-weight: 500; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0; }
+p { margin: 0; max-width: 70ch; }
+.lead { font-size: 17px; color: var(--fg); max-width: 72ch; }
+.prose { display: flex; flex-direction: column; gap: 12px; }
+.eq { overflow-x: auto; overflow-y: hidden; padding: 6px 0; max-width: 100%; }
+mjx-container { color: var(--fg); }
+mjx-container[display="true"] { margin: 0.4em 0 !important; }
+section { display: flex; flex-direction: column; gap: 18px; border-top: 1px solid var(--rule); padding-top: 28px; }
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); background: var(--panel); border: 1px solid var(--rule); border-width: 1px 0 0 1px; }
+.keys div { border: solid var(--rule); border-width: 0 1px 1px 0; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.keys b { font-family: var(--mono); font-weight: 500; font-size: 12px; color: var(--accent); }
+.keys span { font-size: 14px; color: var(--muted); }
+
+.fig { background: var(--panel); border: 1px solid var(--rule); display: flex; flex-direction: column; }
+.fig-grid { display: grid; gap: 1px; background: var(--rule); }
+.fig-grid > * { background: var(--panel); min-width: 0; }
+.g-2-1 { grid-template-columns: 2fr 1fr; }
+.g-3-2 { grid-template-columns: 3fr 2fr; }
+.col { display: flex; flex-direction: column; gap: 1px; background: var(--rule); }
+.col > * { background: var(--panel); }
+.pane { position: relative; padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 6px; }
+.pane h3 { font-size: 11px; }
+.cv { position: relative; width: 100%; }
+.cv canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.cv.grow { flex: 1 1 auto; }
+.sq { aspect-ratio: 1 / 1; max-width: 100%; }
+.cap { font-size: 13px; color: var(--muted); padding: 10px 14px; border-top: 1px solid var(--rule); max-width: none; }
+.cap b { color: var(--fg); font-weight: 500; }
+
+.ctl { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 22px; padding: 14px 16px; border-top: 1px solid var(--rule); }
+.ctl label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); min-width: 0; }
+.ctl .row { display: flex; justify-content: space-between; gap: 8px; }
+.ctl output { font-family: var(--mono); font-size: 12px; color: var(--fg); font-variant-numeric: tabular-nums; }
+.ctl input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+.ctl select, .ctl button {
+  font: 500 12.5px var(--mono); color: var(--fg); background: var(--bg);
+  border: 1px solid var(--rule); padding: 6px 10px; border-radius: 3px; cursor: pointer;
+}
+.ctl button:hover, .ctl select:hover { border-color: var(--accent); }
+.ctl button.on { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+.ctl .chk { flex-direction: row; align-items: center; gap: 8px; color: var(--fg); }
+.ctl .chk input { accent-color: var(--accent); margin: 0; }
+.ctl .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; flex-direction: row; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.ro { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); background: var(--panel); border-top: 1px solid var(--rule); margin: 0; }
+.ro div { border: solid var(--rule); border-width: 0 1px 1px 0; padding: 9px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ro dt { font-size: 11.5px; color: var(--muted); }
+.ro dd { margin: 0; font-family: var(--mono); font-size: 13.5px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ro dd.hot { color: var(--hot); }
+.ro dd.acc { color: var(--accent); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; background: currentColor; }
+.l-acc { color: var(--accent); } .l-hot { color: var(--hot); } .l-teal { color: var(--teal); } .l-fg { color: var(--fg); } .l-mut { color: var(--muted); }
+.phbar { display: inline-block; width: 64px; height: 8px; vertical-align: middle; margin-right: 6px; border-radius: 1px; }
+
+.refs { font-size: 13.5px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; padding-left: 1.2em; margin: 0; }
+.refs li { max-width: 90ch; }
+footer { font-size: 12.5px; color: var(--muted); font-family: var(--mono); }
+
+@media (max-width: 820px) {
+  .g-2-1, .g-3-2 { grid-template-columns: 1fr; }
+  body { font-size: 15px; padding-block: 24px 48px; }
+}
+.col > .pane:last-child { flex: 1 1 auto; }
+.ex { background: var(--panel); border: 1px solid var(--rule); border-left: 3px solid var(--accent); padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; max-width: 76ch; }
+.ex b.t { font: 500 11.5px var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--accent); }
+.ex p { max-width: none; }
+.short { border-left: 3px solid var(--teal); padding: 2px 0 2px 14px; max-width: 72ch; }
+.short b { color: var(--teal); font-weight: 600; }
+.xlink { font: 13px var(--mono); color: var(--muted); }
+.xlink a { color: var(--accent); }
+.apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+.apps div { background: var(--panel); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.apps b { font-weight: 600; }
+.apps span { font-size: 14px; color: var(--muted); }
+.legend i.dash { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px); }
+.nc { text-transform: none; letter-spacing: .02em; }
+.ctl .stat { font: 12px var(--mono); color: var(--muted); align-self: end; }
+</style>
+
+<div class="wrap">
+
+<header>
+  <div class="topbar">
+    <div class="eyebrow"><span data-l="en">Popular science · statistical physics · Nobel Prize 1982</span><span data-l="it">Divulgazione · fisica statistica · Premio Nobel 1982</span></div>
+    <div class="tools">
+      <div class="seg" id="theme" role="group" aria-label="Theme / Tema">
+        <button type="button" data-theme-set="auto" aria-pressed="true">AUTO</button>
+        <button type="button" data-theme-set="light" aria-pressed="false">☀</button>
+        <button type="button" data-theme-set="dark" aria-pressed="false">☾</button>
+      </div>
+      <div class="lang" role="group" aria-label="Language / Lingua">
+        <button type="button" id="lang-en" data-set="en" aria-pressed="true">EN</button>
+        <button type="button" id="lang-it" data-set="it" aria-pressed="false">IT</button>
+      </div>
+    </div>
+  </div>
+  <h1><span data-l="en">Zooming out: the renormalization group</span><span data-l="it">Guardare da lontano: il gruppo di rinormalizzazione</span></h1>
+  <p class="lead" data-l="en">Water and steam become indistinguishable at 374 °C and 218 atmospheres. Some pairs of liquids separate like oil and water when cold and mix completely above a certain temperature. Some magnets lose their magnetization when heated past a precise point. These are very different materials, yet close to these critical points they behave in exactly the same way, down to the decimals of a few numbers. Kenneth Wilson explained why, and received the 1982 Nobel Prize in Physics “for his theory for critical phenomena in connection with phase transitions”. His tool, the renormalization group, is a systematic way of zooming out: of asking what a system looks like once the details are blurred away. This page explains the idea with five experiments that run in your browser. Nothing in the figures is drawn by hand: every number comes from a real calculation.</p>
+  <p class="lead" data-l="it">L'acqua e il vapore diventano indistinguibili a 374 °C e 218 atmosfere. Certe coppie di liquidi si separano come olio e acqua quando sono freddi e si mescolano completamente sopra una certa temperatura. Certi magneti perdono la magnetizzazione quando vengono scaldati oltre un punto preciso. Sono materiali molto diversi, eppure vicino a questi punti critici si comportano esattamente allo stesso modo, fino ai decimali di alcuni numeri. Kenneth Wilson ha spiegato perché, e per questo ha ricevuto il Premio Nobel per la Fisica nel 1982 “per la sua teoria dei fenomeni critici in relazione alle transizioni di fase”. Il suo strumento, il gruppo di rinormalizzazione, è un modo sistematico di guardare da lontano: di chiedersi come appare un sistema quando i dettagli vengono sfocati. Questa pagina spiega l'idea con cinque esperimenti da eseguire nel browser. Niente nelle figure è disegnato a mano: ogni numero viene da un calcolo vero.</p>
+  <p data-l="en">The hard part of a critical point is that every scale matters at once. Far from it, a material has a typical size for its fluctuations, a few atoms or a few millimetres, and one can describe it at that size. At the critical point fluctuations of every size coexist, from the atomic to the macroscopic, and none can be ignored. Wilson's answer was not to attack all scales together but one at a time: average over the smallest details, look at what is left, and repeat.</p>
+  <p data-l="it">La difficoltà di un punto critico è che tutte le scale contano insieme. Lontano da esso, un materiale ha una taglia tipica per le sue fluttuazioni, qualche atomo o qualche millimetro, e lo si può descrivere a quella scala. Al punto critico coesistono fluttuazioni di ogni taglia, da quella atomica a quella macroscopica, e nessuna si può trascurare. La risposta di Wilson è stata non affrontare tutte le scale insieme ma una alla volta: fare la media sui dettagli più piccoli, guardare cosa resta, e ripetere.</p>
+  <div class="keys">
+    <div><b><span data-l="en">1 The critical point</span><span data-l="it">1 Il punto critico</span></b><span data-l="en">Islands of every size, no typical length.</span><span data-l="it">Isole di ogni taglia, nessuna lunghezza tipica.</span></div>
+    <div><b><span data-l="en">2 Zooming out</span><span data-l="it">2 Guardare da lontano</span></b><span data-l="en">Replace each block of spins by a majority vote.</span><span data-l="it">Ogni blocco di spin sostituito da un voto a maggioranza.</span></div>
+    <div><b><span data-l="en">3 The flow</span><span data-l="it">3 Il flusso</span></b><span data-l="en">Zooming changes the temperature, except at T_c.</span><span data-l="it">Guardare da lontano cambia la temperatura, tranne a T_c.</span></div>
+    <div><b><span data-l="en">4 Universality</span><span data-l="it">4 Universalità</span></b><span data-l="en">Different lattices, the same exponent 1/8.</span><span data-l="it">Reticoli diversi, lo stesso esponente 1/8.</span></div>
+    <div><b><span data-l="en">5 Finding T_c</span><span data-l="it">5 Trovare T_c</span></b><span data-l="en">Small simulations that agree at one temperature.</span><span data-l="it">Piccole simulazioni che concordano a una temperatura.</span></div>
+  </div>
+  <p class="xlink"><span data-l="en">Technical version for specialists: </span><span data-l="it">Versione tecnica per specialisti: </span><a href="https://marcomauro.github.io/physics-artifact/renormalization-group/"><span data-l="en">The renormalization group →</span><span data-l="it">Il gruppo di rinormalizzazione →</span></a></p>
+</header>
+
+<!-- 1 -->
+<section id="sec1">
+  <h2><span class="n">1</span><span data-l="en">A magnet at its critical point</span><span data-l="it">Un magnete al suo punto critico</span></h2>
+  <div class="prose" data-l="en">
+    <p>The simplest model of a magnet is the Ising model: a grid of tiny magnets, the <b>spins</b>, each pointing up or down. Neighbours prefer to agree, and temperature shakes them at random. At low temperature agreement wins and most spins point the same way: the material is magnetized. At high temperature the shaking wins and the grid looks like salt and pepper. Between the two, at a precise <b>critical temperature</b>, something special happens. For the square grid it is \(T_c=2.269\) in the units of the model, a value found exactly by Lars Onsager in 1944.</p>
+    <p>The figure simulates 128 × 128 spins with the Wolff algorithm, which flips whole clusters of agreeing spins at once, with exactly the right probabilities. The graph on the right measures how much two spins agree on average, as a function of their distance \(r\). Away from \(T_c\) the agreement settles to its long-distance value within a few spacings; that distance, the <b>correlation length</b> \(\xi\), is the size of a typical island. Near \(T_c\) it grows without limit. At \(T_c\) the agreement decreases slowly, as the power \(r^{-1/4}\), and no distance is special.</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>Il modello più semplice di un magnete è il modello di Ising: una griglia di minuscoli magneti, gli <b>spin</b>, ognuno rivolto in su o in giù. I vicini preferiscono essere d'accordo, e la temperatura li scuote a caso. A bassa temperatura vince l'accordo e la maggior parte degli spin punta nello stesso verso: il materiale è magnetizzato. Ad alta temperatura vince l'agitazione e la griglia sembra sale e pepe. Tra le due, a una precisa <b>temperatura critica</b>, succede qualcosa di speciale. Per la griglia quadrata è \(T_c=2.269\) nelle unità del modello, un valore trovato esattamente da Lars Onsager nel 1944.</p>
+    <p>La figura simula 128 × 128 spin con l'algoritmo di Wolff, che inverte interi gruppi di spin concordi in un colpo solo, con esattamente le probabilità giuste. Il grafico a destra misura quanto due spin sono d'accordo in media, in funzione della loro distanza \(r\). Lontano da \(T_c\) l'accordo si assesta sul suo valore a grande distanza entro pochi passi; quella distanza, la <b>lunghezza di correlazione</b> \(\xi\), è la taglia di un'isola tipica. Vicino a \(T_c\) cresce senza limite. A \(T_c\) l'accordo diminuisce lentamente, come la potenza \(r^{-1/4}\), e nessuna distanza è speciale.</p>
+  </div>
+  <div class="ex" data-l="en"><b class="t">Example</b><p>Heat carbon dioxide in a sealed glass tube to its critical point, 31 °C and about 73 atmospheres. The clear fluid turns milky: droplets and bubbles of every size, including sizes comparable to the wavelength of light, scatter it in all directions. Thomas Andrews described this <b>critical opalescence</b> in 1869. The islands in the figure are the magnetic version of those droplets.</p></div>
+  <div class="ex" data-l="it"><b class="t">Esempio</b><p>Si scaldi dell'anidride carbonica in un tubo di vetro sigillato fino al suo punto critico, 31 °C e circa 73 atmosfere. Il fluido limpido diventa lattiginoso: gocce e bolle di ogni taglia, comprese taglie paragonabili alla lunghezza d'onda della luce, la diffondono in tutte le direzioni. Thomas Andrews descrisse questa <b>opalescenza critica</b> nel 1869. Le isole della figura sono la versione magnetica di quelle gocce.</p></div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">128 × 128 spins at temperature T</span><span data-l="it">128 × 128 spin alla temperatura T</span></h3>
+        <div class="cv sq"><canvas id="c1a" aria-label="Simulated Ising magnet"></canvas></div>
+      </div>
+      <div class="col">
+        <div class="pane">
+          <h3><span data-l="en">Agreement of two spins at distance <span class="nc">r</span></span><span data-l="it">Accordo di due spin a distanza <span class="nc">r</span></span></h3>
+          <div class="cv" style="height:220px"><canvas id="c1b" aria-label="Spin correlation versus distance"></canvas></div>
+          <div class="legend"><span class="l-acc"><i></i><span data-l="en">measured</span><span data-l="it">misurato</span></span><span class="l-mut"><i class="dash"></i><span data-l="en">long-distance value m² (exact, infinite grid)</span><span data-l="it">valore a grande distanza m² (esatto, griglia infinita)</span></span></div>
+        </div>
+        <div class="pane">
+          <h3><span data-l="en">The same on logarithmic scales</span><span data-l="it">Lo stesso su scale logaritmiche</span></h3>
+          <div class="cv" style="height:170px"><canvas id="c1c" aria-label="Spin correlation versus distance, logarithmic scales"></canvas></div>
+          <div class="legend"><span class="l-acc"><i></i><span data-l="en">measured</span><span data-l="it">misurato</span></span><span class="l-hot"><i class="dash"></i><span data-l="en">slope −1/4</span><span data-l="it">pendenza −1/4</span></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="t1"><span class="row"><span><span data-l="en">temperature T</span><span data-l="it">temperatura T</span></span><output for="t1" id="o_t1"></output></span><input type="range" id="t1" min="1.5" max="3.5" step="0.01" value="2.27"></label>
+      <div class="btns"><button id="b1c" type="button">T = T_c</button><button id="b1r" type="button" class="on"></button></div>
+    </div>
+    <dl class="ro" id="r1"></dl>
+    <p class="cap" data-l="en">The averages restart every time T changes. Close to T_c the islands are as large as the grid itself, so on 128 × 128 spins the magnetization does not vanish exactly at T_c but fades out over a small range of temperatures: a finite-size effect, explored in experiment 5.</p>
+    <p class="cap" data-l="it">Le medie ripartono a ogni variazione di T. Vicino a T_c le isole sono grandi quanto la griglia stessa, quindi su 128 × 128 spin la magnetizzazione non si annulla esattamente a T_c ma svanisce in un piccolo intervallo di temperature: un effetto di taglia finita, esplorato nell'esperimento 5.</p>
+  </div>
+  <p class="short" data-l="en"><b>In short.</b> At the critical point there is no typical size: islands of every size coexist, nested inside each other. This is what makes critical points hard to calculate, and what the renormalization group exploits.</p>
+  <p class="short" data-l="it"><b>In breve.</b> Al punto critico non c'è una taglia tipica: coesistono isole di ogni taglia, annidate le une nelle altre. È questo che rende difficile calcolare i punti critici, ed è questo che il gruppo di rinormalizzazione sfrutta.</p>
+</section>
+
+<!-- 2 -->
+<section id="sec2">
+  <h2><span class="n">2</span><span data-l="en">Zooming out by majority vote</span><span data-l="it">Guardare da lontano con un voto a maggioranza</span></h2>
+  <div class="prose" data-l="en">
+    <p>In 1966 Leo Kadanoff proposed to look at the magnet from farther away. Divide the grid into blocks of 3 × 3 spins and replace each block by a single spin that points the way most of its nine spins point. The result is a new grid, three times smaller in each direction, of <b>block spins</b>. Repeat, and you see the magnet from farther and farther away. Every zoom divides the size of the islands, measured in spins, by 3.</p>
+    <p>Above \(T_c\) the islands are small; after a few zooms they are smaller than one block and what is left is noise. Below \(T_c\) the small islands are swallowed by the majority, and the picture becomes uniform. At \(T_c\) the islands have every size, so after a zoom there are still islands of every size, and the picture keeps looking the same.</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>Nel 1966 Leo Kadanoff propose di guardare il magnete da più lontano. Si divida la griglia in blocchi di 3 × 3 spin e si sostituisca ogni blocco con un unico spin che punta dove punta la maggioranza dei suoi nove spin. Il risultato è una nuova griglia, tre volte più piccola in ogni direzione, di <b>spin di blocco</b>. Si ripeta, e si vede il magnete da sempre più lontano. Ogni zoom divide per 3 la taglia delle isole, misurata in spin.</p>
+    <p>Sopra \(T_c\) le isole sono piccole; dopo qualche zoom sono più piccole di un blocco e resta solo rumore. Sotto \(T_c\) le isole piccole vengono inghiottite dalla maggioranza, e l'immagine diventa uniforme. A \(T_c\) le isole hanno ogni taglia, quindi dopo uno zoom ci sono ancora isole di ogni taglia, e l'immagine continua a sembrare la stessa.</p>
+  </div>
+  <div class="ex" data-l="en"><b class="t">Example</b><p>A coastline seen from a plane, from a satellite and on a map: at every scale it has bays and headlands, and without a scale bar you cannot tell how far away you are. A football field has no such property: from far away it is a green rectangle. A magnet at T_c is like the coastline. Away from T_c it is like the field: once you zoom past the size of the islands, it becomes featureless.</p></div>
+  <div class="ex" data-l="it"><b class="t">Esempio</b><p>Una costa vista da un aereo, da un satellite e su una carta geografica: a ogni scala ha baie e promontori, e senza una barra della scala non si capisce da quanto lontano la si guarda. Un campo da calcio non ha questa proprietà: da lontano è un rettangolo verde. Un magnete a T_c è come la costa. Lontano da T_c è come il campo: superata la taglia delle isole, diventa privo di dettagli.</p></div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">243 × 243 spins and three zooms by majority vote</span><span data-l="it">243 × 243 spin e tre zoom a maggioranza</span></h3>
+        <div class="cv sq"><canvas id="c2a" aria-label="Ising configuration and its block spins"></canvas></div>
+      </div>
+      <div class="col">
+        <div class="pane">
+          <h3><span data-l="en">How much neighbours agree, at each zoom</span><span data-l="it">Quanto i vicini sono d'accordo, a ogni zoom</span></h3>
+          <div class="cv grow" style="min-height:300px"><canvas id="c2b" aria-label="Neighbour agreement versus zoom level"></canvas></div>
+          <div class="legend"><span class="l-acc"><i></i><span data-l="en">this temperature</span><span data-l="it">questa temperatura</span></span><span class="l-mut"><i class="dash"></i><span data-l="en">at T_c</span><span data-l="it">a T_c</span></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="t2"><span class="row"><span><span data-l="en">temperature T</span><span data-l="it">temperatura T</span></span><output for="t2" id="o_t2"></output></span><input type="range" id="t2" min="1.6" max="3.2" step="0.01" value="2.27"></label>
+      <div class="btns"><button id="b2c" type="button">T = T_c</button><button id="b2r" type="button" class="on"></button></div>
+    </div>
+    <dl class="ro" id="r2"></dl>
+    <p class="cap" data-l="en">The dashed reference is measured once, at T_c, when the section first appears. Move T by 5% in either direction: the agreement drifts away from the reference a little more at every zoom. The last zoom is a grid of only 9 × 9 block spins, so its value fluctuates the most.</p>
+    <p class="cap" data-l="it">Il riferimento tratteggiato è misurato una volta, a T_c, quando la sezione appare per la prima volta. Si sposti T del 5% in una delle due direzioni: l'accordo si allontana dal riferimento un po' di più a ogni zoom. L'ultimo zoom è una griglia di soli 9 × 9 spin di blocco, quindi il suo valore fluttua di più.</p>
+  </div>
+  <p class="short" data-l="en"><b>In short.</b> Zooming out by majority vote turns a hot magnet into noise and a cold one into a uniform block. Only at the critical point does the magnet look the same at every zoom.</p>
+  <p class="short" data-l="it"><b>In breve.</b> Guardare da lontano con un voto a maggioranza trasforma un magnete caldo in rumore e uno freddo in un blocco uniforme. Solo al punto critico il magnete sembra lo stesso a ogni zoom.</p>
+</section>
+
+<!-- 3 -->
+<section id="sec3">
+  <h2><span class="n">3</span><span data-l="en">The flow: what zooming does to the temperature</span><span data-l="it">Il flusso: cosa fa lo zoom alla temperatura</span></h2>
+  <div class="prose" data-l="en">
+    <p>Kadanoff's key idea is that the block spins behave like an ordinary magnet, but at a different temperature. Zooming out therefore moves a point along the temperature axis, and repeating it gives a trajectory, the <b>flow</b>. Wilson turned this picture into a calculation. For a chain of spins in a line, the zoom can be done exactly: summing over every second spin gives a chain with the same rule and a higher effective temperature. Every starting temperature flows to infinite temperature, which is why a chain never becomes a magnet.</p>
+    <p>For the plane the zoom cannot be done exactly, and approximations are needed. The figure uses the simplest one, due to Alexander Migdal and Kadanoff: it moves the bonds of each block onto its edges and then zooms each edge like a chain. The result is a rule that turns a temperature into a new one. It has a special temperature \(T^*\) that does not change: the <b>fixed point</b>. Slightly above it the flow runs to hot, slightly below it to cold. How fast it runs away, a factor \(\lambda\) per zoom, fixes how quickly \(\xi\) grows near \(T_c\): \(\xi\propto|T-T_c|^{-\nu}\), with \(\nu=\ln b/\ln\lambda\) for zooms by a factor \(b\).</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>L'idea chiave di Kadanoff è che gli spin di blocco si comportano come un magnete ordinario, ma a una temperatura diversa. Guardare da lontano sposta quindi un punto lungo l'asse delle temperature, e ripeterlo dà una traiettoria, il <b>flusso</b>. Wilson ha trasformato questa immagine in un calcolo. Per una catena di spin in fila, lo zoom si può fare esattamente: sommando su uno spin ogni due si ottiene una catena con la stessa regola e una temperatura efficace più alta. Ogni temperatura iniziale fluisce verso la temperatura infinita, ed è per questo che una catena non diventa mai un magnete.</p>
+    <p>Per il piano lo zoom non si può fare esattamente, e servono approssimazioni. La figura usa la più semplice, dovuta ad Alexander Migdal e a Kadanoff: sposta i legami di ogni blocco sui suoi bordi e poi fa lo zoom di ogni bordo come per una catena. Il risultato è una regola che trasforma una temperatura in una nuova. Ha una temperatura speciale \(T^*\) che non cambia: il <b>punto fisso</b>. Appena sopra, il flusso corre verso il caldo, appena sotto verso il freddo. Quanto rapidamente se ne allontana, un fattore \(\lambda\) per zoom, fissa quanto rapidamente cresce \(\xi\) vicino a \(T_c\): \(\xi\propto|T-T_c|^{-\nu}\), con \(\nu=\ln b/\ln\lambda\) per zoom di un fattore \(b\).</p>
+  </div>
+  <div class="ex" data-l="en"><b class="t">Example</b><p>A ball on the ridge of a roof stays there only if it is placed exactly on the ridge; displaced by a millimetre, it rolls down one side or the other, faster and faster. The fixed point is the ridge, and the two sides are the hot and the cold phases. A material has to be tuned to its critical temperature in the same way, because every zoom amplifies the smallest deviation.</p></div>
+  <div class="ex" data-l="it"><b class="t">Esempio</b><p>Una palla sul colmo di un tetto ci resta solo se è posata esattamente sul colmo; spostata di un millimetro, rotola giù da una parte o dall'altra, sempre più veloce. Il punto fisso è il colmo, e i due versanti sono la fase calda e quella fredda. Un materiale va portato alla sua temperatura critica nello stesso modo, perché ogni zoom amplifica la più piccola deviazione.</p></div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">Temperature before (horizontal) and after (vertical) one zoom</span><span data-l="it">Temperatura prima (in orizzontale) e dopo (in verticale) uno zoom</span></h3>
+        <div class="cv grow" style="min-height:360px"><canvas id="c3a" aria-label="Map from the temperature to the temperature after one zoom"></canvas></div>
+        <div class="legend"><span class="l-acc"><i></i><span data-l="en">zoom rule</span><span data-l="it">regola dello zoom</span></span><span class="l-mut"><i class="dash"></i><span data-l="en">unchanged temperature</span><span data-l="it">temperatura invariata</span></span><span class="l-fg"><i></i><span data-l="en">successive zooms</span><span data-l="it">zoom successivi</span></span></div>
+      </div>
+      <div class="col">
+        <div class="pane">
+          <h3><span data-l="en">The flow along the temperature axis</span><span data-l="it">Il flusso lungo l'asse delle temperature</span></h3>
+          <div class="cv" style="height:150px"><canvas id="c3b" aria-label="Flow of the temperature under zooming"></canvas></div>
+        </div>
+        <div class="pane">
+          <h3><span data-l="en">Temperature after each zoom</span><span data-l="it">Temperatura dopo ogni zoom</span></h3>
+          <div class="cv" style="height:170px"><canvas id="c3c" aria-label="Temperature versus number of zooms"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="g3"><span class="row"><span><span data-l="en">system</span><span data-l="it">sistema</span></span></span>
+        <select id="g3"><option value="2" data-en="plane (approximate rule)" data-it="piano (regola approssimata)" selected>plane (approximate rule)</option><option value="1" data-en="chain (exact)" data-it="catena (esatta)">chain (exact)</option></select></label>
+      <label for="t3"><span class="row"><span><span data-l="en">starting temperature</span><span data-l="it">temperatura iniziale</span></span><output for="t3" id="o_t3"></output></span><input type="range" id="t3" min="0.5" max="6" step="0.005" value="3.2"></label>
+    </div>
+    <dl class="ro" id="r3"></dl>
+    <p class="cap" data-l="en">The approximate rule zooms by b = 2. It gets the picture right but the numbers only roughly: it puts the critical point at T* = 3.28 instead of the exact 2.269, and gives ν = 1.34 instead of the exact 1. Experiments 2 and 5 work on the real model, with no approximation beyond statistical noise.</p>
+    <p class="cap" data-l="it">La regola approssimata fa zoom di un fattore b = 2. Coglie l'immagine giusta ma i numeri solo in modo grossolano: mette il punto critico a T* = 3.28 invece dell'esatto 2.269, e dà ν = 1.34 invece dell'esatto 1. Gli esperimenti 2 e 5 lavorano sul modello vero, senza altre approssimazioni oltre al rumore statistico.</p>
+  </div>
+  <p class="short" data-l="en"><b>In short.</b> Zooming out moves the temperature. The critical point is the temperature that zooming leaves unchanged, and the speed at which the flow escapes from it gives the critical exponents.</p>
+  <p class="short" data-l="it"><b>In breve.</b> Guardare da lontano sposta la temperatura. Il punto critico è la temperatura che lo zoom lascia invariata, e la velocità con cui il flusso se ne allontana dà gli esponenti critici.</p>
+</section>
+
+<!-- 4 -->
+<section id="sec4">
+  <h2><span class="n">4</span><span data-l="en">Universality: why the details do not matter</span><span data-l="it">Universalità: perché i dettagli non contano</span></h2>
+  <div class="prose" data-l="en">
+    <p>Zooming out also erases information. A magnet on a square grid and one on a triangular grid, where each spin has six neighbours instead of four, start from different rules. After many zooms the differences have faded, and both flow to the same fixed point. They then share everything that the fixed point controls. Their critical temperatures differ, but the way they approach it does not.</p>
+    <p>The figure shows this with exact results. Below \(T_c\) the magnetization \(m\) of both grids is known in closed form (Yang 1952, Potts 1952), and near \(T_c\) both vanish as \(m\propto(1-T/T_c)^{\beta}\) with the same exponent \(\beta=1/8\). On logarithmic scales this power law is a straight line of slope \(\beta\). For comparison, the simplest approximate theory of magnets, mean-field theory, in which each spin feels only the average of the others, gives \(\beta=1/2\) whatever the grid. Wilson's theory explains both why mean-field theory fails in two and three dimensions and why the true exponents are shared.</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>Guardare da lontano cancella anche informazione. Un magnete su una griglia quadrata e uno su una griglia triangolare, dove ogni spin ha sei vicini invece di quattro, partono da regole diverse. Dopo molti zoom le differenze sono svanite, ed entrambi fluiscono verso lo stesso punto fisso. Condividono allora tutto ciò che il punto fisso controlla. Le loro temperature critiche sono diverse, ma il modo in cui le raggiungono no.</p>
+    <p>La figura lo mostra con risultati esatti. Sotto \(T_c\) la magnetizzazione \(m\) di entrambe le griglie è nota in forma chiusa (Yang 1952, Potts 1952), e vicino a \(T_c\) entrambe si annullano come \(m\propto(1-T/T_c)^{\beta}\) con lo stesso esponente \(\beta=1/8\). Su scale logaritmiche questa legge di potenza è una retta di pendenza \(\beta\). Per confronto, la teoria approssimata più semplice dei magneti, la teoria di campo medio, in cui ogni spin sente solo la media degli altri, dà \(\beta=1/2\) qualunque sia la griglia. La teoria di Wilson spiega sia perché la teoria di campo medio fallisce in due e tre dimensioni sia perché gli esponenti veri sono condivisi.</p>
+  </div>
+  <div class="ex" data-l="en"><b class="t">Example</b><p>Measure how the difference in density between liquid and vapour vanishes at the critical point, for water, carbon dioxide, xenon or a mixture of two liquids: it always falls as (1 − T/T_c) to the power 0.326. The same exponent describes magnets whose atoms can only point along one axis. In three dimensions these systems all flow to the same fixed point; the square and triangular grids of the figure are the two-dimensional version of the same story.</p></div>
+  <div class="ex" data-l="it"><b class="t">Esempio</b><p>Si misuri come si annulla al punto critico la differenza di densità tra liquido e vapore, per l'acqua, l'anidride carbonica, lo xeno o una miscela di due liquidi: scende sempre come (1 − T/T_c) alla potenza 0.326. Lo stesso esponente descrive i magneti i cui atomi possono puntare solo lungo un asse. In tre dimensioni tutti questi sistemi fluiscono verso lo stesso punto fisso; le griglie quadrata e triangolare della figura sono la versione bidimensionale della stessa storia.</p></div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">Magnetization versus temperature</span><span data-l="it">Magnetizzazione in funzione della temperatura</span></h3>
+        <div class="cv grow" style="min-height:340px"><canvas id="c4a" aria-label="Exact magnetization of the square and triangular lattices and the mean-field curve"></canvas></div>
+        <div class="legend"><span class="l-acc"><i></i><span data-l="en">square grid (exact)</span><span data-l="it">griglia quadrata (esatta)</span></span><span class="l-hot"><i></i><span data-l="en">triangular grid (exact)</span><span data-l="it">griglia triangolare (esatta)</span></span><span class="l-mut"><i class="dash"></i><span data-l="en">mean field, square grid</span><span data-l="it">campo medio, griglia quadrata</span></span></div>
+      </div>
+      <div class="pane">
+        <h3><span data-l="en">Close to T_c, logarithmic scales</span><span data-l="it">Vicino a T_c, scale logaritmiche</span></h3>
+        <div class="cv grow" style="min-height:340px"><canvas id="c4b" aria-label="Magnetization versus distance from the critical temperature on logarithmic scales"></canvas></div>
+        <div class="legend"><span class="l-fg"><span data-l="en">● the distance chosen below</span><span data-l="it">● la distanza scelta sotto</span></span></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="x4"><span class="row"><span><span data-l="en">distance from T_c, 1 − T/T_c</span><span data-l="it">distanza da T_c, 1 − T/T_c</span></span><output for="x4" id="o_x4"></output></span><input type="range" id="x4" min="-4" max="-0.3" step="0.01" value="-2"></label>
+    </div>
+    <dl class="ro" id="r4"></dl>
+    <p class="cap" data-l="en">Each slope is measured from the curves at the chosen distance from T_c, by comparing m at two nearby temperatures. Close to T_c both grids give 0.125 and mean field gives 0.5; far from T_c the slopes differ, because there the details still matter. On the logarithmic scale the two grids almost overlap: near T_c their magnetizations differ by less than 2%.</p>
+    <p class="cap" data-l="it">Ogni pendenza è misurata sulle curve alla distanza da T_c scelta, confrontando m a due temperature vicine. Vicino a T_c entrambe le griglie danno 0.125 e il campo medio dà 0.5; lontano da T_c le pendenze differiscono, perché lì i dettagli contano ancora. Sulla scala logaritmica le due griglie quasi si sovrappongono: vicino a T_c le loro magnetizzazioni differiscono di meno del 2%.</p>
+  </div>
+  <p class="short" data-l="en"><b>In short.</b> Systems that flow to the same fixed point have the same critical exponents, however different they look up close. This is universality, and it is why a toy model of spins on a grid can predict measurements on real fluids.</p>
+  <p class="short" data-l="it"><b>In breve.</b> I sistemi che fluiscono verso lo stesso punto fisso hanno gli stessi esponenti critici, per quanto diversi appaiano da vicino. Questa è l'universalità, ed è il motivo per cui un modello giocattolo di spin su una griglia può prevedere misure su fluidi veri.</p>
+</section>
+
+<!-- 5 -->
+<section id="sec5">
+  <h2><span class="n">5</span><span data-l="en">Finding the critical point with small simulations</span><span data-l="it">Trovare il punto critico con piccole simulazioni</span></h2>
+  <div class="prose" data-l="en">
+    <p>A computer can only simulate a finite piece of material, and near \(T_c\) the islands become as large as the piece itself. The zooming idea turns this limitation into a tool. A grid of side \(L\) is a zoomed-out view of a grid of side \(2L\), so at \(T_c\), where zooming changes nothing, grids of every size should look alike once lengths are measured in units of \(L\).</p>
+    <p>The figure simulates grids of side 8, 16 and 32 at 17 temperatures and computes for each one a shape number, the <b>Binder ratio</b> \(U\). \(U\) measures how spread out the values of the magnetization are: it is 0 for salt and pepper and \(2/3\) for a magnetized block. Below \(T_c\) a larger grid looks more ordered, above \(T_c\) more disordered, so the curves for different sizes cross, and they cross at \(T_c\). The magnetization itself has no such crossing: it depends on the size even at \(T_c\).</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>Un computer può simulare solo un pezzo finito di materiale, e vicino a \(T_c\) le isole diventano grandi quanto il pezzo stesso. L'idea dello zoom trasforma questo limite in uno strumento. Una griglia di lato \(L\) è una vista da lontano di una griglia di lato \(2L\), quindi a \(T_c\), dove lo zoom non cambia nulla, griglie di ogni taglia dovrebbero sembrare uguali una volta misurate le lunghezze in unità di \(L\).</p>
+    <p>La figura simula griglie di lato 8, 16 e 32 a 17 temperature e calcola per ognuna un numero di forma, il <b>rapporto di Binder</b> \(U\). \(U\) misura quanto sono sparsi i valori della magnetizzazione: vale 0 per il sale e pepe e \(2/3\) per un blocco magnetizzato. Sotto \(T_c\) una griglia più grande appare più ordinata, sopra \(T_c\) più disordinata, quindi le curve per taglie diverse si incrociano, e si incrociano a \(T_c\). La magnetizzazione invece non ha un incrocio del genere: dipende dalla taglia anche a \(T_c\).</p>
+  </div>
+  <div class="ex" data-l="en"><b class="t">Example</b><p>Three photographs of the same coastline at different resolutions look equally rough, while three photographs of a football field at different resolutions look equally smooth only from far away. The Binder ratio is a way of asking a computer whether its small grids look like the coastline, and the answer is yes at a single temperature.</p></div>
+  <div class="ex" data-l="it"><b class="t">Esempio</b><p>Tre fotografie della stessa costa a risoluzioni diverse sembrano ugualmente frastagliate, mentre tre fotografie di un campo da calcio a risoluzioni diverse sembrano ugualmente lisce solo da lontano. Il rapporto di Binder è un modo di chiedere a un computer se le sue piccole griglie sembrano la costa, e la risposta è sì a una sola temperatura.</p></div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">Binder ratio <span class="nc">U</span> for three grid sizes</span><span data-l="it">Rapporto di Binder <span class="nc">U</span> per tre taglie di griglia</span></h3>
+        <div class="cv grow" style="min-height:340px"><canvas id="c5a" aria-label="Binder ratio versus temperature for three sizes"></canvas></div>
+        <div class="legend" id="lg5"></div>
+      </div>
+      <div class="pane">
+        <h3><span data-l="en">Magnetization for the same sizes</span><span data-l="it">Magnetizzazione per le stesse taglie</span></h3>
+        <div class="cv grow" style="min-height:340px"><canvas id="c5b" aria-label="Magnetization versus temperature for three sizes and the exact infinite-size curve"></canvas></div>
+        <div class="legend"><span class="l-fg"><i></i><span data-l="en">infinite grid (exact)</span><span data-l="it">griglia infinita (esatta)</span></span></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <div class="btns"><button id="b5n" type="button"><span data-l="en">Run again</span><span data-l="it">Ripeti la simulazione</span></button></div>
+      <div class="btns"><span class="stat" id="st5"></span></div>
+    </div>
+    <dl class="ro" id="r5"></dl>
+    <p class="cap" data-l="en">4000 measurements per point, after the grid has settled at each temperature. <b>Run again</b> repeats the simulation with new random numbers. The crossing of sides 16 and 32 moves by less than a hundredth; that of sides 8 and 16 moves by a few hundredths, because those two curves meet at a shallow angle.</p>
+    <p class="cap" data-l="it">4000 misure per punto, dopo che la griglia si è assestata a ogni temperatura. <b>Ripeti la simulazione</b> ripete il calcolo con nuovi numeri casuali. L'incrocio dei lati 16 e 32 si sposta di meno di un centesimo; quello dei lati 8 e 16 di qualche centesimo, perché quelle due curve si incontrano con un angolo piccolo.</p>
+  </div>
+  <p class="short" data-l="en"><b>In short.</b> Because the critical point is unchanged by zooming, grids of different sizes agree there and only there. Comparing small simulations is enough to locate it, and the same idea gives the exponents.</p>
+  <p class="short" data-l="it"><b>In breve.</b> Poiché il punto critico non cambia con lo zoom, griglie di taglie diverse concordano lì e solo lì. Confrontare piccole simulazioni basta a trovarlo, e la stessa idea dà gli esponenti.</p>
+</section>
+
+<section>
+  <h2><span data-l="en">Why it matters beyond magnets</span><span data-l="it">Perché conta oltre i magneti</span></h2>
+  <p data-l="en">The renormalization group is less a single result than a way of thinking about systems with many scales, and it is now used across physics.</p>
+  <p data-l="it">Il gruppo di rinormalizzazione è meno un singolo risultato che un modo di pensare ai sistemi con molte scale, e oggi è usato in tutta la fisica.</p>
+  <div class="apps">
+    <div><b><span data-l="en">Particle physics</span><span data-l="it">Fisica delle particelle</span></b><span data-l="en">The strength of a force depends on the scale at which it is measured. The strong force weakens at short distances (asymptotic freedom), a renormalization-group result recognized by the 2004 Nobel Prize to Gross, Politzer and Wilczek.</span><span data-l="it">L'intensità di una forza dipende dalla scala a cui la si misura. La forza forte si indebolisce a piccole distanze (libertà asintotica), un risultato di gruppo di rinormalizzazione riconosciuto dal Premio Nobel 2004 a Gross, Politzer e Wilczek.</span></div>
+    <div><b><span data-l="en">Effective theories</span><span data-l="it">Teorie efficaci</span></b><span data-l="en">Zooming out explains why physics can be done at all: phenomena at one scale depend on the scales below only through a few numbers. Chemistry does not need quarks, and hydrodynamics does not need molecules.</span><span data-l="it">Guardare da lontano spiega perché la fisica si può fare: i fenomeni a una scala dipendono dalle scale inferiori solo attraverso pochi numeri. La chimica non ha bisogno dei quark, e l'idrodinamica non ha bisogno delle molecole.</span></div>
+    <div><b><span data-l="en">Polymers</span><span data-l="it">Polimeri</span></b><span data-l="en">Pierre-Gilles de Gennes showed in 1972 that a long polymer chain in a solvent is a critical system, and computed its size with the same methods. He received the 1991 Nobel Prize in Physics.</span><span data-l="it">Pierre-Gilles de Gennes mostrò nel 1972 che una lunga catena polimerica in un solvente è un sistema critico, e ne calcolò la taglia con gli stessi metodi. Ricevette il Premio Nobel per la Fisica nel 1991.</span></div>
+    <div><b><span data-l="en">Metals and impurities</span><span data-l="it">Metalli e impurezze</span></b><span data-l="en">Wilson's numerical renormalization group (1975) solved the Kondo problem: why a few magnetic atoms make the resistance of a metal rise again at low temperature.</span><span data-l="it">Il gruppo di rinormalizzazione numerico di Wilson (1975) ha risolto il problema di Kondo: perché pochi atomi magnetici fanno risalire la resistenza di un metallo a bassa temperatura.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2><span data-l="en">To read more</span><span data-l="it">Per approfondire</span></h2>
+  <ol class="refs">
+    <li>K. G. Wilson, Problems in physics with many scales of length, Scientific American 241 (2), 158 (1979).</li>
+    <li>K. G. Wilson, The renormalization group and critical phenomena (Nobel lecture), Rev. Mod. Phys. 55, 583 (1983).</li>
+    <li>L. P. Kadanoff, Scaling laws for Ising models near T_c, Physics 2, 263 (1966).</li>
+    <li>M. E. Fisher, Renormalization group theory: its basis and formulation in statistical physics, Rev. Mod. Phys. 70, 653 (1998).</li>
+    <li>L. Onsager, Crystal statistics. I, Phys. Rev. 65, 117 (1944); C. N. Yang, The spontaneous magnetization of a two-dimensional Ising model, Phys. Rev. 85, 808 (1952); R. B. Potts, Spontaneous magnetization of a triangular Ising lattice, Phys. Rev. 88, 352 (1952).</li>
+    <li>T. Andrews, On the continuity of the gaseous and liquid states of matter, Phil. Trans. R. Soc. 159, 575 (1869).</li>
+  </ol>
+  <p class="xlink"><span data-l="en">All the formulas and five more figures: </span><span data-l="it">Tutte le formule e altre cinque figure: </span><a href="https://marcomauro.github.io/physics-artifact/renormalization-group/"><span data-l="en">technical page →</span><span data-l="it">pagina tecnica →</span></a></p>
+  <footer><span data-l="en">All computations run in the browser. Temperatures in units of the bond strength (J = k_B = 1).</span><span data-l="it">Tutti i calcoli sono eseguiti nel browser. Temperature in unità dell'intensità dei legami (J = k_B = 1).</span></footer>
+</section>
+
+</div>
+
+<script>
+(() => {
+'use strict';
+const TAU = Math.PI * 2;
+const MONO = '"IBM Plex Mono", ui-monospace, Menlo, monospace';
+const $ = id => document.getElementById(id);
+let P = {};
+function readPal() {
+  const s = getComputedStyle(document.documentElement), g = n => s.getPropertyValue(n).trim();
+  P = { bg: g('--bg'), panel: g('--panel'), fg: g('--fg'), mut: g('--muted'), rule: g('--rule'), grid: g('--grid'),
+        acc: g('--accent'), hot: g('--hot'), teal: g('--teal') };
+}
+const mfmt = (v, d = 3) => (Number.isFinite(v) ? v.toFixed(d) : '—').replace('-', '−');
+function fit(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  return { ctx, w, h };
+}
+function ticks(a, b, n) {
+  const span = b - a; if (!(span > 0)) return [a];
+  const s0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(s0))), r = s0 / mag;
+  const step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag;
+  const out = []; for (let v = Math.ceil(a / step - 1e-9) * step; v <= b + 1e-9 * span; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+function tfmt(v) { if (Math.abs(v) < 1e-12) return '0'; const a = Math.abs(v); return ((a >= 1e4 || a < 1e-3) ? v.toExponential(0) : String(+v.toPrecision(3))).replace('-', '−'); }
+function frame(ctx, b, xr, yr, o = {}) {
+  const X = v => b.x + (v - xr[0]) / (xr[1] - xr[0]) * b.w, Y = v => b.y + b.h - (v - yr[0]) / (yr[1] - yr[0]) * b.h;
+  ctx.save(); ctx.lineWidth = 1; ctx.font = '10.5px ' + MONO; ctx.fillStyle = P.mut; ctx.strokeStyle = P.grid;
+  const xt = o.xt || ticks(xr[0], xr[1], o.nx || 5), yt = o.yt || ticks(yr[0], yr[1], o.ny || 4), fx = o.fx || tfmt, fy = o.fy || tfmt;
+  for (const v of xt) { const px = Math.round(X(v)) + .5; if (px < b.x - 1 || px > b.x + b.w + 1) continue;
+    ctx.beginPath(); ctx.moveTo(px, b.y); ctx.lineTo(px, b.y + b.h); ctx.stroke(); ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(fx(v), px, b.y + b.h + 4); }
+  for (const v of yt) { const py = Math.round(Y(v)) + .5; if (py < b.y - 1 || py > b.y + b.h + 1) continue;
+    ctx.beginPath(); ctx.moveTo(b.x, py); ctx.lineTo(b.x + b.w, py); ctx.stroke(); ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(fy(v), b.x - 5, py); }
+  ctx.strokeStyle = P.rule; ctx.strokeRect(b.x + .5, b.y + .5, b.w - 1, b.h - 1);
+  ctx.fillStyle = P.mut; ctx.font = 'italic 11.5px ' + MONO;
+  if (o.xl) { ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText(o.xl, b.x + b.w, b.y + b.h + 17); }
+  if (o.yl) { ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(o.yl, b.x + 5, b.y + 4); }
+  ctx.restore();
+  return { X, Y, b, xr, yr };
+}
+function clip(ctx, b) { ctx.save(); ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip(); }
+function poly(ctx, f, xs, ys, col, lw = 1.6, dash) {
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash); ctx.beginPath(); let on = false;
+  for (let i = 0; i < xs.length; i++) { const y = ys[i]; if (!Number.isFinite(y) || !Number.isFinite(xs[i])) { on = false; continue; }
+    const px = f.X(xs[i]), py = f.Y(y); on ? ctx.lineTo(px, py) : ctx.moveTo(px, py); on = true; }
+  ctx.stroke(); ctx.restore();
+}
+function disc(ctx, x, y, r, col, hollow) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); if (hollow) { ctx.lineWidth = 1.5; ctx.strokeStyle = col; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); } }
+function vline(ctx, f, x, col, dash, lw = 1.2) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(f.X(x), f.b.y); ctx.lineTo(f.X(x), f.b.y + f.b.h); ctx.stroke(); ctx.restore(); }
+function hline(ctx, f, y, col, dash, lw = 1.2) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(f.b.x, f.Y(y)); ctx.lineTo(f.b.x + f.b.w, f.Y(y)); ctx.stroke(); ctx.restore(); }
+function arrowHead(ctx, x0, y0, x1, y1, col, hd = 7) {
+  const ang = Math.atan2(y1 - y0, x1 - x0); ctx.save(); ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - hd * Math.cos(ang - .42), y1 - hd * Math.sin(ang - .42)); ctx.lineTo(x1 - hd * Math.cos(ang + .42), y1 - hd * Math.sin(ang + .42)); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function readouts(el, rows) { el.innerHTML = rows.map(([k, v, c]) => `<div><dt>${k}</dt><dd class="${c || ''}">${v}</dd></div>`).join(''); }
+const tr = (en, it) => document.documentElement.getAttribute('data-ui') === 'it' ? it : en;
+function setOut(id, txt) { const o = $('o_' + id); if (o) o.textContent = txt; }
+function hex2rgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function mixA(a, b, t) { const A = hex2rgb(a), B = hex2rgb(b); return A.map((v, i) => Math.round(v + (B[i] - v) * t)); }
+function mix(a, b, t) { return `rgb(${mixA(a, b, t).join(',')})`; }
+const lvlCol = (l, K) => K > 0 ? mix(P.hot, P.acc, l / K) : P.acc;
+function msg(ctx, w, h, s) { ctx.fillStyle = P.mut; ctx.font = '12px ' + MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, w / 2, h / 2); }
+function runTask(gen, done, budget = 12) {
+  let alive = true;
+  const step = () => { if (!alive) return; const t0 = performance.now(); let r;
+    do { r = gen.next(); } while (!r.done && performance.now() - t0 < budget);
+    if (r.done) { alive = false; done(r.value); } else setTimeout(step, 0); };
+  setTimeout(step, 0); return () => { alive = false; };
+}
+const vis = {}, onVis = {};
+const io = new IntersectionObserver(es => { for (const e of es) { vis[e.target.id] = e.isIntersecting; if (e.isIntersecting && onVis[e.target.id]) onVis[e.target.id](); } }, { rootMargin: '250px 0px' });
+function runBtn(id, on) { const b = $(id); b.classList.toggle('on', on);
+  b.innerHTML = on ? '<span data-l="en">Running</span><span data-l="it">In esecuzione</span>' : '<span data-l="en">Paused</span><span data-l="it">In pausa</span>'; }
+
+/* ================================================================ 2D Ising, Wolff clusters */
+const KC = 0.5 * Math.log(1 + Math.SQRT2), TC = 1 / KC;
+const mYang = T => { const v = 1 - Math.pow(Math.sinh(2 / T), -4); return v > 0 ? Math.pow(v, 1 / 8) : 0; };
+function mkIsing(L, R, K) { const N = L * L, s = new Int8Array(N); for (let i = 0; i < N; i++) s[i] = R() < 0.5 ? 1 : -1;
+  const sy = { L, N, s, st: new Int32Array(N), R, nc: 1 }; setK(sy, K, 8); return sy; }
+function setK(sy, K, warm = 5) { sy.K = K; sy.p = -Math.expm1(-2 * K); settle(sy, warm); tune(sy, 100); }
+// Thermalization only: sweeps that stop once N spins have flipped. Their cost is bounded whatever the cluster size,
+// but the stopping rule biases averages, so they are never measured; tune() then fixes nc near equilibrium.
+function settle(sy, n) { for (let k = 0; k < n; k++) { let f = 0; while (f < sy.N) f += wolff(sy); } }
+function wolff(sy) {
+  const L = sy.L, N = sy.N, s = sy.s, st = sy.st, R = sy.R, p = sy.p;
+  const i0 = (R() * N) | 0, s0 = s[i0];
+  let sp = 0, n = 1, j; st[sp++] = i0; s[i0] = -s0;
+  while (sp) {
+    const i = st[--sp], x = i % L;
+    j = x === L - 1 ? i - x : i + 1;   if (s[j] === s0 && R() < p) { s[j] = -s0; st[sp++] = j; n++; }
+    j = x === 0 ? i + L - 1 : i - 1;   if (s[j] === s0 && R() < p) { s[j] = -s0; st[sp++] = j; n++; }
+    j = i + L < N ? i + L : i + L - N; if (s[j] === s0 && R() < p) { s[j] = -s0; st[sp++] = j; n++; }
+    j = i >= L ? i - L : i - L + N;    if (s[j] === s0 && R() < p) { s[j] = -s0; st[sp++] = j; n++; }
+  }
+  return n;
+}
+// One "sweep" is a fixed number of clusters, N/<C>; stopping when N spins have flipped would bias the averages.
+function tune(sy, k = 200) { let t = 0, i = 0; while (i < k && t < 20 * sy.N) { t += wolff(sy); i++; } sy.nc = Math.max(1, Math.round(sy.N * i / t)); }
+function sweep(sy) { for (let k = 0; k < sy.nc; k++) wolff(sy); }
+function block3(s, L) {
+  const M = L / 3, o = new Int8Array(M * M);
+  for (let I = 0; I < M; I++) { const r0 = 3 * I * L;
+    for (let J = 0; J < M; J++) { const c = r0 + 3 * J;
+      const t = s[c] + s[c + 1] + s[c + 2] + s[c + L] + s[c + L + 1] + s[c + L + 2] + s[c + 2 * L] + s[c + 2 * L + 1] + s[c + 2 * L + 2];
+      o[I * M + J] = t > 0 ? 1 : -1; } }
+  return o;
+}
+function nnG(s, M) { let c = 0; for (let y = 0; y < M; y++) { const r = y * M, rd = ((y + 1) % M) * M; for (let x = 0; x < M; x++) c += s[r + x] * (s[r + (x + 1) % M] + s[rd + x]); } return c / (2 * M * M); }
+function drawSpins(ctx, off, s, M, x, y, size, sg) {
+  if (!off.c || off.c.width !== M) { off.c = document.createElement('canvas'); off.c.width = M; off.c.height = M; }
+  const octx = off.c.getContext('2d'), im = octx.createImageData(M, M), d = im.data, up = hex2rgb(P.acc), dn = mixA(P.panel, P.fg, 0.07);
+  for (let i = 0; i < M * M; i++) { const c = s[i] * sg > 0 ? up : dn; d[4 * i] = c[0]; d[4 * i + 1] = c[1]; d[4 * i + 2] = c[2]; d[4 * i + 3] = 255; }
+  octx.putImageData(im, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(off.c, x, y, size, size);
+  ctx.strokeStyle = P.rule; ctx.lineWidth = 1; ctx.strokeRect(x + .5, y + .5, size - 1, size - 1);
+}
+const signOf = s => { let t = 0; for (let i = 0; i < s.length; i++) t += s[i]; return t < 0 ? -1 : 1; };
+
+/* ================================================================ 1 critical point */
+const L1 = 128, RMAX = 64;
+const S1 = { T: 2.27, run: true, sy: null, started: false, age: 0, n: 0, C: new Float64Array(RMAX + 1), m: 0, off: {} };
+function reset1() { S1.n = 0; S1.C.fill(0); S1.m = 0; S1.age = 0; }
+function measure1() {
+  const s = S1.sy.s, L = L1, C = S1.C; let m = 0;
+  for (let y = 0; y < L; y++) { const r = y * L;
+    for (let x = 0; x < L; x++) { const a = s[r + x]; m += a;
+      for (let d = 1; d <= RMAX; d++) C[d] += a * (s[r + (x + d) % L] + s[((y + d) % L) * L + x]); } }
+  S1.m += Math.abs(m) / (L * L); S1.n++;
+}
+function loop1() {
+  if (S1.run && vis.sec1 && !document.hidden) { const t0 = performance.now(); do { sweep(S1.sy); S1.age++; } while (performance.now() - t0 < 6); if (S1.age > 10) measure1(); draw1(); }
+  requestAnimationFrame(loop1);
+}
+onVis.sec1 = () => { if (S1.started) return; S1.started = true; S1.sy = mkIsing(L1, rng(17), 1 / S1.T); reset1(); requestAnimationFrame(loop1); };
+function draw1() {
+  setOut('t1', Math.abs(S1.T - TC) < 1e-9 ? 'T_c = 2.269' : S1.T.toFixed(2)); runBtn('b1r', S1.run);
+  const ca = fit($('c1a')), cb = fit($('c1b')), cc = fit($('c1c'));
+  if (!S1.sy) { msg(ca.ctx, ca.w, ca.h, tr('starts when visible', 'parte quando visibile')); readouts($('r1'), []); return; }
+  { const { ctx, w, h } = ca, sz = Math.min(w, h); drawSpins(ctx, S1.off, S1.sy.s, L1, (w - sz) / 2, 0, sz, signOf(S1.sy.s)); }
+  const n = S1.n, C = Array.from(S1.C, (v, d) => d ? v / (2 * L1 * L1 * Math.max(1, n)) : 1), mex = mYang(S1.T), rs = Array.from({ length: RMAX }, (_, i) => i + 1);
+  { const { ctx, w, h } = cb, bx = { x: 40, y: 8, w: w - 50, h: h - 34 };
+    const f = frame(ctx, bx, [0, RMAX], [0, 1], { xl: 'r', ny: 4 });
+    if (mex > 0) hline(ctx, f, mex * mex, P.mut, [5, 4]);
+    if (n) { clip(ctx, bx); poly(ctx, f, [0, ...rs], C, P.acc, 1.8); ctx.restore(); } else msg(ctx, w, h, '…');
+  }
+  let slope = NaN;
+  { const { ctx, w, h } = cc, bx = { x: 40, y: 8, w: w - 50, h: h - 34 };
+    const f = frame(ctx, bx, [0, Math.log10(RMAX)], [-2, 0], { xl: 'log₁₀ r', yl: 'log₁₀', ny: 4 });
+    if (n) { const lx = rs.map(Math.log10), ly = rs.map(r => C[r] > 0 ? Math.log10(C[r]) : NaN);
+      clip(ctx, bx); poly(ctx, f, lx, ly, P.acc, 1.8);
+      if (Number.isFinite(ly[1])) poly(ctx, f, [lx[1], lx[1] + 2], [ly[1], ly[1] - 0.5], P.hot, 1.3, [5, 3]);
+      ctx.restore();
+      const pts = []; for (let r = 2; r <= 16; r++) if (C[r] > 0) pts.push([Math.log(r), Math.log(C[r])]);
+      if (pts.length > 5) { const mx = pts.reduce((a, p) => a + p[0], 0) / pts.length, my = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+        slope = pts.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0) / pts.reduce((a, p) => a + (p[0] - mx) ** 2, 0); } }
+  }
+  readouts($('r1'), [
+    [tr('T / T_c', 'T / T_c'), mfmt(S1.T / TC, 3)],
+    [tr('magnetization: measured | infinite grid', 'magnetizzazione: misurata | griglia infinita'), n ? `${mfmt(S1.m / n, 3)} | ${mfmt(mex, 3)}` : '…', 'acc'],
+    [tr('agreement at r = 1, 8, 32', 'accordo a r = 1, 8, 32'), n ? [1, 8, 32].map(r => mfmt(C[r], 3)).join(' ') : '…'],
+    [tr('slope between r = 2 and 16 (T_c: −0.25)', 'pendenza tra r = 2 e 16 (T_c: −0.25)'), mfmt(slope, 3), 'hot'],
+    [tr('measurements averaged', 'misure mediate'), String(n)]]);
+}
+$('t1').addEventListener('input', () => { S1.T = +$('t1').value; setOut('t1', S1.T.toFixed(2)); clearTimeout(S1.db);
+  S1.db = setTimeout(() => { if (S1.sy) setK(S1.sy, 1 / S1.T); reset1(); draw1(); }, 150); });
+$('b1c').addEventListener('click', () => { S1.T = TC; $('t1').value = TC.toFixed(2); if (S1.sy) setK(S1.sy, KC); reset1(); draw1(); });
+$('b1r').addEventListener('click', () => { S1.run = !S1.run; draw1(); });
+
+/* ================================================================ 2 zooming out */
+const L2 = 243;
+const S2 = { T: 2.27, run: true, sy: null, lv: null, started: false, age: 0, n: 0, G: [0, 0, 0, 0], ref: null, off: [{}, {}, {}, {}] };
+function levels2(s) { const out = [s]; let c = s, M = L2; for (let k = 0; k < 3; k++) { c = block3(c, M); M /= 3; out.push(c); } return out; }
+function reset2() { S2.n = 0; S2.G = [0, 0, 0, 0]; S2.age = 0; }
+function* refTask2() {   // reference G_n at T_c, measured once on an independent lattice
+  const sy = mkIsing(L2, rng(808), KC), G = [0, 0, 0, 0], NM = 120;
+  for (let e = 0; e < 30; e++) { sweep(sy); yield; }
+  tune(sy);
+  for (let t = 0; t < NM; t++) { sweep(sy); levels2(sy.s).forEach((s, k) => { G[k] += nnG(s, L2 / 3 ** k); }); yield; }
+  return G.map(v => v / NM);
+}
+function loop2() {
+  if (S2.run && vis.sec2 && !document.hidden) { const t0 = performance.now();
+    do { sweep(S2.sy); S2.age++; } while (performance.now() - t0 < 8);
+    S2.lv = levels2(S2.sy.s);
+    if (S2.age > 10) { S2.lv.forEach((s, k) => { S2.G[k] += nnG(s, L2 / 3 ** k); }); S2.n++; }
+    draw2(); }
+  requestAnimationFrame(loop2);
+}
+onVis.sec2 = () => { if (S2.started) return; S2.started = true; S2.sy = mkIsing(L2, rng(29), 1 / S2.T); S2.lv = levels2(S2.sy.s); reset2();
+  runTask(refTask2(), G => { S2.ref = G; draw2(); }); requestAnimationFrame(loop2); };
+function draw2() {
+  setOut('t2', Math.abs(S2.T - TC) < 1e-9 ? 'T_c = 2.269' : S2.T.toFixed(2)); runBtn('b2r', S2.run);
+  const ca = fit($('c2a')), cb = fit($('c2b'));
+  if (!S2.lv) { msg(ca.ctx, ca.w, ca.h, tr('starts when visible', 'parte quando visibile')); readouts($('r2'), []); return; }
+  { const { ctx, w, h } = ca, gap = 8, cs = Math.floor((Math.min(w, h) - gap) / 2), x0 = Math.floor((w - 2 * cs - gap) / 2), sg = signOf(S2.lv[0]);
+    S2.lv.forEach((s, k) => { const M = L2 / 3 ** k, cx = x0 + (k % 2) * (cs + gap), cy = Math.floor(k / 2) * (cs + gap);
+      drawSpins(ctx, S2.off[k], s, M, cx, cy, cs, sg);
+      const lab = k ? `${tr('zoom', 'zoom')} ${k} · ${M}×${M}` : `${tr('spins', 'spin')} · ${M}×${M}`; ctx.font = '11px ' + MONO; const tw = ctx.measureText(lab).width;
+      ctx.fillStyle = P.panel; ctx.globalAlpha = 0.85; ctx.fillRect(cx + 6, cy + 6, tw + 10, 18); ctx.globalAlpha = 1;
+      ctx.fillStyle = P.fg; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(lab, cx + 11, cy + 15); }); }
+  const G = S2.n ? S2.G.map(v => v / S2.n) : null;
+  { const { ctx, w, h } = cb, bx = { x: 40, y: 8, w: w - 50, h: h - 34 };
+    const f = frame(ctx, bx, [-0.3, 3.3], [0, 1], { xl: tr('zoom', 'zoom'), xt: [0, 1, 2, 3], ny: 4 }), ks = [0, 1, 2, 3];
+    if (S2.ref) { poly(ctx, f, ks, S2.ref, P.mut, 1.4, [5, 4]); ks.forEach(k => disc(ctx, f.X(k), f.Y(S2.ref[k]), 3, P.mut, true)); }
+    if (G) { poly(ctx, f, ks, G, P.acc, 2); ks.forEach(k => disc(ctx, f.X(k), f.Y(G[k]), 3.6, P.acc)); }
+    ctx.fillStyle = P.mut; ctx.font = '10.5px ' + MONO; ctx.textAlign = 'right'; ctx.textBaseline = 'top';
+    ctx.fillText(tr('↑ toward uniform (cold)', '↑ verso uniforme (freddo)'), bx.x + bx.w - 6, bx.y + 6);
+    ctx.textBaseline = 'bottom'; ctx.fillText(tr('↓ toward noise (hot)', '↓ verso rumore (caldo)'), bx.x + bx.w - 6, bx.y + bx.h - 6);
+  }
+  let trend = '…';
+  if (G && S2.ref && S2.n > 20) { const d = G[3] - S2.ref[3]; trend = Math.abs(d) < 0.03 ? tr('stays close to T_c', 'resta vicino a T_c') : d > 0 ? tr('toward cold (ordered)', 'verso il freddo (ordinato)') : tr('toward hot (disordered)', 'verso il caldo (disordinato)'); }
+  readouts($('r2'), [
+    [tr('T / T_c', 'T / T_c'), mfmt(S2.T / TC, 3)],
+    [tr('agreement, zooms 0 … 3', 'accordo, zoom 0 … 3'), G ? G.map(v => mfmt(v, 2)).join(' ') : '…', 'acc'],
+    [tr('same at T_c (reference)', 'lo stesso a T_c (riferimento)'), S2.ref ? S2.ref.map(v => mfmt(v, 2)).join(' ') : tr('measuring…', 'misura in corso…')],
+    [tr('after three zooms', 'dopo tre zoom'), trend, 'hot'],
+    [tr('configurations averaged', 'configurazioni mediate'), String(S2.n)]]);
+}
+$('t2').addEventListener('input', () => { S2.T = +$('t2').value; setOut('t2', S2.T.toFixed(2)); clearTimeout(S2.db);
+  S2.db = setTimeout(() => { if (S2.sy) setK(S2.sy, 1 / S2.T); reset2(); draw2(); }, 150); });
+$('b2c').addEventListener('click', () => { S2.T = TC; $('t2').value = TC.toFixed(2); if (S2.sy) setK(S2.sy, KC); reset2(); draw2(); });
+$('b2r').addEventListener('click', () => { S2.run = !S2.run; draw2(); });
+
+/* ================================================================ 3 the flow (Migdal-Kadanoff, b = 2) */
+const S3 = { d: 2, T0: 3.2 }, TMAX3 = 8;
+function mkK(K, d) {   // K' = artanh[tanh^2(2^(d-1) K)]
+  const y = Math.pow(2, d - 1) * K; if (y <= 0) return 0;
+  const omt = 2 / (Math.exp(2 * y) + 1), omx = -Math.expm1(2 * Math.log1p(-omt));
+  return 0.5 * (Math.log(2 - omx) - Math.log(omx));
+}
+const mkT = (T, d) => { const K = mkK(1 / T, d); return K > 0 ? 1 / K : Infinity; };
+function fp3(d) { if (d < 2) return null; let lo = 0.1, hi = 20; const g = T => mkT(T, d) - T;   // g < 0 below T*, > 0 above
+  for (let i = 0; i < 100; i++) { const m = 0.5 * (lo + hi); g(m) > 0 ? hi = m : lo = m; }
+  const T = 0.5 * (lo + hi), e = 1e-6 * T, lam = (mkT(T + e, d) - mkT(T - e, d)) / (2 * e); return { T, lam, nu: Math.log(2) / Math.log(lam) }; }
+function seq3() { const out = [S3.T0]; let T = S3.T0; for (let k = 0; k < 10; k++) { T = mkT(T, S3.d); out.push(T); if (!(T < 1e3) || T < 1e-3) break; } return out; }
+function draw3() {
+  setOut('t3', S3.T0.toFixed(3));
+  const d = S3.d, fp = fp3(d), sq = seq3(), ca = fit($('c3a')), cb = fit($('c3b')), cc = fit($('c3c'));
+  { const { ctx, w, h } = ca, bx = { x: 46, y: 10, w: w - 58, h: h - 42 };
+    const f = frame(ctx, bx, [0, TMAX3], [0, TMAX3], { xl: tr('T before', 'T prima'), yl: tr('T after', 'T dopo') });
+    clip(ctx, bx); poly(ctx, f, [0, TMAX3], [0, TMAX3], P.mut, 1.2, [5, 4]);
+    const xs = [], ys = []; for (let i = 1; i <= 400; i++) { const T = TMAX3 * i / 400; xs.push(T); ys.push(mkT(T, d)); }
+    poly(ctx, f, xs, ys, P.acc, 2);
+    ctx.strokeStyle = P.fg; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(f.X(sq[0]), f.Y(0));
+    for (let k = 0; k + 1 < sq.length; k++) { const a = sq[k], b = Math.min(sq[k + 1], TMAX3 * 2); ctx.lineTo(f.X(a), f.Y(b)); if (sq[k + 1] > TMAX3 * 2) break; ctx.lineTo(f.X(b), f.Y(b)); }
+    ctx.stroke(); disc(ctx, f.X(sq[0]), f.Y(0), 4, P.fg);
+    if (fp) { disc(ctx, f.X(fp.T), f.Y(fp.T), 5, P.hot); ctx.fillStyle = P.hot; ctx.font = '11px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(`T* = ${fp.T.toFixed(3)}`, f.X(fp.T) + 9, f.Y(fp.T) + 4); }
+    ctx.restore();
+  }
+  { const { ctx, w, h } = cb, x0 = 20, x1 = w - 20, yy = h / 2, X = T => x0 + (x1 - x0) * Math.min(T, TMAX3) / TMAX3;
+    ctx.strokeStyle = P.rule; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x1, yy); ctx.stroke();
+    const fade = mix(P.panel, P.fg, 0.45);
+    for (let T = 0.4; T < TMAX3; T += 0.8) { const T1 = Math.min(mkT(T, d), TMAX3 + 1), dir = Math.sign(T1 - T); if (!dir) continue; const xa = X(T), xb = xa + dir * 16; ctx.strokeStyle = fade; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(xa, yy - 12); ctx.lineTo(xb, yy - 12); ctx.stroke(); arrowHead(ctx, xa, yy - 12, xb, yy - 12, fade, 6); }
+    ctx.font = '10.5px ' + MONO; ctx.fillStyle = P.mut; ctx.textBaseline = 'top';
+    ctx.textAlign = 'left'; ctx.fillText(tr('cold: T = 0', 'freddo: T = 0'), x0, yy + 10); ctx.textAlign = 'right'; ctx.fillText(tr('hot: T → ∞', 'caldo: T → ∞'), x1, yy + 10);
+    disc(ctx, X(0), yy, 4, P.teal);
+    if (fp) { disc(ctx, X(fp.T), yy, 6, P.hot); ctx.fillStyle = P.hot; ctx.textAlign = 'center'; ctx.fillText('T*', X(fp.T), yy + 10); }
+    sq.forEach((T, k) => { if (T <= TMAX3) disc(ctx, X(T), yy, k ? 3 : 4.5, P.acc); });
+  }
+  { const { ctx, w, h } = cc, bx = { x: 40, y: 8, w: w - 50, h: h - 34 };
+    const f = frame(ctx, bx, [-0.3, 10.3], [0, TMAX3], { xl: tr('zooms', 'zoom'), ny: 4 });
+    if (fp) hline(ctx, f, fp.T, P.hot, [4, 3]);
+    clip(ctx, bx); poly(ctx, f, sq.map((_, k) => k), sq.map(T => Math.min(T, TMAX3 * 1.5)), P.acc, 1.6); sq.forEach((T, k) => { if (T <= TMAX3) disc(ctx, f.X(k), f.Y(T), 3.2, P.acc); }); ctx.restore();
+  }
+  const last = sq[sq.length - 1], fate = last > (fp ? fp.T : 0) * 1.5 || !(last < 1e3) ? tr('hot (disordered)', 'caldo (disordinato)') : last < (fp ? fp.T / 1.5 : 0.05) ? tr('cold (ordered)', 'freddo (ordinato)') : tr('still near T*', 'ancora vicino a T*');
+  readouts($('r3'), [
+    [tr('fixed point T*', 'punto fisso T*'), fp ? `${mfmt(fp.T, 3)} (${tr('exact', 'esatto')} 2.269)` : tr('none at T > 0', 'nessuno a T > 0'), 'hot'],
+    [tr('escape factor λ per zoom', 'fattore di fuga λ per zoom'), fp ? mfmt(fp.lam, 3) : '—'],
+    [tr('ν = ln 2 / ln λ', 'ν = ln 2 / ln λ'), fp ? `${mfmt(fp.nu, 2)} (${tr('exact', 'esatto')} 1)` : '—', 'acc'],
+    [tr('temperatures after zooms 0 … 4', 'temperature dopo gli zoom 0 … 4'), sq.slice(0, 5).map(T => T > 999 ? '∞' : mfmt(T, 2)).join(' → ')],
+    [tr('where the flow goes', 'dove va il flusso'), fate]]);
+}
+$('g3').addEventListener('change', () => { S3.d = +$('g3').value; draw3(); });
+$('t3').addEventListener('input', () => { S3.T0 = +$('t3').value; draw3(); });
+
+/* ================================================================ 4 universality */
+const TCTRI = 4 / Math.log(3), TCMF = 4;
+const mSq = T => mYang(T);
+const mTri = T => { const z = Math.exp(-4 / T), v = 1 - 16 * z ** 3 / ((1 + 3 * z) * (1 - z) ** 3); return v > 0 ? Math.pow(v, 1 / 8) : 0; };
+const mMF = T => { if (T >= TCMF) return 0; let lo = 1e-300, hi = 1; for (let i = 0; i < 200; i++) { const m = 0.5 * (lo + hi); Math.tanh(TCMF * m / T) - m > 0 ? lo = m : hi = m; } return 0.5 * (lo + hi); };
+const CURVES = [[mSq, TC, 'acc'], [mTri, TCTRI, 'hot'], [mMF, TCMF, 'mut']];
+const S4 = { lx: -2 };
+const slope4 = (f, Tc, t) => Math.log(f(Tc * (1 - t * 1.01)) / f(Tc * (1 - t))) / Math.log(1.01);
+function draw4() {
+  const t = 10 ** S4.lx; setOut('x4', t >= 0.01 ? t.toFixed(3) : t.toExponential(1));
+  const ca = fit($('c4a')), cb = fit($('c4b'));
+  { const { ctx, w, h } = ca, bx = { x: 40, y: 10, w: w - 50, h: h - 42 };
+    const f = frame(ctx, bx, [0, 4.6], [0, 1.05], { xl: 'T', yl: 'm', ny: 4 }); clip(ctx, bx);
+    for (const [fn, Tc, c] of CURVES) { const xs = [], ys = []; for (let i = 1; i <= 500; i++) { const T = 4.6 * i / 500; xs.push(T); ys.push(fn(T)); }
+      poly(ctx, f, xs, ys, P[c], c === 'mut' ? 1.5 : 2, c === 'mut' ? [5, 4] : null); disc(ctx, f.X(Tc), f.Y(0), 3.5, P[c]);
+      const T = Tc * (1 - t); disc(ctx, f.X(T), f.Y(fn(T)), 4, P.fg); }
+    ctx.restore();
+  }
+  { const { ctx, w, h } = cb, bx = { x: 40, y: 10, w: w - 50, h: h - 42 };
+    const f = frame(ctx, bx, [-4, -0.3], [-2.2, 0.05], { xl: 'log₁₀(1 − T/T_c)', yl: 'log₁₀ m', ny: 4 }); clip(ctx, bx);
+    for (const [fn, Tc, c] of CURVES) { const xs = [], ys = []; for (let i = 0; i <= 300; i++) { const lx = -4 + 3.7 * i / 300; xs.push(lx); ys.push(Math.log10(fn(Tc * (1 - 10 ** lx)))); }
+      poly(ctx, f, xs, ys, P[c], c === 'mut' ? 1.5 : c === 'acc' ? 4.5 : 1.8, c === 'mut' ? [5, 4] : null); disc(ctx, f.X(S4.lx), f.Y(Math.log10(fn(Tc * (1 - t)))), 4, P.fg); }
+    ctx.restore();
+    ctx.font = '11px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = P.acc; ctx.fillText(tr('slope 1/8', 'pendenza 1/8'), bx.x + 8, f.Y(Math.log10(mSq(TC * (1 - 1e-4)))) - 18);
+    ctx.fillStyle = P.mut; ctx.fillText(tr('slope 1/2', 'pendenza 1/2'), bx.x + 8, f.Y(Math.log10(mMF(TCMF * (1 - 1e-4)))) + 14);
+  }
+  readouts($('r4'), [
+    [tr('critical temperature: square | triangular', 'temperatura critica: quadrata | triangolare'), `${mfmt(TC, 3)} | ${mfmt(TCTRI, 3)}`],
+    [tr('slope here: square grid', 'pendenza qui: griglia quadrata'), mfmt(slope4(mSq, TC, t), 4), 'acc'],
+    [tr('slope here: triangular grid', 'pendenza qui: griglia triangolare'), mfmt(slope4(mTri, TCTRI, t), 4), 'hot'],
+    [tr('slope here: mean field', 'pendenza qui: campo medio'), mfmt(slope4(mMF, TCMF, t), 4)],
+    [tr('m here: square | triangular', 'm qui: quadrata | triangolare'), `${mfmt(mSq(TC * (1 - t)), 4)} | ${mfmt(mTri(TCTRI * (1 - t)), 4)}`]]);
+}
+$('x4').addEventListener('input', () => { S4.lx = +$('x4').value; draw4(); });
+
+/* ================================================================ 5 Binder crossing */
+const LS5 = [8, 16, 32], TG5 = Array.from({ length: 17 }, (_, i) => +(1.9 + 0.05 * i).toFixed(2)), NM5 = 4000;
+const S5 = { seed: 1, data: null, done: 0, cancel: null, started: false, last: 0 };
+function* task5() {
+  const R = rng(4100 + 13 * S5.seed), nb = 10, per = NM5 / nb;
+  for (let li = 0; li < LS5.length; li++) {
+    const L = LS5[li], sy = mkIsing(L, R, 1 / TG5[TG5.length - 1]), N = sy.N;
+    for (let j = TG5.length - 1; j >= 0; j--) {
+      setK(sy, 1 / TG5[j]); for (let e = 0; e < 100; e++) { sweep(sy); if (e % 8 === 7) yield; } tune(sy, 300);
+      const b1 = [], b2 = [], b4 = [];
+      for (let b = 0; b < nb; b++) { let s1 = 0, s2 = 0, s4 = 0;
+        for (let t = 0; t < per; t++) { sweep(sy); let m = 0; const s = sy.s; for (let i = 0; i < N; i++) m += s[i]; m /= N; const q = m * m; s1 += Math.abs(m); s2 += q; s4 += q * q; if (t % 8 === 7) yield; }
+        b1.push(s1 / per); b2.push(s2 / per); b4.push(s4 / per); }
+      const mean = v => v.reduce((a, x) => a + x, 0) / v.length, M2 = mean(b2), M4 = mean(b4);
+      S5.data[li][j] = { m: mean(b1), U: 1 - M4 / (3 * M2 * M2) }; S5.done++;
+      const now = performance.now(); if (now - S5.last > 250) { S5.last = now; draw5(); }
+      yield;
+    }
+  }
+}
+function start5() { if (S5.cancel) S5.cancel(); S5.data = LS5.map(() => new Array(TG5.length).fill(null)); S5.done = 0;
+  S5.cancel = runTask(task5(), () => { S5.cancel = null; draw5(); }); draw5(); }
+onVis.sec5 = () => { if (!S5.started) { S5.started = true; start5(); } };
+function cross5(a, b) { const A = S5.data[a], B = S5.data[b];
+  for (let j = 0; j + 1 < TG5.length; j++) { if (!A[j] || !B[j] || !A[j + 1] || !B[j + 1]) continue; if (TG5[j] < 2.0 || TG5[j] > 2.55) continue;
+    const d0 = B[j].U - A[j].U, d1 = B[j + 1].U - A[j + 1].U;
+    if (d0 * d1 <= 0 && d0 !== d1) { const w = d0 / (d0 - d1); return { T: TG5[j] + 0.05 * w, U: A[j].U + w * (A[j + 1].U - A[j].U) }; } }
+  return null; }
+function draw5() {
+  const ca = fit($('c5a')), cb = fit($('c5b')), tot = LS5.length * TG5.length;
+  $('lg5').innerHTML = LS5.map((L, i) => `<span style="color:${lvlCol(i, 2)}"><i></i>${tr('side', 'lato')} ${L}</span>`).join('');
+  $('st5').textContent = S5.started ? (S5.done < tot ? `${tr('simulating', 'simulazione')} ${S5.done}/${tot}` : `${tot}/${tot} ${tr('points', 'punti')}`) : '';
+  if (!S5.data) { msg(ca.ctx, ca.w, ca.h, tr('starts when visible', 'parte quando visibile')); readouts($('r5'), []); return; }
+  const series = key => S5.data.map(row => { const xs = [], ys = []; row.forEach((d, j) => { if (d) { xs.push(TG5[j]); ys.push(d[key]); } }); return [xs, ys]; });
+  { const { ctx, w, h } = ca, bx = { x: 40, y: 10, w: w - 50, h: h - 42 };
+    const f = frame(ctx, bx, [1.9, 2.7], [0, 0.7], { xl: 'T', yl: 'U', ny: 7 }); vline(ctx, f, TC, P.fg, null, 1); hline(ctx, f, 2 / 3, P.mut, [4, 3], 1);
+    clip(ctx, bx); series('U').forEach(([xs, ys], i) => { const c = lvlCol(i, 2); poly(ctx, f, xs, ys, c, 1.8); xs.forEach((x, k) => disc(ctx, f.X(x), f.Y(ys[k]), 2.8, c)); }); ctx.restore();
+    ctx.fillStyle = P.fg; ctx.font = '10.5px ' + MONO; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText('T_c', f.X(TC) + 4, bx.y + bx.h - 18);
+  }
+  { const { ctx, w, h } = cb, bx = { x: 40, y: 10, w: w - 50, h: h - 42 };
+    const f = frame(ctx, bx, [1.9, 2.7], [0, 1], { xl: 'T', yl: '⟨|m|⟩', ny: 4 }); vline(ctx, f, TC, P.fg, null, 1);
+    clip(ctx, bx); const xs = [], ys = []; for (let i = 0; i <= 300; i++) { const T = 1.9 + 0.8 * i / 300; xs.push(T); ys.push(mYang(T)); } poly(ctx, f, xs, ys, P.fg, 1.6);
+    series('m').forEach(([xs2, ys2], i) => { const c = lvlCol(i, 2); poly(ctx, f, xs2, ys2, c, 1.8); xs2.forEach((x, k) => disc(ctx, f.X(x), f.Y(ys2[k]), 2.8, c)); }); ctx.restore();
+  }
+  const c1 = cross5(0, 1), c2 = cross5(1, 2);
+  readouts($('r5'), [
+    [tr('crossing, sides 8 and 16', 'incrocio, lati 8 e 16'), c1 ? `T = ${mfmt(c1.T, 3)}` : '…', 'acc'],
+    [tr('crossing, sides 16 and 32', 'incrocio, lati 16 e 32'), c2 ? `T = ${mfmt(c2.T, 3)}` : '…', 'acc'],
+    [tr('exact critical temperature', 'temperatura critica esatta'), mfmt(TC, 3)],
+    [tr('U at the crossing (exact limit 0.611)', 'U all\'incrocio (limite esatto 0.611)'), c2 ? mfmt(c2.U, 3) : '…', 'hot']]);
+}
+$('b5n').addEventListener('click', () => { S5.seed++; S5.started = true; start5(); });
+
+/* ================================================================ global */
+function drawAll() { readPal(); draw1(); draw2(); draw3(); draw4(); draw5(); }
+let pend = 0; const sched = () => { if (!pend) pend = requestAnimationFrame(() => { pend = 0; drawAll(); }); };
+new ResizeObserver(sched).observe(document.querySelector('.wrap'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sched);
+new MutationObserver(sched).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(sched);
+function setLang(l) {
+  document.documentElement.setAttribute('data-ui', l); document.documentElement.lang = l;
+  try { localStorage.setItem('pi-lang', l); } catch (e) {}
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === l)));
+  document.querySelectorAll('option[data-en]').forEach(o => { o.textContent = o.dataset[l]; });
+  document.querySelectorAll('#theme button').forEach(b => { b.title = { auto: tr('System theme', 'Tema di sistema'), light: tr('Light', 'Chiaro'), dark: tr('Dark', 'Scuro') }[b.dataset.themeSet]; b.setAttribute('aria-label', b.title); });
+  sched();
+}
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.set)));
+function setTheme(t) {
+  const root = document.documentElement;
+  if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t); else root.removeAttribute('data-theme');
+  try { t === 'auto' ? localStorage.removeItem('pi-theme') : localStorage.setItem('pi-theme', t); } catch (e) {}
+  document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)));
+}
+document.querySelectorAll('#theme button').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
+{ const t0 = document.documentElement.getAttribute('data-theme'); setTheme(t0 === 'light' || t0 === 'dark' ? t0 : 'auto'); }
+readPal();
+S1.T = +$('t1').value; S2.T = +$('t2').value; S3.d = +$('g3').value; S3.T0 = +$('t3').value; S4.lx = +$('x4').value;
+drawAll();
+setLang(document.documentElement.getAttribute('data-ui') === 'it' ? 'it' : 'en');
+['sec1', 'sec2', 'sec5'].forEach(id => io.observe($(id)));
+})();
+</script>

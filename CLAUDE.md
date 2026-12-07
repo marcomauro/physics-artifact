@@ -7,7 +7,8 @@ First artifact: `artifacts/feynman-path-integral.html`. Also published as a priv
 Second artifact: `artifacts/replica-symmetry-breaking.html` (Parisi RSB in the SK model; same conventions).
 Third artifact: `artifacts/renormalization-group.html` (decimation and Migdal–Kadanoff, block spins, Monte Carlo RG,
 Wilson–Fisher in 4 − ε, finite-size scaling; 2D Ising simulated with Wolff clusters; same conventions).
-Popular companions: `artifacts/path-integrals-explained.html` (Feynman) and `artifacts/spin-glasses-explained.html`, (accessible language, "Example" and "In short" boxes, same rigor).
+Popular companions: `artifacts/path-integrals-explained.html` (Feynman), `artifacts/spin-glasses-explained.html` and
+`artifacts/renormalization-explained.html` (accessible language, "Example" and "In short" boxes, same rigor).
 
 ## Distribution
 Public distribution is GitHub Pages, not claude.ai sharing.
@@ -45,6 +46,7 @@ a control panel (`.ctl`) and a readout grid (`.ro`):
 - Physics first: every figure must be computed from the stated formulas, never faked.
 - Monte Carlo: check estimators against an exact result (small-lattice enumeration, Onsager/Yang values) before trusting them.
   With Wolff clusters, a "sweep" must be a fixed number of clusters; stopping when N spins have flipped biases the averages.
+  Tune that number only after a bounded thermalization (`settle`), never on a random start, or sweeps become huge as the system orders.
 - Heavy simulations start only when their section is visible (IntersectionObserver), and run in time slices (`runTask`).
 
 ## Workflow

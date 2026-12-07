@@ -161,5 +161,24 @@
       "black holes"
     ],
     "updated": "2026-12-07"
+  },
+  {
+    "slug": "hawking-explained",
+    "source": "hawking-explained.html",
+    "level": "popular",
+    "title": {
+      "en": "Black Holes Are Not Completely Black",
+      "it": "I buchi neri non sono del tutto neri"
+    },
+    "summary": {
+      "en": "A non-technical introduction to Hawking radiation. Five experiments to run in the browser: how cold black holes are, from mountains to galaxies; how light is stretched near a forming horizon; the grey, thermal glow of a black hole; evaporation and the final flash; and the Page curve behind the information paradox.",
+      "it": "Un'introduzione non tecnica alla radiazione di Hawking. Cinque esperimenti da eseguire nel browser: quanto sono freddi i buchi neri, dalle montagne alle galassie; come la luce viene stirata vicino a un orizzonte in formazione; il bagliore grigio e termico di un buco nero; l'evaporazione e il lampo finale; e la curva di Page dietro il paradosso dell'informazione."
+    },
+    "topics": [
+      "general relativity",
+      "quantum field theory",
+      "black holes"
+    ],
+    "updated": "2026-12-07"
   }
 ]

@@ -10,9 +10,10 @@ Wilson–Fisher in 4 − ε, finite-size scaling; 2D Ising simulated with Wolff 
 Fourth artifact: `artifacts/epr-bell-teleportation.html` (EPR–Bohm correlations, CHSH against Bell's local model,
 steering and no-signalling, entanglement vs nonlocality in mixed states, teleportation with density matrices; same conventions).
 Fifth artifact: `artifacts/hawking-radiation.html` (null-shell collapse map and Fulling–Davies flux, Planck spectrum from
-the in-vacuum correlator, Regge–Wheeler greybody factors, evaporation in SI units, Page curve; no popular companion yet).
+the in-vacuum correlator, Regge–Wheeler greybody factors, evaporation in SI units, Page curve).
 Popular companions: `artifacts/path-integrals-explained.html` (Feynman), `artifacts/spin-glasses-explained.html`,
-`artifacts/renormalization-explained.html` and `artifacts/entanglement-explained.html` (accessible language, "Example" and "In short" boxes, same rigor).
+`artifacts/renormalization-explained.html`, `artifacts/entanglement-explained.html` and
+`artifacts/hawking-explained.html` (accessible language, "Example" and "In short" boxes, same rigor).
 
 ## Distribution
 Public distribution is GitHub Pages, not claude.ai sharing.
@@ -31,6 +32,7 @@ Public distribution is GitHub Pages, not claude.ai sharing.
   - https://marcomauro.github.io/physics-artifact/epr-bell-teleportation/ (expert)
   - https://marcomauro.github.io/physics-artifact/entanglement-explained/ (popular)
   - https://marcomauro.github.io/physics-artifact/hawking-radiation/ (expert)
+  - https://marcomauro.github.io/physics-artifact/hawking-explained/ (popular)
 - New artifact = new source file + manifest entry (`level`: `expert` or `popular`, shown as a badge in the index). Keep slugs stable: they are public URLs.
 - `pi-lang` and `pi-theme` in `localStorage` are shared by all pages on the site; reuse them in new artifacts.
 

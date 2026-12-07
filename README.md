@@ -16,7 +16,7 @@ The figures are not illustrations. Every curve, histogram and simulation is comp
 | Spin glasses (Nobel 2021) | [Parisi Replica Symmetry Breaking](https://marcomauro.github.io/physics-artifact/replica-symmetry-breaking/) | [Spin Glasses and Parisi's Broken Symmetry](https://marcomauro.github.io/physics-artifact/spin-glasses-explained/) |
 | Critical phenomena (Nobel 1982) | [The Renormalization Group](https://marcomauro.github.io/physics-artifact/renormalization-group/) | [Zooming Out: the Renormalization Group](https://marcomauro.github.io/physics-artifact/renormalization-explained/) |
 | Entanglement (Nobel 2022) | [EPR, Bell Nonlocality and Quantum Teleportation](https://marcomauro.github.io/physics-artifact/epr-bell-teleportation/) | [Spooky Action at a Distance? Entanglement Explained](https://marcomauro.github.io/physics-artifact/entanglement-explained/) |
-| Black-hole evaporation | [Hawking Radiation](https://marcomauro.github.io/physics-artifact/hawking-radiation/) | — |
+| Black-hole evaporation | [Hawking Radiation](https://marcomauro.github.io/physics-artifact/hawking-radiation/) | [Black Holes Are Not Completely Black](https://marcomauro.github.io/physics-artifact/hawking-explained/) |
 
 ### Feynman path integrals
 
@@ -89,6 +89,13 @@ The figures are not illustrations. Every curve, histogram and simulation is comp
 3. Greybody factors: Regge–Wheeler scattering for scalars, photons and gravitons. The cross-section tends to 16πM² at low frequency and to 27πM² at high frequency, and the emitted powers agree with Page (1976).
 4. Evaporation in SI units: temperature, entropy and lifetime versus mass, and the comparison with the cosmic microwave background.
 5. Information: the Page curve from Haar-random pure states, and the Page time of an evaporating hole.
+
+**Popular** (`artifacts/hawking-explained.html`).
+1. How cold is a black hole? Temperature and size from a mountain to M87*, compared with the cosmic microwave background.
+2. Light stretched near the horizon: a wave received from a collapsing star, and its exponential redshift.
+3. A faint, grey glow: the computed photon spectrum against a perfect black body. The typical wavelength is about 14 horizon radii.
+4. Evaporation and the final flash: lifetime versus mass, counting photons and gravitons.
+5. Where does the information go? The Page curve from random quantum states.
 
 ## Features
 

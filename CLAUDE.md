@@ -7,6 +7,8 @@ First artifact: `artifacts/feynman-path-integral.html`. Also published as a priv
 Second artifact: `artifacts/replica-symmetry-breaking.html` (Parisi RSB in the SK model; same conventions).
 Third artifact: `artifacts/renormalization-group.html` (decimation and Migdal–Kadanoff, block spins, Monte Carlo RG,
 Wilson–Fisher in 4 − ε, finite-size scaling; 2D Ising simulated with Wolff clusters; same conventions).
+Fourth artifact: `artifacts/epr-bell-teleportation.html` (EPR–Bohm correlations, CHSH against Bell's local model,
+steering and no-signalling, entanglement vs nonlocality in mixed states, teleportation with density matrices; same conventions).
 Popular companions: `artifacts/path-integrals-explained.html` (Feynman), `artifacts/spin-glasses-explained.html` and
 `artifacts/renormalization-explained.html` (accessible language, "Example" and "In short" boxes, same rigor).
 

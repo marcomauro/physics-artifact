@@ -9,8 +9,8 @@ Third artifact: `artifacts/renormalization-group.html` (decimation and Migdal–
 Wilson–Fisher in 4 − ε, finite-size scaling; 2D Ising simulated with Wolff clusters; same conventions).
 Fourth artifact: `artifacts/epr-bell-teleportation.html` (EPR–Bohm correlations, CHSH against Bell's local model,
 steering and no-signalling, entanglement vs nonlocality in mixed states, teleportation with density matrices; same conventions).
-Popular companions: `artifacts/path-integrals-explained.html` (Feynman), `artifacts/spin-glasses-explained.html` and
-`artifacts/renormalization-explained.html` (accessible language, "Example" and "In short" boxes, same rigor).
+Popular companions: `artifacts/path-integrals-explained.html` (Feynman), `artifacts/spin-glasses-explained.html`,
+`artifacts/renormalization-explained.html` and `artifacts/entanglement-explained.html` (accessible language, "Example" and "In short" boxes, same rigor).
 
 ## Distribution
 Public distribution is GitHub Pages, not claude.ai sharing.
@@ -26,6 +26,8 @@ Public distribution is GitHub Pages, not claude.ai sharing.
   - https://marcomauro.github.io/physics-artifact/spin-glasses-explained/ (popular)
   - https://marcomauro.github.io/physics-artifact/renormalization-group/ (expert)
   - https://marcomauro.github.io/physics-artifact/renormalization-explained/ (popular)
+  - https://marcomauro.github.io/physics-artifact/epr-bell-teleportation/ (expert)
+  - https://marcomauro.github.io/physics-artifact/entanglement-explained/ (popular)
 - New artifact = new source file + manifest entry (`level`: `expert` or `popular`, shown as a badge in the index). Keep slugs stable: they are public URLs.
 - `pi-lang` and `pi-theme` in `localStorage` are shared by all pages on the site; reuse them in new artifacts.
 

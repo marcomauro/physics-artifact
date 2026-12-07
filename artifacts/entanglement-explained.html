@@ -1,0 +1,811 @@
+<title>Spooky Action at a Distance? Entanglement Explained</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<script>
+(function(){var l='en';try{var v=localStorage.getItem('pi-lang');if(v==='it'||v==='en')l=v;}catch(e){}document.documentElement.setAttribute('data-ui',l);document.documentElement.lang=l;var t=null;try{t=localStorage.getItem('pi-theme');}catch(e){}if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);})();
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
+<style>
+:root {
+  --bg: #f4f3ee;
+  --panel: #fcfbf8;
+  --fg: #141413;
+  --muted: #67655d;
+  --rule: #dddacf;
+  --grid: #ebe8df;
+  --accent: #b9542f;
+  --hot: #2e66a3;
+  --teal: #2f7a68;
+  --phaseL: 48%;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1f1e1c; --panel: #292826; --fg: #eceae3; --muted: #a29f96; --rule: #3e3c38; --grid: #33312e;
+    --accent: #e28a68; --hot: #74a9e0; --teal: #5dc1ac; --phaseL: 62%; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1f1e1c; --panel: #292826; --fg: #eceae3; --muted: #a29f96; --rule: #3e3c38; --grid: #33312e;
+  --accent: #e28a68; --hot: #74a9e0; --teal: #5dc1ac; --phaseL: 62%; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html[data-ui="it"] [data-l="en"], html:not([data-ui="it"]) [data-l="it"] { display: none !important; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tools { display: inline-flex; gap: 10px; flex-wrap: wrap; }
+.lang, .seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; font: 500 12px var(--mono); }
+.lang button, .seg button { border: 0; background: transparent; color: var(--muted); padding: 5px 12px; cursor: pointer; font: inherit; letter-spacing: .06em; }
+.lang button + button, .seg button + button { border-left: 1px solid var(--rule); }
+.lang button[aria-pressed="true"], .seg button[aria-pressed="true"] { background: var(--accent); color: var(--panel); }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--sans); font-size: 15.5px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 64px;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+header { display: flex; flex-direction: column; gap: 14px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.12; font-weight: 600; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
+h2 { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -.005em; text-wrap: balance; display: flex; gap: 14px; align-items: baseline; }
+h2 .n { font-family: var(--mono); font-weight: 400; font-size: 14px; color: var(--accent); }
+h3 { font-size: 13px; font-family: var(--mono); font-weight: 500; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 0; }
+p { margin: 0; max-width: 70ch; }
+.lead { font-size: 17px; color: var(--fg); max-width: 72ch; }
+.prose { display: flex; flex-direction: column; gap: 12px; }
+.eq { overflow-x: auto; overflow-y: hidden; padding: 6px 0; max-width: 100%; }
+mjx-container { color: var(--fg); }
+mjx-container[display="true"] { margin: 0.4em 0 !important; }
+section { display: flex; flex-direction: column; gap: 18px; border-top: 1px solid var(--rule); padding-top: 28px; }
+.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); background: var(--panel); border: 1px solid var(--rule); border-width: 1px 0 0 1px; }
+.keys div { border: solid var(--rule); border-width: 0 1px 1px 0; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.keys b { font-family: var(--mono); font-weight: 500; font-size: 12px; color: var(--accent); }
+.keys span { font-size: 14px; color: var(--muted); }
+
+.fig { background: var(--panel); border: 1px solid var(--rule); display: flex; flex-direction: column; }
+.fig-grid { display: grid; gap: 1px; background: var(--rule); }
+.fig-grid > * { background: var(--panel); min-width: 0; }
+.g-2-1 { grid-template-columns: 2fr 1fr; }
+.g-3-2 { grid-template-columns: 3fr 2fr; }
+.col { display: flex; flex-direction: column; gap: 1px; background: var(--rule); }
+.col > * { background: var(--panel); }
+.pane { position: relative; padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 6px; }
+.pane h3 { font-size: 11px; }
+.cv { position: relative; width: 100%; }
+.cv canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.cv.grow { flex: 1 1 auto; }
+.sq { aspect-ratio: 1 / 1; max-width: 100%; }
+.cap { font-size: 13px; color: var(--muted); padding: 10px 14px; border-top: 1px solid var(--rule); max-width: none; }
+.cap b { color: var(--fg); font-weight: 500; }
+
+.ctl { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 22px; padding: 14px 16px; border-top: 1px solid var(--rule); }
+.ctl label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); min-width: 0; }
+.ctl .row { display: flex; justify-content: space-between; gap: 8px; }
+.ctl output { font-family: var(--mono); font-size: 12px; color: var(--fg); font-variant-numeric: tabular-nums; }
+.ctl input[type=range] { width: 100%; accent-color: var(--accent); margin: 0; }
+.ctl select, .ctl button {
+  font: 500 12.5px var(--mono); color: var(--fg); background: var(--bg);
+  border: 1px solid var(--rule); padding: 6px 10px; border-radius: 3px; cursor: pointer;
+}
+.ctl button:hover, .ctl select:hover { border-color: var(--accent); }
+.ctl button.on { background: var(--accent); color: var(--panel); border-color: var(--accent); }
+.ctl .chk { flex-direction: row; align-items: center; gap: 8px; color: var(--fg); }
+.ctl .chk input { accent-color: var(--accent); margin: 0; }
+.ctl .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; flex-direction: row; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.ro { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); background: var(--panel); border-top: 1px solid var(--rule); margin: 0; }
+.ro div { border: solid var(--rule); border-width: 0 1px 1px 0; padding: 9px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ro dt { font-size: 11.5px; color: var(--muted); }
+.ro dd { margin: 0; font-family: var(--mono); font-size: 13.5px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.ro dd.hot { color: var(--hot); }
+.ro dd.acc { color: var(--accent); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+.legend i { display: inline-block; width: 16px; height: 2px; vertical-align: middle; margin-right: 6px; background: currentColor; }
+.l-acc { color: var(--accent); } .l-hot { color: var(--hot); } .l-teal { color: var(--teal); } .l-fg { color: var(--fg); } .l-mut { color: var(--muted); }
+.phbar { display: inline-block; width: 64px; height: 8px; vertical-align: middle; margin-right: 6px; border-radius: 1px; }
+
+.refs { font-size: 13.5px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; padding-left: 1.2em; margin: 0; }
+.refs li { max-width: 90ch; }
+footer { font-size: 12.5px; color: var(--muted); font-family: var(--mono); }
+
+@media (max-width: 820px) {
+  .g-2-1, .g-3-2 { grid-template-columns: 1fr; }
+  body { font-size: 15px; padding-block: 24px 48px; }
+}
+.col > .pane:last-child { flex: 1 1 auto; }
+.ex { background: var(--panel); border: 1px solid var(--rule); border-left: 3px solid var(--accent); padding: 12px 16px; display: flex; flex-direction: column; gap: 6px; max-width: 76ch; }
+.ex b.t { font: 500 11.5px var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--accent); }
+.ex p { max-width: none; }
+.short { border-left: 3px solid var(--teal); padding: 2px 0 2px 14px; max-width: 72ch; }
+.short b { color: var(--teal); font-weight: 600; }
+.xlink { font: 13px var(--mono); color: var(--muted); }
+.xlink a { color: var(--accent); }
+.apps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+.apps div { background: var(--panel); padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+.apps b { font-weight: 600; }
+.apps span { font-size: 14px; color: var(--muted); }
+.legend i.dash { background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px); }
+.nc { text-transform: none; letter-spacing: .02em; }
+.ctl .stat { font: 12px var(--mono); color: var(--muted); align-self: end; }
+.ctl input[type=text] { font: 500 12.5px var(--mono); color: var(--fg); background: var(--bg); border: 1px solid var(--rule); padding: 6px 10px; border-radius: 3px; width: 100%; }
+.bits { font: 12px var(--mono); color: var(--muted); padding: 10px 14px; border-top: 1px solid var(--rule); overflow-wrap: anywhere; line-height: 1.7; }
+.bits b { color: var(--fg); font-weight: 500; }
+</style>
+
+<div class="wrap">
+
+<div class="wrap">
+
+<header>
+  <div class="topbar">
+    <div class="eyebrow"><span data-l="en">Popular science · quantum physics · Nobel Prize 2022</span><span data-l="it">Divulgazione · fisica quantistica · Premio Nobel 2022</span></div>
+    <div class="tools">
+      <div class="seg" id="theme" role="group" aria-label="Theme / Tema">
+        <button type="button" data-theme-set="auto" aria-pressed="true">AUTO</button>
+        <button type="button" data-theme-set="light" aria-pressed="false">☀</button>
+        <button type="button" data-theme-set="dark" aria-pressed="false">☾</button>
+      </div>
+      <div class="lang" role="group" aria-label="Language / Lingua">
+        <button type="button" id="lang-en" data-set="en" aria-pressed="true">EN</button>
+        <button type="button" id="lang-it" data-set="it" aria-pressed="false">IT</button>
+      </div>
+    </div>
+  </div>
+  <h1><span data-l="en">Spooky action at a distance? Entanglement, Bell and teleportation</span><span data-l="it">Azione spettrale a distanza? Entanglement, Bell e teletrasporto</span></h1>
+  <p class="lead" data-l="en">In 1935 Albert Einstein, Boris Podolsky and Nathan Rosen published a short paper arguing that quantum mechanics could not be the whole story. Two particles that have interacted can stay linked so that measuring one tells you, instantly and with certainty, what the same measurement on the other will give, however far apart they are. Einstein later called this “spooky action at a distance”, and concluded that the answers must have been fixed in advance. Thirty years later John Bell found a way to test that idea, and experiments have since shown that nature does not work that way. The 2022 Nobel Prize in Physics went to Alain Aspect, John Clauser and Anton Zeilinger “for experiments with entangled photons, establishing the violation of Bell inequalities and pioneering quantum information science”. This page explains the story with five experiments that run in your browser. Every number comes from a real quantum-mechanical calculation.</p>
+  <p class="lead" data-l="it">Nel 1935 Albert Einstein, Boris Podolsky e Nathan Rosen pubblicarono un breve articolo per sostenere che la meccanica quantistica non poteva essere tutta la storia. Due particelle che hanno interagito possono restare legate in modo che misurarne una dica, istantaneamente e con certezza, che cosa darà la stessa misura sull'altra, per quanto lontane siano. Einstein in seguito la chiamò “azione spettrale a distanza”, e concluse che le risposte dovevano essere fissate in anticipo. Trent'anni dopo John Bell trovò un modo per mettere alla prova quell'idea, e da allora gli esperimenti hanno mostrato che la natura non funziona così. Il Premio Nobel per la Fisica 2022 è andato ad Alain Aspect, John Clauser e Anton Zeilinger “per gli esperimenti con fotoni entangled, che hanno stabilito la violazione delle disuguaglianze di Bell e aperto la strada alla scienza dell'informazione quantistica”. Questa pagina racconta la storia con cinque esperimenti da eseguire nel browser. Ogni numero viene da un vero calcolo quantistico.</p>
+  <p data-l="en">The particles here are <b>qubits</b>: think of the spin of an electron or the polarization of a photon. You can measure a qubit along any direction you like, and the answer is always one of two values, + or −. Two qubits can be prepared in an <b>entangled</b> state, the singlet, in which neither has a definite answer of its own, yet the pair has a very definite relation: measured along the same direction, they always disagree.</p>
+  <p data-l="it">Le particelle qui sono <b>qubit</b>: si pensi allo spin di un elettrone o alla polarizzazione di un fotone. Un qubit si può misurare lungo qualunque direzione, e la risposta è sempre uno di due valori, + o −. Due qubit si possono preparare in uno stato <b>entangled</b>, il singoletto, in cui nessuno dei due ha una risposta propria definita, eppure la coppia ha una relazione molto definita: misurati lungo la stessa direzione, sono sempre in disaccordo.</p>
+  <div class="keys">
+    <div><b><span data-l="en">1 Twin coins</span><span data-l="it">1 Monete gemelle</span></b><span data-l="en">Each result random, the pair always opposite.</span><span data-l="it">Ogni risultato casuale, la coppia sempre opposta.</span></div>
+    <div><b><span data-l="en">2 Bell's game</span><span data-l="it">2 Il gioco di Bell</span></b><span data-l="en">Prepared answers win 75%, entanglement 85%.</span><span data-l="it">Le risposte preparate vincono il 75%, l'entanglement l'85%.</span></div>
+    <div><b><span data-l="en">3 No messages</span><span data-l="it">3 Nessun messaggio</span></b><span data-l="en">Why the link cannot carry a signal.</span><span data-l="it">Perché il legame non può trasportare un segnale.</span></div>
+    <div><b><span data-l="en">4 Teleportation</span><span data-l="it">4 Teletrasporto</span></b><span data-l="en">Moving a quantum state with a pair and two bits.</span><span data-l="it">Spostare uno stato quantistico con una coppia e due bit.</span></div>
+    <div><b><span data-l="en">5 Better than a fax?</span><span data-l="it">5 Meglio di un fax?</span></b><span data-l="en">The 2/3 limit of every classical method.</span><span data-l="it">Il limite 2/3 di ogni metodo classico.</span></div>
+  </div>
+  <p class="xlink"><span data-l="en">Technical version for specialists: </span><span data-l="it">Versione tecnica per specialisti: </span><a href="https://marcomauro.github.io/physics-artifact/epr-bell-teleportation/"><span data-l="en">EPR, Bell nonlocality and quantum teleportation →</span><span data-l="it">EPR, non località di Bell e teletrasporto quantistico →</span></a></p>
+</header>
+
+<!-- 1 -->
+<section id="sec1">
+  <h2><span class="n">1</span><span data-l="en">Twin coins: random, yet always opposite</span><span data-l="it">Monete gemelle: casuali, eppure sempre opposte</span></h2>
+  <div class="prose" data-l="en">
+    <p>A source sends one qubit of an entangled pair to Alice and the other to Bob. Each chooses a direction and measures. Taken alone, each list of results looks like a sequence of fair coin tosses: half +, half −, with no pattern. Put the two lists side by side and something striking appears. When Alice and Bob happen to use the same direction, their results are opposite every single time. When their directions differ by an angle \(\theta\), they are opposite with probability \(\tfrac12(1+\cos\theta)\), so the link fades smoothly as the directions move apart.</p>
+    <p>This is the situation Einstein, Podolsky and Rosen described. Measuring her qubit lets Alice predict with certainty what Bob will find along the same direction, without touching his qubit. They concluded that Bob's result must have been there all along, and that quantum mechanics, which does not contain it, is incomplete.</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>Una sorgente invia un qubit di una coppia entangled ad Alice e l'altro a Bob. Ognuno sceglie una direzione e misura. Presa da sola, ogni lista di risultati sembra una serie di lanci di una moneta equa: metà +, metà −, senza alcuno schema. Mettendo le due liste fianco a fianco appare qualcosa di sorprendente. Quando Alice e Bob usano per caso la stessa direzione, i loro risultati sono opposti ogni singola volta. Quando le direzioni differiscono di un angolo \(\theta\), sono opposti con probabilità \(\tfrac12(1+\cos\theta)\), quindi il legame svanisce gradualmente man mano che le direzioni si allontanano.</p>
+    <p>È la situazione descritta da Einstein, Podolsky e Rosen. Misurando il suo qubit, Alice può predire con certezza che cosa troverà Bob lungo la stessa direzione, senza toccare il suo qubit. Ne conclusero che il risultato di Bob doveva esserci fin dall'inizio, e che la meccanica quantistica, che non lo contiene, è incompleta.</p>
+  </div>
+  <div class="ex" data-l="en"><b class="t">Example</b><p>John Bell's friend Reinhold Bertlmann always wore socks of different colours. If you see that his left sock is pink, you know at once that the right one is not, and nothing mysterious has happened: the colours were chosen in the morning. Bell's 1981 essay “Bertlmann's socks and the nature of reality” asks whether entangled pairs are just like that. Experiment 2 shows that they are not.</p></div>
+  <div class="ex" data-l="it"><b class="t">Esempio</b><p>Reinhold Bertlmann, amico di John Bell, portava sempre calzini di colori diversi. Se si vede che il calzino sinistro è rosa, si sa subito che il destro non lo è, e non è successo nulla di misterioso: i colori sono stati scelti al mattino. Il saggio di Bell del 1981 “I calzini di Bertlmann e la natura della realtà” si chiede se le coppie entangled siano proprio così. L'esperimento 2 mostra che non lo sono.</p></div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">How often the results are opposite, versus the angle between the directions</span><span data-l="it">Quanto spesso i risultati sono opposti, in funzione dell'angolo tra le direzioni</span></h3>
+        <div class="cv grow" style="min-height:330px"><canvas id="c1a" aria-label="Fraction of opposite results versus angle"></canvas></div>
+        <div class="legend"><span class="l-fg"><i></i><span data-l="en">quantum prediction ½(1 + cos θ)</span><span data-l="it">previsione quantistica ½(1 + cos θ)</span></span><span class="l-acc"><span data-l="en">● measured on simulated pairs</span><span data-l="it">● misurato su coppie simulate</span></span></div>
+      </div>
+      <div class="col">
+        <div class="pane">
+          <h3><span data-l="en">The first 24 pairs at the chosen angle</span><span data-l="it">Le prime 24 coppie all'angolo scelto</span></h3>
+          <div class="cv" style="height:150px"><canvas id="c1b" aria-label="Lists of results of Alice and Bob"></canvas></div>
+        </div>
+        <div class="pane">
+          <h3><span data-l="en">Alice's and Bob's results alone</span><span data-l="it">I risultati di Alice e di Bob da soli</span></h3>
+          <div class="cv" style="height:130px"><canvas id="c1c" aria-label="Fraction of plus results for Alice and Bob"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="t1"><span class="row"><span><span data-l="en">angle between the directions θ</span><span data-l="it">angolo tra le direzioni θ</span></span><output for="t1" id="o_t1"></output></span><input type="range" id="t1" min="0" max="180" step="1" value="0"></label>
+      <div class="btns"><button id="b1" type="button"><span data-l="en">Send 2000 new pairs</span><span data-l="it">Invia 2000 nuove coppie</span></button></div>
+    </div>
+    <dl class="ro" id="r1"></dl>
+  </div>
+  <p class="short" data-l="en"><b>In short.</b> Each result on its own is perfectly random, but the two results are perfectly linked when the same question is asked. EPR thought this proved that the answers were written in advance.</p>
+  <p class="short" data-l="it"><b>In breve.</b> Ogni risultato preso da solo è perfettamente casuale, ma i due risultati sono perfettamente legati quando si pone la stessa domanda. EPR pensavano che questo provasse che le risposte erano scritte in anticipo.</p>
+</section>
+
+<!-- 2 -->
+<section id="sec2">
+  <h2><span class="n">2</span><span data-l="en">Bell's game: what prepared answers cannot do</span><span data-l="it">Il gioco di Bell: ciò che le risposte preparate non possono fare</span></h2>
+  <div class="prose" data-l="en">
+    <p>Bell's idea can be told as a game, in the form found by Clauser, Horne, Shimony and Holt. Alice and Bob sit in separate rooms. In each round a referee gives each of them a random question, 0 or 1, and each must answer + or −, without communicating. They win the round if their answers are the same, except when both questions are 1, in which case they win if the answers differ.</p>
+    <p>If the answers are prepared in advance, like Bertlmann's socks, the team can agree on any table of answers: 16 possible tables in all. Each of them loses at least one of the four question pairs, so no team with prepared answers wins more than 75% of the rounds in the long run, even if it picks its table at random every round. A team that shares entangled pairs can do better. Alice measures along one of two directions depending on her question, Bob along one of two others; Bob flips his result, since the pair gives opposite results. With the best directions they win \(\cos^2(\pi/8)\approx85.4\%\) of the rounds. No hidden table can reproduce that. Noise in the source spoils it: below a quality of \(1/\sqrt2\approx0.71\) the entangled team falls back under 75%.</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>L'idea di Bell si può raccontare come un gioco, nella forma trovata da Clauser, Horne, Shimony e Holt. Alice e Bob siedono in stanze separate. A ogni turno un arbitro dà a ciascuno una domanda casuale, 0 o 1, e ognuno deve rispondere + o −, senza comunicare. Vincono il turno se le risposte sono uguali, tranne quando entrambe le domande sono 1, nel qual caso vincono se le risposte sono diverse.</p>
+    <p>Se le risposte sono preparate in anticipo, come i calzini di Bertlmann, la squadra può concordare qualunque tabella di risposte: 16 tabelle possibili in tutto. Ognuna perde almeno una delle quattro coppie di domande, quindi nessuna squadra con risposte preparate vince a lungo andare più del 75% dei turni, nemmeno scegliendo la tabella a caso a ogni turno. Una squadra che condivide coppie entangled può fare meglio. Alice misura lungo una di due direzioni a seconda della sua domanda, Bob lungo una di altre due; Bob inverte il suo risultato, poiché la coppia dà risultati opposti. Con le direzioni migliori vincono il \(\cos^2(\pi/8)\approx85.4\%\) dei turni. Nessuna tabella nascosta può riprodurlo. Il rumore nella sorgente lo rovina: sotto una qualità di \(1/\sqrt2\approx0.71\) la squadra entangled ricade sotto il 75%.</p>
+  </div>
+  <div class="ex" data-l="en"><b class="t">Example</b><p>Two students take a quiz in separate rooms and agreed on their answers the night before. Whatever they agreed, one of the four possible pairs of questions catches them out. The entangled team is like two students who agreed on nothing, yet whose answers are linked more tightly than any agreement could make them. That is the sense in which entanglement is “nonlocal”.</p></div>
+  <div class="ex" data-l="it"><b class="t">Esempio</b><p>Due studenti fanno un quiz in stanze separate e hanno concordato le risposte la sera prima. Qualunque cosa abbiano concordato, una delle quattro possibili coppie di domande li coglie in fallo. La squadra entangled è come due studenti che non hanno concordato nulla, eppure le cui risposte sono legate più strettamente di quanto potrebbe fare qualunque accordo. È in questo senso che l'entanglement è “non locale”.</p></div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">Fraction of rounds won, as the game goes on</span><span data-l="it">Frazione di turni vinti, man mano che il gioco procede</span></h3>
+        <div class="cv grow" style="min-height:330px"><canvas id="c2a" aria-label="Running win fraction of the two teams"></canvas></div>
+        <div class="legend"><span class="l-acc"><i></i><span data-l="en">entangled team</span><span data-l="it">squadra entangled</span></span><span class="l-hot"><i></i><span data-l="en">best prepared answers</span><span data-l="it">migliori risposte preparate</span></span><span class="l-mut"><i class="dash"></i>75%, 85.4%</span></div>
+      </div>
+      <div class="col">
+        <div class="pane">
+          <h3><span data-l="en">All 16 tables of prepared answers</span><span data-l="it">Tutte le 16 tabelle di risposte preparate</span></h3>
+          <div class="cv" style="height:170px"><canvas id="c2b" aria-label="Win probability of each table of prepared answers"></canvas></div>
+        </div>
+        <div class="pane">
+          <h3><span data-l="en">Entangled team: win rate versus source quality</span><span data-l="it">Squadra entangled: vittorie in funzione della qualità della sorgente</span></h3>
+          <div class="cv" style="height:170px"><canvas id="c2c" aria-label="Win probability versus visibility"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="p2"><span class="row"><span><span data-l="en">source quality (1 = perfect pairs)</span><span data-l="it">qualità della sorgente (1 = coppie perfette)</span></span><output for="p2" id="o_p2"></output></span><input type="range" id="p2" min="0" max="1" step="0.01" value="1"></label>
+      <label for="n2"><span class="row"><span><span data-l="en">rounds</span><span data-l="it">turni</span></span></span>
+        <select id="n2"><option>200</option><option selected>2000</option><option>20000</option></select></label>
+      <div class="btns"><button id="b2" type="button"><span data-l="en">Play again</span><span data-l="it">Gioca di nuovo</span></button></div>
+    </div>
+    <dl class="ro" id="r2"></dl>
+  </div>
+  <p class="short" data-l="en"><b>In short.</b> Any team whose answers are fixed in advance wins at most 75% of Bell's game. Entangled pairs win about 85%. Experiments find the 85%, so the answers were not written in advance, unless the two rooms can secretly communicate.</p>
+  <p class="short" data-l="it"><b>In breve.</b> Ogni squadra con risposte fissate in anticipo vince al massimo il 75% del gioco di Bell. Le coppie entangled vincono circa l'85%. Gli esperimenti trovano l'85%, quindi le risposte non erano scritte in anticipo, a meno che le due stanze non possano comunicare di nascosto.</p>
+</section>
+
+<!-- 3 -->
+<section id="sec3">
+  <h2><span class="n">3</span><span data-l="en">Why entanglement cannot send a message</span><span data-l="it">Perché l'entanglement non può inviare un messaggio</span></h2>
+  <div class="prose" data-l="en">
+    <p>If Alice's measurement “decides” Bob's result at once, could she use it to signal faster than light? Try it. Type a word: it is turned into bits. For each bit Alice measures many qubits of the shared pairs, along the vertical direction for a 0 and the horizontal one for a 1. Bob, far away, measures all his qubits along the vertical direction and tries to read the bits from his results.</p>
+    <p>He cannot. Whatever Alice does, each of Bob's results is + or − with probability exactly 1/2, so his list carries no trace of her choices. The link appears only when the two lists are compared, and comparing them requires an ordinary message, which travels no faster than light. Quantum mechanics guarantees this for every possible measurement: it is called <b>no-signalling</b>, and it is why entanglement and relativity coexist.</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>Se la misura di Alice “decide” all'istante il risultato di Bob, potrebbe usarla per inviare segnali più veloci della luce? Proviamo. Si scriva una parola: viene trasformata in bit. Per ogni bit Alice misura molti qubit delle coppie condivise, lungo la direzione verticale per uno 0 e lungo quella orizzontale per un 1. Bob, lontano, misura tutti i suoi qubit lungo la direzione verticale e cerca di leggere i bit nei suoi risultati.</p>
+    <p>Non ci riesce. Qualunque cosa faccia Alice, ogni risultato di Bob è + o − con probabilità esattamente 1/2, quindi la sua lista non porta traccia delle scelte di lei. Il legame appare solo quando le due liste vengono confrontate, e per confrontarle serve un messaggio ordinario, che non viaggia più veloce della luce. La meccanica quantistica lo garantisce per ogni misura possibile: si chiama <b>assenza di segnalazione</b>, ed è il motivo per cui entanglement e relatività convivono.</p>
+  </div>
+  <div class="ex" data-l="en"><b class="t">Example</b><p>Two sealed envelopes contain lottery tickets that always have opposite numbers. Opening yours tells you the other number at once, but whoever holds the other envelope learns nothing from that. Entanglement is stranger than the envelopes, as experiment 2 shows, but it shares this one feature: no news travels.</p></div>
+  <div class="ex" data-l="it"><b class="t">Esempio</b><p>Due buste sigillate contengono biglietti della lotteria con numeri sempre opposti. Aprendo la propria si conosce subito l'altro numero, ma chi tiene l'altra busta non ne ricava nulla. L'entanglement è più strano delle buste, come mostra l'esperimento 2, ma ne condivide questa caratteristica: nessuna notizia viaggia.</p></div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">Bob's fraction of + for each bit Alice tried to send</span><span data-l="it">Frazione di + di Bob per ogni bit che Alice ha cercato di inviare</span></h3>
+        <div class="cv grow" style="min-height:300px"><canvas id="c3a" aria-label="Bob's fraction of plus results per bit"></canvas></div>
+        <div class="legend"><span class="l-acc"><span data-l="en">■ Alice's bit was 0</span><span data-l="it">■ il bit di Alice era 0</span></span><span class="l-hot"><span data-l="en">■ Alice's bit was 1</span><span data-l="it">■ il bit di Alice era 1</span></span><span class="l-mut"><i class="dash"></i>1/2</span></div>
+      </div>
+      <div class="pane">
+        <h3><span data-l="en">After comparing the lists by ordinary means</span><span data-l="it">Dopo aver confrontato le liste con mezzi ordinari</span></h3>
+        <div class="cv grow" style="min-height:300px"><canvas id="c3b" aria-label="Fraction of opposite results once the lists are compared"></canvas></div>
+        <div class="legend"><span class="l-fg"><span data-l="en">fraction of opposite results; bit 0: same direction as Bob, bit 1: perpendicular</span><span data-l="it">frazione di risultati opposti; bit 0: stessa direzione di Bob, bit 1: perpendicolare</span></span></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="w3"><span class="row"><span><span data-l="en">word to send</span><span data-l="it">parola da inviare</span></span></span><input type="text" id="w3" maxlength="10" value="Hello"></label>
+      <label for="n3"><span class="row"><span><span data-l="en">pairs used per bit</span><span data-l="it">coppie usate per bit</span></span></span>
+        <select id="n3"><option>1</option><option>25</option><option selected>200</option></select></label>
+      <div class="btns"><button id="b3" type="button"><span data-l="en">Try again</span><span data-l="it">Riprova</span></button></div>
+    </div>
+    <div class="bits" id="bits3"></div>
+    <dl class="ro" id="r3"></dl>
+  </div>
+  <p class="short" data-l="en"><b>In short.</b> Alice's choices change how Bob's results are linked to hers, but not Bob's results themselves. The link can be seen only by comparing notes, and that takes an ordinary message.</p>
+  <p class="short" data-l="it"><b>In breve.</b> Le scelte di Alice cambiano il modo in cui i risultati di Bob sono legati ai suoi, ma non i risultati di Bob in sé. Il legame si vede solo confrontando gli appunti, e per farlo serve un messaggio ordinario.</p>
+</section>
+
+<!-- 4 -->
+<section id="sec4">
+  <h2><span class="n">4</span><span data-l="en">Teleporting a quantum state</span><span data-l="it">Teletrasportare uno stato quantistico</span></h2>
+  <div class="prose" data-l="en">
+    <p>A qubit's state is described by a point on a sphere, the <b>Bloch sphere</b>; the north pole is “certainly +” along the vertical. A single measurement cannot reveal the point: it returns only + or −, and destroys the rest. Quantum mechanics also forbids copying an unknown state (the no-cloning theorem). So how can Alice give Bob a qubit in exactly the state of hers, without sending the qubit itself?</p>
+    <p>In 1993 Charles Bennett and five colleagues found the answer. Alice and Bob share an entangled pair beforehand. Alice performs a joint measurement on her unknown qubit and her half of the pair, which has four possible results, and phones Bob the result: two ordinary bits. Bob's half of the pair is now in the original state, turned by one of four known rotations, and the two bits tell him which rotation to undo. Alice's original is destroyed in the process, so no copy is ever made. Nothing travels faster than light either: until the bits arrive, Bob's qubit looks completely random to him.</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>Lo stato di un qubit è descritto da un punto su una sfera, la <b>sfera di Bloch</b>; il polo nord è “certamente +” lungo la verticale. Una singola misura non può rivelare il punto: restituisce solo + o −, e distrugge il resto. La meccanica quantistica vieta anche di copiare uno stato sconosciuto (il teorema di non clonazione). Come può allora Alice dare a Bob un qubit esattamente nello stato del suo, senza inviare il qubit stesso?</p>
+    <p>Nel 1993 Charles Bennett e cinque colleghi trovarono la risposta. Alice e Bob condividono in anticipo una coppia entangled. Alice esegue una misura congiunta sul suo qubit sconosciuto e sulla sua metà della coppia, che ha quattro risultati possibili, e comunica il risultato a Bob per telefono: due bit ordinari. La metà della coppia di Bob è ora nello stato originale, ruotato da una di quattro rotazioni note, e i due bit gli dicono quale rotazione annullare. L'originale di Alice viene distrutto nel processo, quindi nessuna copia viene mai fatta. E nulla viaggia più veloce della luce: finché i bit non arrivano, il qubit di Bob gli appare completamente casuale.</p>
+  </div>
+  <div class="ex" data-l="en"><b class="t">Example</b><p>In 1997 Anton Zeilinger's group in Innsbruck teleported the polarization of photons for the first time. In 2017 a Chinese team teleported qubits from a ground station in Tibet to the Micius satellite, more than 1000 km away. What travels is the state, not the particle.</p></div>
+  <div class="ex" data-l="it"><b class="t">Esempio</b><p>Nel 1997 il gruppo di Anton Zeilinger a Innsbruck teletrasportò per la prima volta la polarizzazione di fotoni. Nel 2017 un gruppo cinese teletrasportò qubit da una stazione a terra in Tibet al satellite Micius, a più di 1000 km di distanza. Ciò che viaggia è lo stato, non la particella.</p></div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">Alice's state and Bob's qubit, step by step</span><span data-l="it">Lo stato di Alice e il qubit di Bob, passo per passo</span></h3>
+        <div class="cv grow" style="min-height:380px"><canvas id="c4a" aria-label="Bloch spheres of the input state and of Bob's qubit"></canvas></div>
+        <div class="legend"><span class="l-fg"><i></i><span data-l="en">Alice's unknown state</span><span data-l="it">stato sconosciuto di Alice</span></span><span class="l-hot"><i></i><span data-l="en">Bob's qubit after Alice's measurement, before his rotation</span><span data-l="it">qubit di Bob dopo la misura di Alice, prima della sua rotazione</span></span><span class="l-acc"><i></i><span data-l="en">after Bob's rotation</span><span data-l="it">dopo la rotazione di Bob</span></span></div>
+      </div>
+      <div class="col">
+        <div class="pane">
+          <h3><span data-l="en">The four results of Alice's measurement</span><span data-l="it">I quattro risultati della misura di Alice</span></h3>
+          <div class="cv" style="height:160px"><canvas id="c4b" aria-label="How often each of Alice's results occurred"></canvas></div>
+        </div>
+        <div class="pane">
+          <h3><span data-l="en">How close Bob's qubit is to the original, run by run</span><span data-l="it">Quanto il qubit di Bob è vicino all'originale, prova per prova</span></h3>
+          <div class="cv" style="height:170px"><canvas id="c4c" aria-label="Fidelity in each run"></canvas></div>
+        </div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="u4"><span class="row"><span><span data-l="en">Alice's state: tilt from the north pole</span><span data-l="it">stato di Alice: inclinazione dal polo nord</span></span><output for="u4" id="o_u4"></output></span><input type="range" id="u4" min="0" max="180" step="1" value="70"></label>
+      <label for="v4"><span class="row"><span><span data-l="en">Alice's state: longitude</span><span data-l="it">stato di Alice: longitudine</span></span><output for="v4" id="o_v4"></output></span><input type="range" id="v4" min="0" max="360" step="1" value="40"></label>
+      <div class="btns"><button id="b4" type="button"><span data-l="en">Teleport once</span><span data-l="it">Teletrasporta una volta</span></button><button id="b4m" type="button"><span data-l="en">Teleport 100 times</span><span data-l="it">Teletrasporta 100 volte</span></button></div>
+    </div>
+    <dl class="ro" id="r4"></dl>
+    <p class="cap" data-l="en">Each run draws one of Alice's four results with the probabilities given by quantum mechanics, computes the state of Bob's qubit and applies the rotation named by the two bits. The fidelity is the probability that Bob's qubit would pass a test for being in Alice's original state: 1 means identical, 1/2 means as good as a random guess.</p>
+    <p class="cap" data-l="it">Ogni prova estrae uno dei quattro risultati di Alice con le probabilità date dalla meccanica quantistica, calcola lo stato del qubit di Bob e applica la rotazione indicata dai due bit. La fedeltà è la probabilità che il qubit di Bob superi un test di essere nello stato originale di Alice: 1 significa identico, 1/2 significa buono quanto un'ipotesi a caso.</p>
+  </div>
+  <p class="short" data-l="en"><b>In short.</b> One shared entangled pair plus two ordinary bits move an unknown quantum state from Alice to Bob, perfectly, without copying it and without anything travelling faster than light.</p>
+  <p class="short" data-l="it"><b>In breve.</b> Una coppia entangled condivisa più due bit ordinari spostano uno stato quantistico sconosciuto da Alice a Bob, perfettamente, senza copiarlo e senza che nulla viaggi più veloce della luce.</p>
+</section>
+
+<!-- 5 -->
+<section id="sec5">
+  <h2><span class="n">5</span><span data-l="en">Better than a fax?</span><span data-l="it">Meglio di un fax?</span></h2>
+  <div class="prose" data-l="en">
+    <p>Is teleportation really doing something a classical channel cannot? Without entanglement, the best Alice can do is a “quantum fax”: measure her qubit, send the result, and let Bob prepare the state that matches it. A single measurement reveals little about the point on the sphere, and on average over all possible states Bob's copy scores a fidelity of exactly 2/3. No classical method does better (Massar and Popescu 1995).</p>
+    <p>Teleportation with perfect pairs scores 1. Real pairs are imperfect. The figure mixes each pair with noise, keeping a fraction \(p\) of perfect pairs, and computes the average fidelity over 600 input states spread over the sphere. It falls along \((1+p)/2\) and crosses the fax limit at \(p=1/3\), which is exactly where the noisy pairs stop being entangled. Beating 2/3 is therefore a practical test that a quantum link really carries entanglement.</p>
+  </div>
+  <div class="prose" data-l="it">
+    <p>Il teletrasporto fa davvero qualcosa che un canale classico non può fare? Senza entanglement, il meglio che Alice possa fare è un “fax quantistico”: misurare il suo qubit, inviare il risultato e lasciare che Bob prepari lo stato corrispondente. Una singola misura rivela poco del punto sulla sfera, e in media su tutti gli stati possibili la copia di Bob ottiene una fedeltà di esattamente 2/3. Nessun metodo classico fa meglio (Massar e Popescu 1995).</p>
+    <p>Il teletrasporto con coppie perfette ottiene 1. Le coppie reali sono imperfette. La figura mescola ogni coppia con del rumore, tenendo una frazione \(p\) di coppie perfette, e calcola la fedeltà media su 600 stati di ingresso distribuiti sulla sfera. Scende lungo \((1+p)/2\) e attraversa il limite del fax a \(p=1/3\), che è esattamente il punto in cui le coppie rumorose smettono di essere entangled. Battere 2/3 è quindi una verifica pratica che un collegamento quantistico trasporta davvero entanglement.</p>
+  </div>
+  <div class="ex" data-l="en"><b class="t">Example</b><p>A weather forecast that only says “rain” or “no rain” is right more often than a coin toss, but it cannot tell you how much rain will fall. The quantum fax is like that forecast: one bit about a continuous quantity. Teleportation passes on the whole state, which is why it can reach a fidelity of 1.</p></div>
+  <div class="ex" data-l="it"><b class="t">Esempio</b><p>Una previsione del tempo che dice solo “pioggia” o “niente pioggia” ci azzecca più spesso di una moneta, ma non può dire quanta pioggia cadrà. Il fax quantistico è come quella previsione: un bit su una grandezza continua. Il teletrasporto trasmette l'intero stato, ed è per questo che può raggiungere una fedeltà di 1.</p></div>
+  <div class="fig">
+    <div class="fig-grid g-3-2">
+      <div class="pane">
+        <h3><span data-l="en">Average fidelity versus the quality of the pairs</span><span data-l="it">Fedeltà media in funzione della qualità delle coppie</span></h3>
+        <div class="cv grow" style="min-height:330px"><canvas id="c5a" aria-label="Average teleportation fidelity versus pair quality, compared with the classical fax"></canvas></div>
+        <div class="legend"><span class="l-acc"><span data-l="en">● teleportation, computed</span><span data-l="it">● teletrasporto, calcolato</span></span><span class="l-hot"><i></i><span data-l="en">quantum fax, simulated</span><span data-l="it">fax quantistico, simulato</span></span><span class="l-teal"><span data-l="en">■ pairs still entangled</span><span data-l="it">■ coppie ancora entangled</span></span></div>
+      </div>
+      <div class="pane">
+        <h3><span data-l="en">The quantum fax, state by state</span><span data-l="it">Il fax quantistico, stato per stato</span></h3>
+        <div class="cv grow" style="min-height:330px"><canvas id="c5b" aria-label="Fax fidelity versus tilt of the input state"></canvas></div>
+        <div class="legend"><span class="l-hot"><span data-l="en">● simulated fax, by tilt from the pole</span><span data-l="it">● fax simulato, per inclinazione dal polo</span></span><span class="l-fg"><i></i>(1 + cos² tilt)/2</span></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <label for="p5"><span class="row"><span><span data-l="en">quality of the pairs p</span><span data-l="it">qualità delle coppie p</span></span><output for="p5" id="o_p5"></output></span><input type="range" id="p5" min="0" max="1" step="0.01" value="0.6"></label>
+      <div class="btns"><button id="b5" type="button"><span data-l="en">Run the fax again</span><span data-l="it">Ripeti il fax</span></button></div>
+    </div>
+    <dl class="ro" id="r5"></dl>
+  </div>
+  <p class="short" data-l="en"><b>In short.</b> Without entanglement no method beats a fidelity of 2/3. Teleportation beats it as long as the pairs are entangled, and reaches 1 with perfect pairs.</p>
+  <p class="short" data-l="it"><b>In breve.</b> Senza entanglement nessun metodo supera una fedeltà di 2/3. Il teletrasporto la supera finché le coppie sono entangled, e raggiunge 1 con coppie perfette.</p>
+</section>
+
+<section>
+  <h2><span data-l="en">Why it matters</span><span data-l="it">Perché conta</span></h2>
+  <p data-l="en">Entanglement started as an objection to quantum mechanics and has become a resource that can be produced, distributed and used.</p>
+  <p data-l="it">L'entanglement è nato come obiezione alla meccanica quantistica ed è diventato una risorsa che si può produrre, distribuire e usare.</p>
+  <div class="apps">
+    <div><b><span data-l="en">Quantum cryptography</span><span data-l="it">Crittografia quantistica</span></b><span data-l="en">In Artur Ekert's 1991 protocol two parties build a secret key from entangled pairs and use a Bell test to check that nobody has intercepted them: an eavesdropper would spoil the violation.</span><span data-l="it">Nel protocollo di Artur Ekert del 1991 due parti costruiscono una chiave segreta da coppie entangled e usano un test di Bell per verificare che nessuno le abbia intercettate: un intruso rovinerebbe la violazione.</span></div>
+    <div><b><span data-l="en">Certified randomness</span><span data-l="it">Casualità certificata</span></b><span data-l="en">If a Bell inequality is violated, the results cannot have been written in advance, so they are random even for someone who built the devices. This is used to generate certified random numbers.</span><span data-l="it">Se una disuguaglianza di Bell è violata, i risultati non possono essere stati scritti in anticipo, quindi sono casuali anche per chi ha costruito i dispositivi. Lo si usa per generare numeri casuali certificati.</span></div>
+    <div><b><span data-l="en">Quantum networks</span><span data-l="it">Reti quantistiche</span></b><span data-l="en">Teleportation and entanglement swapping are the building blocks of quantum repeaters, which aim to link quantum computers over long distances, by fibre and by satellite.</span><span data-l="it">Teletrasporto e scambio di entanglement sono i mattoni dei ripetitori quantistici, che mirano a collegare computer quantistici su lunghe distanze, in fibra e via satellite.</span></div>
+    <div><b><span data-l="en">Quantum computing</span><span data-l="it">Calcolo quantistico</span></b><span data-l="en">Gottesman and Chuang showed in 1999 that logic gates can themselves be teleported, an idea behind several designs of fault-tolerant quantum computers.</span><span data-l="it">Gottesman e Chuang mostrarono nel 1999 che anche le porte logiche si possono teletrasportare, un'idea alla base di diversi progetti di computer quantistici tolleranti ai guasti.</span></div>
+  </div>
+</section>
+
+<section>
+  <h2><span data-l="en">To read more</span><span data-l="it">Per approfondire</span></h2>
+  <ol class="refs">
+    <li>J. S. Bell, Bertlmann's socks and the nature of reality, J. Phys. Colloques 42, C2-41 (1981); reprinted in Speakable and Unspeakable in Quantum Mechanics, Cambridge University Press (1987).</li>
+    <li>A. Einstein, B. Podolsky, N. Rosen, Can quantum-mechanical description of physical reality be considered complete?, Phys. Rev. 47, 777 (1935).</li>
+    <li><span data-l="en">The Nobel Prize in Physics 2022, popular information, nobelprize.org.</span><span data-l="it">Premio Nobel per la Fisica 2022, informazioni divulgative, nobelprize.org.</span></li>
+    <li>A. Zeilinger, Dance of the Photons: From Einstein to Quantum Teleportation, Farrar, Straus and Giroux (2010).</li>
+    <li>C. H. Bennett et al., Teleporting an unknown quantum state via dual classical and Einstein-Podolsky-Rosen channels, Phys. Rev. Lett. 70, 1895 (1993).</li>
+    <li>J.-G. Ren et al., Ground-to-satellite quantum teleportation, Nature 549, 70 (2017).</li>
+  </ol>
+  <p class="xlink"><span data-l="en">All the formulas and five more figures: </span><span data-l="it">Tutte le formule e altre cinque figure: </span><a href="https://marcomauro.github.io/physics-artifact/epr-bell-teleportation/"><span data-l="en">technical page →</span><span data-l="it">pagina tecnica →</span></a></p>
+  <footer><span data-l="en">All computations run in the browser: probabilities from the quantum state of the pairs, random outcomes from a seeded pseudo-random generator.</span><span data-l="it">Tutti i calcoli sono eseguiti nel browser: probabilità dallo stato quantistico delle coppie, risultati casuali da un generatore pseudocasuale con seme.</span></footer>
+</section>
+
+</div>
+<script>
+(() => {
+'use strict';
+const TAU = Math.PI * 2, PI = Math.PI, D2R = PI / 180, SQ2 = Math.SQRT2;
+const MONO = '"IBM Plex Mono", ui-monospace, Menlo, monospace';
+const $ = id => document.getElementById(id);
+let P = {};
+function readPal() {
+  const s = getComputedStyle(document.documentElement), g = n => s.getPropertyValue(n).trim();
+  P = { bg: g('--bg'), panel: g('--panel'), fg: g('--fg'), mut: g('--muted'), rule: g('--rule'), grid: g('--grid'),
+        acc: g('--accent'), hot: g('--hot'), teal: g('--teal') };
+}
+const mfmt = (v, d = 3) => Number.isFinite(v) ? (Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).toFixed(d).replace(/^-/, '−') : '—';
+const pm = (v, e, d = 3) => `${mfmt(v, d)} ± ${mfmt(e, d)}`;
+function fit(cv) {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  const w = Math.max(10, Math.round(r.width)), h = Math.max(10, Math.round(r.height));
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  return { ctx, w, h };
+}
+function ticks(a, b, n) {
+  const span = b - a; if (!(span > 0)) return [a];
+  const s0 = span / n, mag = Math.pow(10, Math.floor(Math.log10(s0))), r = s0 / mag, step = (r < 1.5 ? 1 : r < 3 ? 2 : r < 7 ? 5 : 10) * mag;
+  const out = []; for (let v = Math.ceil(a / step - 1e-9) * step; v <= b + 1e-9 * span; v += step) out.push(+v.toFixed(10)); return out;
+}
+function tfmt(v) { if (Math.abs(v) < 1e-12) return '0'; const a = Math.abs(v); return ((a >= 1e4 || a < 1e-3) ? v.toExponential(0) : String(+v.toPrecision(3))).replace('-', '−'); }
+function frame(ctx, b, xr, yr, o = {}) {
+  const X = v => b.x + (v - xr[0]) / (xr[1] - xr[0]) * b.w, Y = v => b.y + b.h - (v - yr[0]) / (yr[1] - yr[0]) * b.h;
+  ctx.save(); ctx.lineWidth = 1; ctx.font = '10.5px ' + MONO; ctx.fillStyle = P.mut; ctx.strokeStyle = P.grid;
+  const xt = o.xt || ticks(xr[0], xr[1], o.nx || 5), yt = o.yt || ticks(yr[0], yr[1], o.ny || 4), fx = o.fx || tfmt, fy = o.fy || tfmt;
+  for (const v of xt) { const px = Math.round(X(v)) + .5; if (px < b.x - 1 || px > b.x + b.w + 1) continue;
+    ctx.beginPath(); ctx.moveTo(px, b.y); ctx.lineTo(px, b.y + b.h); ctx.stroke(); ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillText(fx(v), px, b.y + b.h + 4); }
+  for (const v of yt) { const py = Math.round(Y(v)) + .5; if (py < b.y - 1 || py > b.y + b.h + 1) continue;
+    ctx.beginPath(); ctx.moveTo(b.x, py); ctx.lineTo(b.x + b.w, py); ctx.stroke(); ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText(fy(v), b.x - 5, py); }
+  ctx.strokeStyle = P.rule; ctx.strokeRect(b.x + .5, b.y + .5, b.w - 1, b.h - 1);
+  ctx.fillStyle = P.mut; ctx.font = 'italic 11.5px ' + MONO;
+  if (o.xl) { ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText(o.xl, b.x + b.w, b.y + b.h + 17); }
+  if (o.yl) { ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillText(o.yl, b.x + 5, b.y + 4); }
+  ctx.restore(); return { X, Y, b, xr, yr };
+}
+function clip(ctx, b) { ctx.save(); ctx.beginPath(); ctx.rect(b.x, b.y, b.w, b.h); ctx.clip(); }
+function poly(ctx, f, xs, ys, col, lw = 1.6, dash) {
+  ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash); ctx.beginPath(); let on = false;
+  for (let i = 0; i < xs.length; i++) { const y = ys[i]; if (!Number.isFinite(y) || !Number.isFinite(xs[i])) { on = false; continue; }
+    const px = f.X(xs[i]), py = f.Y(y); on ? ctx.lineTo(px, py) : ctx.moveTo(px, py); on = true; }
+  ctx.stroke(); ctx.restore();
+}
+function disc(ctx, x, y, r, col, hollow) { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); if (hollow) { ctx.lineWidth = 1.5; ctx.strokeStyle = col; ctx.stroke(); } else { ctx.fillStyle = col; ctx.fill(); } }
+function hline(ctx, f, y, col, dash, lw = 1.2) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(f.b.x, f.Y(y)); ctx.lineTo(f.b.x + f.b.w, f.Y(y)); ctx.stroke(); ctx.restore(); }
+function vline(ctx, f, x, col, dash, lw = 1.2) { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; if (dash) ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(f.X(x), f.b.y); ctx.lineTo(f.X(x), f.b.y + f.b.h); ctx.stroke(); ctx.restore(); }
+function ebar(ctx, f, x, y, e, col) { if (!(e > 0)) return; ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(f.X(x), f.Y(y - e)); ctx.lineTo(f.X(x), f.Y(y + e)); ctx.stroke(); ctx.restore(); }
+function arrow(ctx, x0, y0, x1, y1, col, lw = 2, hd = 8) {
+  const ang = Math.atan2(y1 - y0, x1 - x0), len = Math.hypot(x1 - x0, y1 - y0);
+  ctx.save(); ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - Math.cos(ang) * Math.min(hd, len) * .6, y1 - Math.sin(ang) * Math.min(hd, len) * .6); ctx.stroke();
+  if (len > 3) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - hd * Math.cos(ang - .38), y1 - hd * Math.sin(ang - .38)); ctx.lineTo(x1 - hd * Math.cos(ang + .38), y1 - hd * Math.sin(ang + .38)); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+function label(ctx, s, x, y, col, al = 'left', bl = 'middle', font = '11px ') { ctx.fillStyle = col; ctx.font = font + MONO; ctx.textAlign = al; ctx.textBaseline = bl; ctx.fillText(s, x, y); }
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function gauss(R) { let u = 0; while (u === 0) u = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * R()); }
+function readouts(el, rows) { el.innerHTML = rows.map(([k, v, c]) => `<div><dt>${k}</dt><dd class="${c || ''}">${v}</dd></div>`).join(''); }
+const tr = (en, it) => document.documentElement.getAttribute('data-ui') === 'it' ? it : en;
+function setOut(id, txt) { const o = $('o_' + id); if (o) o.textContent = txt; }
+function hex2rgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function mix(a, b, t) { const A = hex2rgb(a), B = hex2rgb(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; }
+/* ================================================================ linear algebra */
+// real matrices as arrays of rows; basis of two qubits |AB> = |00>,|01>,|10>,|11>, |0> = up
+const I2 = [[1, 0], [0, 1]], SX = [[0, 1], [1, 0]], SZ = [[1, 0], [0, -1]];
+const kron = (A, B) => { const n = A.length, m = B.length, K = []; for (let i = 0; i < n * m; i++) { K.push([]); for (let j = 0; j < n * m; j++) K[i].push(A[(i / m) | 0][(j / m) | 0] * B[i % m][j % m]); } return K; };
+const mmul = (A, B) => A.map(r => B[0].map((_, j) => r.reduce((s, v, k) => s + v * B[k][j], 0)));
+const trace = A => A.reduce((s, r, i) => s + r[i], 0);
+const trMul = (A, B) => { let s = 0; for (let i = 0; i < A.length; i++) for (let k = 0; k < A.length; k++) s += A[i][k] * B[k][i]; return s; };
+const YY = [[0, 0, 0, -1], [0, 0, 1, 0], [0, 1, 0, 0], [-1, 0, 0, 0]];   // sigma_y (x) sigma_y, a real matrix
+function jacobi(A0) {   // symmetric eigen-decomposition: A = V diag(vals) V^T
+  const n = A0.length, A = A0.map(r => r.slice()), V = A.map((_, i) => A.map((__, j) => +(i === j)));
+  for (let sw = 0; sw < 80; sw++) {
+    let off = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += A[i][j] * A[i][j];
+    if (off < 1e-26) break;
+    for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+      if (Math.abs(A[p][q]) < 1e-300) continue;
+      const th = (A[q][q] - A[p][p]) / (2 * A[p][q]), t = (th >= 0 ? 1 : -1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+      for (let k = 0; k < n; k++) { const akp = A[k][p], akq = A[k][q]; A[k][p] = c * akp - s * akq; A[k][q] = s * akp + c * akq; }
+      for (let k = 0; k < n; k++) { const apk = A[p][k], aqk = A[q][k]; A[p][k] = c * apk - s * aqk; A[q][k] = s * apk + c * aqk; }
+      for (let k = 0; k < n; k++) { const vkp = V[k][p], vkq = V[k][q]; V[k][p] = c * vkp - s * vkq; V[k][q] = s * vkp + c * vkq; }
+    }
+  }
+  return { vals: A.map((r, i) => r[i]), vecs: V };
+}
+function msqrt(A) { const { vals, vecs } = jacobi(A), n = A.length, R = [];
+  for (let i = 0; i < n; i++) { R.push([]); for (let j = 0; j < n; j++) { let s = 0; for (let k = 0; k < n; k++) s += vecs[i][k] * Math.sqrt(Math.max(0, vals[k])) * vecs[j][k]; R[i].push(s); } } return R; }
+
+/* ================================================================ the state family and its invariants */
+function rhoFam(th, p) {   // p |psi><psi| + (1-p) 1/4, psi = cos th |01> - sin th |10>
+  const v = [0, Math.cos(th), -Math.sin(th), 0], R = [];
+  for (let i = 0; i < 4; i++) { R.push([]); for (let j = 0; j < 4; j++) R[i].push(p * v[i] * v[j] + (i === j ? (1 - p) / 4 : 0)); } return R;
+}
+const proj = (ang, s) => { const a = [Math.sin(ang), Math.cos(ang)]; return [[(1 + s * a[1]) / 2, s * a[0] / 2], [s * a[0] / 2, (1 - s * a[1]) / 2]]; };   // (1 + s a.sigma)/2, a in x-z
+function joint(rho, al, be) {   // P(s,t) for s,t = +1,-1 (index 0 = +1)
+  const P2 = [[0, 0], [0, 0]]; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) P2[i][j] = trMul(rho, kron(proj(al, 1 - 2 * i), proj(be, 1 - 2 * j))); return P2;
+}
+function condB(rho, al) {   // conditional Bloch vectors (x, z) of B and probabilities for A's outcomes
+  const out = [];
+  for (const s of [1, -1]) { const M = mmul(kron(proj(al, s), I2), rho);
+    const rB = [[M[0][0] + M[2][2], M[0][1] + M[2][3]], [M[1][0] + M[3][2], M[1][1] + M[3][3]]], pr = rB[0][0] + rB[1][1];
+    out.push({ p: pr, x: pr > 1e-15 ? 2 * rB[0][1] / pr : 0, z: pr > 1e-15 ? (rB[0][0] - rB[1][1]) / pr : 0 }); }
+  return out;
+}
+function invariants(rho) {
+  const sq = msqrt(rho), R = mmul(mmul(sq, mmul(mmul(YY, rho), YY)), sq), lam = jacobi(R).vals.map(v => Math.sqrt(Math.max(0, v))).sort((a, b) => b - a);
+  const C = Math.max(0, lam[0] - lam[1] - lam[2] - lam[3]);
+  const PT = rho.map((r, i) => r.map((_, j) => rho[(i & 2) | (j & 1)][(j & 2) | (i & 1)]));   // partial transpose on B
+  const ppt = Math.min(...jacobi(PT).vals);
+  // correlation matrix; for real rho the mixed terms with one sigma_y vanish
+  const T = [[trMul(rho, kron(SX, SX)), 0, trMul(rho, kron(SX, SZ))], [0, trMul(rho, YY), 0], [trMul(rho, kron(SZ, SX)), 0, trMul(rho, kron(SZ, SZ))]];
+  const TT = T[0].map((_, j) => T[0].map((__, k) => T.reduce((s, r) => s + r[j] * r[k], 0)));
+  const u = jacobi(TT).vals.sort((a, b) => b - a), Smax = 2 * Math.sqrt(Math.max(0, u[0] + u[1]));
+  return { C, ppt, Smax };
+}
+const fFam = (th, p) => (1 + p * (1 + 2 * Math.sin(2 * th))) / 4;
+
+const SINGLET = rhoFam(PI / 4, 1);
+function sample(P2, N, R) { const c = [0, 0, 0, 0], cum = [P2[0][0], P2[0][0] + P2[0][1], P2[0][0] + P2[0][1] + P2[1][0]];
+  for (let n = 0; n < N; n++) { const u = R(); c[u < cum[0] ? 0 : u < cum[1] ? 1 : u < cum[2] ? 2 : 3]++; } return c; }
+const Eof = c => (c[0] - c[1] - c[2] + c[3]) / (c[0] + c[1] + c[2] + c[3]);
+// complex 2x2 as [re[4], im[4]]; Pauli corrections
+const CI = [[1, 0, 0, 1], [0, 0, 0, 0]], CX = [[0, 1, 1, 0], [0, 0, 0, 0]], CY = [[0, 0, 0, 0], [0, -1, 1, 0]], CZ = [[1, 0, 0, -1], [0, 0, 0, 0]];
+const PAULI = [CI, CX, CY, CZ], PNAME = ['𝟙', 'X', 'Y', 'Z'];
+const BELL = [[1, 0, 0, 1].map(v => v / SQ2), [1, 0, 0, -1].map(v => v / SQ2), [0, 1, 1, 0].map(v => v / SQ2), [0, 1, -1, 0].map(v => v / SQ2)];   // Phi+, Phi-, Psi+, Psi- on qubits 1,2
+const BNAME = ['Φ⁺', 'Φ⁻', 'Ψ⁺', 'Ψ⁻'];
+function c2mul(A, B) { const r = [0, 0, 0, 0], i = [0, 0, 0, 0];
+  for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let k = 0; k < 2; k++) { const ar = A[0][2 * a + k], ai = A[1][2 * a + k], br = B[0][2 * k + b], bi = B[1][2 * k + b]; r[2 * a + b] += ar * br - ai * bi; i[2 * a + b] += ar * bi + ai * br; }
+  return [r, i]; }
+const c2dag = A => [[A[0][0], A[0][2], A[0][1], A[0][3]], [-A[1][0], -A[1][2], -A[1][1], -A[1][3]]];
+const inputState = (u, v) => [Math.cos(u / 2), 0, Math.sin(u / 2) * Math.cos(v), Math.sin(u / 2) * Math.sin(v)];   // [re0, im0, re1, im1]
+function bobStates(phi, r23) {   // unnormalized state of qubit 3 for each Bell outcome on qubits 1,2
+  const out = [];
+  for (const be of BELL) { const re = [0, 0, 0, 0], im = [0, 0, 0, 0];
+    for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let a2 = 0; a2 < 2; a2++) for (let b2 = 0; b2 < 2; b2++) {
+      const w = be[2 * a + b] * be[2 * a2 + b2]; if (!w) continue;
+      const fr = phi[2 * a] * phi[2 * a2] + phi[2 * a + 1] * phi[2 * a2 + 1], fi = phi[2 * a + 1] * phi[2 * a2] - phi[2 * a] * phi[2 * a2 + 1];   // phi_a conj(phi_a2)
+      for (let c = 0; c < 2; c++) for (let c2 = 0; c2 < 2; c2++) { const rr = r23[2 * b + c][2 * b2 + c2] * w; re[2 * c + c2] += fr * rr; im[2 * c + c2] += fi * rr; } }
+    out.push([re, im]); }
+  return out;
+}
+function fidelity(phi, s) { // <phi| s |phi> for normalized 2x2 s
+  let v = 0; for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) { const pr = phi[2 * a] * phi[2 * b] + phi[2 * a + 1] * phi[2 * b + 1], pi = phi[2 * a] * phi[2 * b + 1] - phi[2 * a + 1] * phi[2 * b];  // conj(phi_a) phi_b
+    v += pr * s[0][2 * a + b] - pi * s[1][2 * a + b]; } return v; }
+const bloch = s => { const t = s[0][0] + s[0][3]; return [2 * s[0][1] / t, -2 * s[1][1] / t, (s[0][0] - s[0][3]) / t]; };
+const CORR = (() => {   // choose for each outcome the Pauli that gives fidelity 1 with the pure singlet
+  const phi = inputState(1.1, 0.7), bs = bobStates(phi, SINGLET);
+  return bs.map(s => { let best = 0, bf = -1; PAULI.forEach((U, k) => { const t = c2mul(c2mul(U, s), c2dag(U)), f = fidelity(phi, t) / (s[0][0] + s[0][3]); if (f > bf) { bf = f; best = k; } }); return best; });
+})();
+function teleport(phi, r23) { return bobStates(phi, r23).map((s, k) => { const pr = s[0][0] + s[0][3], U = PAULI[CORR[k]], t = c2mul(c2mul(U, s), c2dag(U));
+  return { p: pr, raw: s, cor: t, F: fidelity(phi, t) / pr }; }); }
+const FIB = (() => { const M = 600, g = PI * (3 - Math.sqrt(5)), pts = []; for (let i = 0; i < M; i++) { const z = 1 - 2 * (i + 0.5) / M; pts.push(inputState(Math.acos(z), i * g)); } return pts; })();
+function avgF(th, p) { const r23 = rhoFam(th, p); let s = 0; for (const phi of FIB) for (const o of teleport(phi, r23)) s += o.p * o.F; return s / FIB.length; }
+
+function msg(ctx, w, h, s) { ctx.fillStyle = P.mut; ctx.font = '12px ' + MONO; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, w / 2, h / 2); }
+/* ================================================================ 1 twin coins */
+const S1 = { th: 0, seed: 1, sweep: null, list: null, cur: null };
+function run1() {
+  const R = rng(300 + S1.seed), N = 2000;
+  S1.sweep = []; for (let k = 0; k <= 18; k++) { const c = sample(joint(SINGLET, 0, k * 10 * D2R), N, R); S1.sweep.push([k * 10, (c[1] + c[2]) / N]); }
+  const P2 = joint(SINGLET, 0, S1.th * D2R); S1.cur = sample(P2, N, R);
+  const cum = [P2[0][0], P2[0][0] + P2[0][1], P2[0][0] + P2[0][1] + P2[1][0]]; S1.list = [];
+  for (let n = 0; n < 24; n++) { const u = R(), k = u < cum[0] ? 0 : u < cum[1] ? 1 : u < cum[2] ? 2 : 3; S1.list.push([k < 2 ? 1 : -1, k % 2 ? -1 : 1]); }
+}
+function draw1() {
+  setOut('t1', S1.th + '°');
+  const ca = fit($('c1a')), cb = fit($('c1b')), cc = fit($('c1c')), N = 2000, c = S1.cur, opp = (c[1] + c[2]) / N;
+  { const { ctx, w, h } = ca, bx = { x: 46, y: 10, w: w - 58, h: h - 42 };
+    const f = frame(ctx, bx, [0, 180], [0, 1.05], { xl: tr('angle θ (°)', 'angolo θ (°)'), xt: [0, 45, 90, 135, 180], ny: 4, fy: v => Math.round(v * 100) + '%' });
+    const xs = [], ys = []; for (let i = 0; i <= 180; i++) { xs.push(i); ys.push((1 + Math.cos(i * D2R)) / 2); } poly(ctx, f, xs, ys, P.fg, 1.6);
+    for (const [x, q] of S1.sweep) disc(ctx, f.X(x), f.Y(q), 3.2, P.acc);
+    disc(ctx, f.X(S1.th), f.Y(opp), 6, P.acc, true);
+  }
+  { const { ctx, w, h } = cb, n = S1.list.length, cw = (w - 70) / n, y1 = h * 0.32, y2 = h * 0.68;
+    label(ctx, 'Alice', 8, y1, P.mut); label(ctx, 'Bob', 8, y2, P.mut);
+    S1.list.forEach(([a, b], i) => { const x = 62 + i * cw + cw / 2;
+      for (const [v, y] of [[a, y1], [b, y2]]) { ctx.fillStyle = v > 0 ? P.acc : mix(P.panel, P.fg, 0.12); ctx.fillRect(x - cw * 0.38, y - 11, cw * 0.76, 22); label(ctx, v > 0 ? '+' : '−', x, y, v > 0 ? P.panel : P.fg, 'center', 'middle', '12px '); }
+      if (a !== b) { ctx.strokeStyle = P.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y1 + 12); ctx.lineTo(x, y2 - 12); ctx.stroke(); } });
+  }
+  { const { ctx, w, h } = cc, bx = { x: 60, y: 6, w: w - 72, h: h - 28 }, pa = (c[0] + c[1]) / N, pb = (c[0] + c[2]) / N;
+    const f = frame(ctx, bx, [0, 1], [-0.5, 1.5], { yt: [], xt: [0, 0.25, 0.5, 0.75, 1], fx: v => Math.round(v * 100) + '%' });
+    vline(ctx, f, 0.5, P.mut, [4, 3], 1);
+    [[pa, 'Alice +', 1], [pb, 'Bob +', 0]].forEach(([v, lb, row]) => { const y0 = f.Y(row + 0.3), y1 = f.Y(row - 0.3); ctx.fillStyle = mix(P.panel, P.acc, 0.7); ctx.fillRect(f.X(0), y0, f.X(v) - f.X(0), y1 - y0); label(ctx, lb, bx.x - 6, (y0 + y1) / 2, P.mut, 'right'); });
+  }
+  readouts($('r1'), [
+    [tr('opposite results at this angle: measured | predicted', 'risultati opposti a questo angolo: misurati | previsti'), `${(100 * opp).toFixed(1)}% | ${(50 * (1 + Math.cos(S1.th * D2R))).toFixed(1)}%`, 'acc'],
+    [tr('Alice +, Bob + on their own', 'Alice +, Bob + da soli'), `${(100 * (c[0] + c[1]) / N).toFixed(1)}%, ${(100 * (c[0] + c[2]) / N).toFixed(1)}%`],
+    [tr('pairs at this angle', 'coppie a questo angolo'), String(N)]]);
+}
+$('t1').addEventListener('input', () => { S1.th = +$('t1').value; run1(); draw1(); });
+$('b1').addEventListener('click', () => { S1.seed++; run1(); draw1(); });
+
+/* ================================================================ 2 Bell's game (CHSH) */
+// questions x, y in {0,1}; answers +/-1; win if equal, except x = y = 1 where they must differ.
+// Entangled team: Alice measures at 0 or 90 deg, Bob at 45 or -45 deg on a noisy singlet, and Bob flips his result.
+const ALPHA = [0, 90], BETA = [45, -45];
+const S2 = { p: 1, N: 2000, seed: 1, runQ: null, runC: null };
+const wins = (x, y, a, b) => (x & y) ? a !== b : a === b;
+function tables() { const out = []; for (let m = 0; m < 16; m++) { const a = [(m & 1) ? 1 : -1, (m & 2) ? 1 : -1], b = [(m & 4) ? 1 : -1, (m & 8) ? 1 : -1]; let wn = 0;
+  for (let x = 0; x < 2; x++) for (let y = 0; y < 2; y++) wn += wins(x, y, a[x], b[y]); out.push({ a, b, w: wn / 4 }); } return out; }
+function winQ(p) { const rho = rhoFam(PI / 4, p); let s = 0; for (let x = 0; x < 2; x++) for (let y = 0; y < 2; y++) { const P2 = joint(rho, ALPHA[x] * D2R, BETA[y] * D2R);
+  for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) if (wins(x, y, 1 - 2 * i, -(1 - 2 * j))) s += P2[i][j] / 4; } return s; }
+function run2() {
+  const R = rng(900 + 17 * S2.seed), N = S2.N, rho = rhoFam(PI / 4, S2.p), PP = [0, 1].map(x => [0, 1].map(y => joint(rho, ALPHA[x] * D2R, BETA[y] * D2R)));
+  const best = tables().reduce((a, t) => t.w > a.w ? t : a), q = [], c = []; let wq = 0, wc = 0;
+  for (let n = 1; n <= N; n++) { const x = R() < 0.5 ? 0 : 1, y = R() < 0.5 ? 0 : 1, P2 = PP[x][y], u = R();
+    const k = u < P2[0][0] ? 0 : u < P2[0][0] + P2[0][1] ? 1 : u < P2[0][0] + P2[0][1] + P2[1][0] ? 2 : 3, a = k < 2 ? 1 : -1, b = -(k % 2 ? -1 : 1);
+    wq += wins(x, y, a, b); wc += wins(x, y, best.a[x], best.b[y]);
+    if (n % Math.max(1, Math.floor(N / 400)) === 0 || n === N) { q.push([n, wq / n]); c.push([n, wc / n]); } }
+  S2.runQ = q; S2.runC = c;
+}
+function draw2() {
+  setOut('p2', S2.p.toFixed(2));
+  const ca = fit($('c2a')), cb = fit($('c2b')), cc = fit($('c2c')), N = S2.N, wq = winQ(S2.p);
+  { const { ctx, w, h } = ca, bx = { x: 46, y: 10, w: w - 58, h: h - 42 };
+    const f = frame(ctx, bx, [0, N], [0.5, 1], { xl: tr('rounds played', 'turni giocati'), ny: 5, fy: v => Math.round(v * 100) + '%' });
+    hline(ctx, f, 0.75, P.mut, [5, 4]); hline(ctx, f, Math.cos(PI / 8) ** 2, P.mut, [5, 4]);
+    clip(ctx, bx); poly(ctx, f, S2.runC.map(v => v[0]), S2.runC.map(v => v[1]), P.hot, 2); poly(ctx, f, S2.runQ.map(v => v[0]), S2.runQ.map(v => v[1]), P.acc, 2); ctx.restore();
+  }
+  { const { ctx, w, h } = cb, bx = { x: 40, y: 8, w: w - 50, h: h - 28 }, T = tables();
+    const f = frame(ctx, bx, [-0.5, 15.5], [0, 1], { xt: [], ny: 4, fy: v => Math.round(v * 100) + '%' });
+    T.forEach((t, i) => { const x0 = f.X(i - 0.38), x1 = f.X(i + 0.38); ctx.fillStyle = mix(P.panel, P.hot, t.w > 0.5 ? 0.8 : 0.35); ctx.fillRect(x0, f.Y(t.w), x1 - x0, f.Y(0) - f.Y(t.w)); });
+    hline(ctx, f, wq, P.acc, [5, 3], 1.6); label(ctx, tr('entangled', 'entangled'), bx.x + bx.w - 4, f.Y(wq) - 7, P.acc, 'right', 'middle', '10.5px ');
+    label(ctx, tr('16 tables', '16 tabelle'), bx.x + bx.w / 2, bx.y + bx.h + 4, P.mut, 'center', 'top', '10.5px ');
+  }
+  { const { ctx, w, h } = cc, bx = { x: 40, y: 8, w: w - 50, h: h - 34 };
+    const f = frame(ctx, bx, [0, 1], [0.5, 0.9], { xl: tr('source quality', 'qualità della sorgente'), ny: 4, fy: v => Math.round(v * 100) + '%' });
+    hline(ctx, f, 0.75, P.hot, null, 1.4); const xs = [], ys = []; for (let j = 0; j <= 100; j++) { xs.push(j / 100); ys.push(winQ(j / 100)); } poly(ctx, f, xs, ys, P.acc, 2);
+    vline(ctx, f, 1 / SQ2, P.mut, [4, 3], 1); disc(ctx, f.X(S2.p), f.Y(wq), 5, P.acc);
+  }
+  const last = a => a[a.length - 1][1];
+  readouts($('r2'), [
+    [tr('entangled team: won in this game | expected', 'squadra entangled: vinti in questo gioco | attesi'), `${(100 * last(S2.runQ)).toFixed(1)}% | ${(100 * wq).toFixed(1)}%`, 'acc'],
+    [tr('best prepared answers: won | expected', 'migliori risposte preparate: vinti | attesi'), `${(100 * last(S2.runC)).toFixed(1)}% | 75.0%`, 'hot'],
+    [tr('best of the 16 tables', 'migliore delle 16 tabelle'), `${(100 * Math.max(...tables().map(t => t.w))).toFixed(0)}%`],
+    [tr('quality needed to beat 75%', 'qualità necessaria per superare il 75%'), mfmt(1 / SQ2, 3)],
+    [tr('rounds', 'turni'), String(N)]]);
+}
+$('p2').addEventListener('input', () => { S2.p = +$('p2').value; run2(); draw2(); });
+$('n2').addEventListener('change', () => { S2.N = +$('n2').value; run2(); draw2(); });
+$('b2').addEventListener('click', () => { S2.seed++; run2(); draw2(); });
+
+/* ================================================================ 3 no messages */
+const S3 = { word: 'Hello', per: 200, seed: 1, res: null };
+function bitsOf(wd) { const out = []; for (const ch of wd) { const c = ch.charCodeAt(0) & 255; for (let k = 7; k >= 0; k--) out.push((c >> k) & 1); } return out; }
+function run3() {
+  const R = rng(4000 + 7 * S3.seed), bits = bitsOf(S3.word), per = S3.per, res = [];
+  const P0 = joint(SINGLET, 0, 0), P1 = joint(SINGLET, 90 * D2R, 0);   // Alice vertical (0) or horizontal (1); Bob always vertical
+  for (const bt of bits) { const P2 = bt ? P1 : P0, c = sample(P2, per, R), plus = (c[0] + c[2]) / per;
+    res.push({ bit: bt, plus, opp: (c[1] + c[2]) / per, guess: plus > 0.5 ? 1 : plus < 0.5 ? 0 : (R() < 0.5 ? 1 : 0) }); }   // Bob's best guess; ties by a fair coin
+  S3.res = res;
+}
+function draw3() {
+  const ca = fit($('c3a')), cb = fit($('c3b')), res = S3.res, n = res.length;
+  if (!n) { msg(ca.ctx, ca.w, ca.h, tr('type a word', 'scrivere una parola')); readouts($('r3'), []); $('bits3').textContent = ''; return; }
+  { const { ctx, w, h } = ca, bx = { x: 40, y: 10, w: w - 50, h: h - 36 };
+    const f = frame(ctx, bx, [-0.5, n - 0.5], [0, 1], { xt: [], ny: 4, fy: v => Math.round(v * 100) + '%' });
+    const bw = Math.max(1, bx.w / n * 0.7);
+    res.forEach((r, i) => { ctx.fillStyle = r.bit ? P.hot : P.acc; const y = f.Y(r.plus); ctx.fillRect(f.X(i) - bw / 2, y, bw, f.Y(0) - y); });
+    hline(ctx, f, 0.5, P.fg, [5, 4], 1.2);
+    label(ctx, tr(`${n} bits`, `${n} bit`), bx.x + bx.w / 2, bx.y + bx.h + 4, P.mut, 'center', 'top', '10.5px ');
+  }
+  const mean = (b, k) => { const s = res.filter(r => r.bit === b); return s.length ? s.reduce((a, r) => a + r[k], 0) / s.length : NaN; };
+  { const { ctx, w, h } = cb, bx = { x: 40, y: 10, w: w - 50, h: h - 36 };
+    const f = frame(ctx, bx, [-0.5, 1.5], [0, 1.05], { xt: [], ny: 4, fy: v => Math.round(v * 100) + '%' });
+    [[0, P.acc, 'bit 0'], [1, P.hot, 'bit 1']].forEach(([b, col, lb]) => {
+      const v = mean(b, 'opp'); if (!Number.isFinite(v)) return; const x0 = f.X(b - 0.3), x1 = f.X(b + 0.3); ctx.fillStyle = col; ctx.fillRect(x0, f.Y(v), x1 - x0, f.Y(0) - f.Y(v));
+      label(ctx, lb, f.X(b), bx.y + bx.h + 4, P.mut, 'center', 'top', '10.5px '); label(ctx, `${(100 * v).toFixed(1)}%`, f.X(b), f.Y(v) - 8, P.fg, 'center', 'middle', '11px '); });
+  }
+  const guess = res.map(r => r.guess), ok = guess.filter((g, i) => g === res[i].bit).length / n;
+  let txt = ''; for (let i = 0; i + 7 < guess.length; i += 8) { let c = 0; for (let k = 0; k < 8; k++) c = (c << 1) | guess[i + k]; txt += c >= 32 && c < 127 ? String.fromCharCode(c) : '·'; }
+  const esc = s => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  $('bits3').innerHTML = `<b>${tr('Alice sends', 'Alice invia')}:</b> ${res.map(r => r.bit).join('')}<br><b>${tr('Bob reads', 'Bob legge')}:</b> ${guess.join('')}<br><b>${tr('decoded', 'decodificato')}:</b> “${esc(txt)}” ${tr('instead of', 'invece di')} “${esc(S3.word)}”`;
+  readouts($('r3'), [
+    [tr('Bob +: when Alice sent 0 | 1', 'Bob +: quando Alice inviava 0 | 1'), `${(100 * mean(0, 'plus')).toFixed(1)}% | ${(100 * mean(1, 'plus')).toFixed(1)}%`, 'acc'],
+    [tr('bits Bob guessed right', 'bit indovinati da Bob'), `${(100 * ok).toFixed(1)}%`, 'hot'],
+    [tr('after comparing lists: opposite for bit 0 | 1', 'dopo il confronto: opposti per bit 0 | 1'), `${(100 * mean(0, 'opp')).toFixed(1)}% | ${(100 * mean(1, 'opp')).toFixed(1)}%`],
+    [tr('pairs used', 'coppie usate'), String(n * S3.per)]]);
+}
+let db3 = 0; $('w3').addEventListener('input', () => { clearTimeout(db3); db3 = setTimeout(() => { S3.word = $('w3').value.slice(0, 10); run3(); draw3(); }, 200); });
+$('n3').addEventListener('change', () => { S3.per = +$('n3').value; run3(); draw3(); });
+$('b3').addEventListener('click', () => { S3.seed++; run3(); draw3(); });
+
+/* ================================================================ 4 teleportation */
+const S4 = { u: 70, v: 40, seed: 1, R: null, runs: [], last: null };
+function proj3(v, R, cx, cy) { const az = -35 * D2R, el = 18 * D2R, x1 = v[0] * Math.cos(az) - v[1] * Math.sin(az), y1 = v[0] * Math.sin(az) + v[1] * Math.cos(az);
+  return [cx + R * x1, cy - R * (v[2] * Math.cos(el) - y1 * Math.sin(el))]; }
+function sphere3(ctx, cx, cy, R, title) {
+  ctx.strokeStyle = P.rule; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.stroke();
+  ctx.strokeStyle = P.grid; ctx.beginPath(); for (let i = 0; i <= 120; i++) { const t = i / 120 * TAU, [px, py] = proj3([Math.cos(t), Math.sin(t), 0], R, cx, cy); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); } ctx.stroke();
+  const [nx, ny] = proj3([0, 0, 1], R, cx, cy); label(ctx, '+', nx, ny - 8, P.mut, 'center', 'middle', '11px ');
+  label(ctx, title, cx, cy + R + 14, P.mut, 'center', 'top', '11px ');
+}
+function teleportOnce() {
+  const phi = inputState(S4.u * D2R, S4.v * D2R), out = teleport(phi, SINGLET), u = S4.R(); let k = 0, c = out[0].p; while (u > c && k < 3) { k++; c += out[k].p; }
+  S4.last = { k, raw: out[k].raw, cor: out[k].cor, F: out[k].F }; S4.runs.push({ k, F: out[k].F });
+}
+function draw4() {
+  setOut('u4', S4.u + '°'); setOut('v4', S4.v + '°');
+  const ca = fit($('c4a')), cb = fit($('c4b')), cc = fit($('c4c'));
+  const vin = [Math.sin(S4.u * D2R) * Math.cos(S4.v * D2R), Math.sin(S4.u * D2R) * Math.sin(S4.v * D2R), Math.cos(S4.u * D2R)];
+  { const { ctx, w, h } = ca, R = Math.min(w / 4 - 34, h / 2 - 40), y = h / 2 - 6, xa = w / 4, xb = 3 * w / 4;
+    sphere3(ctx, xa, y, R, 'Alice'); sphere3(ctx, xb, y, R, 'Bob');
+    const pa = proj3(vin, R, xa, y); arrow(ctx, xa, y, pa[0], pa[1], P.fg, 2.4);
+    if (S4.last) { const b0 = bloch(S4.last.raw), b1 = bloch(S4.last.cor), q0 = proj3(b0, R, xb, y), q1 = proj3(b1, R, xb, y);
+      arrow(ctx, xb, y, q0[0], q0[1], P.hot, 1.8); arrow(ctx, xb, y, q1[0], q1[1], P.acc, 2.4);
+      label(ctx, `${tr('result', 'risultato')} ${['Φ⁺', 'Φ⁻', 'Ψ⁺', 'Ψ⁻'][S4.last.k]} → ${tr('rotation', 'rotazione')} ${PNAME[CORR[S4.last.k]]}`, w / 2, 14, P.hot, 'center', 'middle', '11.5px '); }
+    else label(ctx, tr('press “Teleport once”', 'premere “Teletrasporta una volta”'), xb, y, P.mut, 'center', 'middle');
+    ctx.strokeStyle = P.teal; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(xa + R + 10, y); ctx.lineTo(xb - R - 10, y); ctx.stroke(); ctx.setLineDash([]);
+    label(ctx, tr('2 bits', '2 bit'), w / 2, y - 10, P.teal, 'center', 'middle', '11px ');
+  }
+  { const { ctx, w, h } = cb, bx = { x: 40, y: 8, w: w - 50, h: h - 30 }, cnt = [0, 0, 0, 0]; S4.runs.forEach(r => cnt[r.k]++);
+    const n = S4.runs.length, f = frame(ctx, bx, [-0.5, 3.5], [0, Math.max(0.6, ...cnt.map(c => (n ? c / n : 0) * 1.1))], { xt: [], ny: 3, fy: v => Math.round(v * 100) + '%' });
+    hline(ctx, f, 0.25, P.mut, [4, 3], 1);
+    cnt.forEach((c, i) => { const v = n ? c / n : 0, x0 = f.X(i - 0.3), x1 = f.X(i + 0.3); ctx.fillStyle = mix(P.panel, P.hot, 0.7); ctx.fillRect(x0, f.Y(v), x1 - x0, f.Y(0) - f.Y(v));
+      label(ctx, ['Φ⁺', 'Φ⁻', 'Ψ⁺', 'Ψ⁻'][i], f.X(i), bx.y + bx.h + 4, P.mut, 'center', 'top', '10.5px '); });
+  }
+  { const { ctx, w, h } = cc, bx = { x: 40, y: 8, w: w - 50, h: h - 34 }, n = S4.runs.length;
+    const f = frame(ctx, bx, [0, Math.max(10, n)], [0.4, 1.05], { xl: tr('run', 'prova'), ny: 3 });
+    hline(ctx, f, 2 / 3, P.mut, [4, 3], 1); S4.runs.forEach((r, i) => disc(ctx, f.X(i + 1), f.Y(r.F), n > 60 ? 2 : 3, P.acc));
+  }
+  const n = S4.runs.length, mF = n ? S4.runs.reduce((a, r) => a + r.F, 0) / n : NaN;
+  let nos = [0, 0, 0]; teleport(inputState(S4.u * D2R, S4.v * D2R), SINGLET).forEach(q => { const b = bloch(q.raw); for (let i = 0; i < 3; i++) nos[i] += q.p * b[i]; });
+  readouts($('r4'), [
+    [tr('runs', 'prove'), String(n)],
+    [tr('fidelity, last run | average', 'fedeltà, ultima prova | media'), n ? `${mfmt(S4.last.F, 4)} | ${mfmt(mF, 4)}` : '…', 'acc'],
+    [tr('Bob\'s qubit before the bits: distance from the centre', 'qubit di Bob prima dei bit: distanza dal centro'), mfmt(Math.hypot(...nos), 6), 'hot'],
+    [tr('each result expected with probability', 'ogni risultato atteso con probabilità'), '25%']]);
+}
+for (const [id, k] of [['u4', 'u'], ['v4', 'v']]) $(id).addEventListener('input', () => { S4[k] = +$(id).value; S4.runs = []; S4.last = null; draw4(); });
+$('b4').addEventListener('click', () => { teleportOnce(); draw4(); });
+$('b4m').addEventListener('click', () => { for (let i = 0; i < 100; i++) teleportOnce(); draw4(); });
+
+/* ================================================================ 5 fax */
+const S5 = { p: 0.6, seed: 1, curve: null, fax: null };
+function runFax() {   // measure the input along z, send the bit, Bob prepares the matching pole state
+  const R = rng(777 + 5 * S5.seed), M = 20000, bins = 18, sum = new Array(bins).fill(0), cnt = new Array(bins).fill(0); let tot = 0, tot2 = 0;
+  for (let i = 0; i < M; i++) { const z = 2 * R() - 1, th = Math.acos(z), pUp = (1 + z) / 2, up = R() < pUp, F = up ? (1 + z) / 2 : (1 - z) / 2;
+    tot += F; tot2 += F * F; const b = Math.min(bins - 1, Math.floor(th / PI * bins)); sum[b] += F; cnt[b]++; }
+  const mean = tot / M; S5.fax = { mean, err: Math.sqrt((tot2 / M - mean * mean) / M), bins: sum.map((s, b) => [(b + 0.5) * 180 / bins, cnt[b] ? s / cnt[b] : NaN]) };
+}
+function draw5() {
+  setOut('p5', S5.p.toFixed(2));
+  if (!S5.curve) { S5.curve = []; for (let j = 0; j <= 20; j++) S5.curve.push([j / 20, avgF(PI / 4, j / 20)]); }
+  const ca = fit($('c5a')), cb = fit($('c5b')), F = avgF(PI / 4, S5.p);
+  { const { ctx, w, h } = ca, bx = { x: 46, y: 10, w: w - 58, h: h - 42 };
+    const f = frame(ctx, bx, [0, 1], [0.45, 1.02], { xl: tr('quality of the pairs p', 'qualità delle coppie p'), ny: 4 });
+    ctx.fillStyle = mix(P.panel, P.teal, 0.16); ctx.fillRect(f.X(1 / 3), bx.y, f.X(1) - f.X(1 / 3), bx.h);
+    hline(ctx, f, S5.fax.mean, P.hot, null, 2); label(ctx, tr(`fax: ${mfmt(S5.fax.mean, 3)}`, `fax: ${mfmt(S5.fax.mean, 3)}`), bx.x + 8, f.Y(S5.fax.mean) - 9, P.hot, 'left', 'middle');
+    S5.curve.forEach(([p, v]) => disc(ctx, f.X(p), f.Y(v), 3.4, P.acc)); disc(ctx, f.X(S5.p), f.Y(F), 6, P.acc, true);
+  }
+  { const { ctx, w, h } = cb, bx = { x: 46, y: 10, w: w - 58, h: h - 42 };
+    const f = frame(ctx, bx, [0, 180], [0.4, 1.02], { xl: tr('tilt from the pole (°)', 'inclinazione dal polo (°)'), xt: [0, 45, 90, 135, 180], ny: 4 });
+    const xs = [], ys = []; for (let i = 0; i <= 180; i++) { xs.push(i); ys.push((1 + Math.cos(i * D2R) ** 2) / 2); } poly(ctx, f, xs, ys, P.fg, 1.6);
+    S5.fax.bins.forEach(([x, v]) => disc(ctx, f.X(x), f.Y(v), 3.4, P.hot)); hline(ctx, f, 2 / 3, P.mut, [4, 3], 1);
+  }
+  readouts($('r5'), [
+    [tr('teleportation, average fidelity', 'teletrasporto, fedeltà media'), `${mfmt(F, 4)} (= (1 + p)/2 = ${mfmt((1 + S5.p) / 2, 4)})`, 'acc'],
+    [tr('quantum fax, simulated on 20 000 states', 'fax quantistico, simulato su 20 000 stati'), pm(S5.fax.mean, S5.fax.err, 4), 'hot'],
+    [tr('classical limit', 'limite classico'), '2/3 = 0.6667'],
+    [tr('pairs entangled?', 'coppie entangled?'), S5.p > 1 / 3 ? tr('yes (p > 1/3)', 'sì (p > 1/3)') : tr('no (p ≤ 1/3)', 'no (p ≤ 1/3)')]]);
+}
+$('p5').addEventListener('input', () => { S5.p = +$('p5').value; draw5(); });
+$('b5').addEventListener('click', () => { S5.seed++; runFax(); draw5(); });
+
+/* ================================================================ global */
+function drawAll() { readPal(); draw1(); draw2(); draw3(); draw4(); draw5(); }
+let pend = 0; const sched = () => { if (!pend) pend = requestAnimationFrame(() => { pend = 0; drawAll(); }); };
+new ResizeObserver(sched).observe(document.querySelector('.wrap'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', sched);
+new MutationObserver(sched).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(sched);
+function setLang(l) {
+  document.documentElement.setAttribute('data-ui', l); document.documentElement.lang = l;
+  try { localStorage.setItem('pi-lang', l); } catch (e) {}
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === l)));
+  document.querySelectorAll('#theme button').forEach(b => { b.title = { auto: tr('System theme', 'Tema di sistema'), light: tr('Light', 'Chiaro'), dark: tr('Dark', 'Scuro') }[b.dataset.themeSet]; b.setAttribute('aria-label', b.title); });
+  sched();
+}
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.set)));
+function setTheme(t) {
+  const root = document.documentElement;
+  if (t === 'light' || t === 'dark') root.setAttribute('data-theme', t); else root.removeAttribute('data-theme');
+  try { t === 'auto' ? localStorage.removeItem('pi-theme') : localStorage.setItem('pi-theme', t); } catch (e) {}
+  document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === t)));
+}
+document.querySelectorAll('#theme button').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
+{ const t0 = document.documentElement.getAttribute('data-theme'); setTheme(t0 === 'light' || t0 === 'dark' ? t0 : 'auto'); }
+readPal();
+S1.th = +$('t1').value; S2.p = +$('p2').value; S2.N = +$('n2').value; S3.word = $('w3').value; S3.per = +$('n3').value;
+S4.u = +$('u4').value; S4.v = +$('v4').value; S4.R = rng(31); S5.p = +$('p5').value;
+run1(); run2(); run3(); runFax();
+drawAll();
+setLang(document.documentElement.getAttribute('data-ui') === 'it' ? 'it' : 'en');
+})();
+</script>

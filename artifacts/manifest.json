@@ -124,5 +124,23 @@
       "quantum information"
     ],
     "updated": "2026-12-07"
+  },
+  {
+    "slug": "entanglement-explained",
+    "source": "entanglement-explained.html",
+    "level": "popular",
+    "title": {
+      "en": "Spooky Action at a Distance? Entanglement Explained",
+      "it": "Azione spettrale a distanza? L'entanglement spiegato"
+    },
+    "summary": {
+      "en": "A non-technical introduction to the EPR paradox, Bell's theorem and quantum teleportation, the work behind the 2022 Nobel Prize. Five experiments to run in the browser: twin coins that are random yet always opposite, Bell's game that prepared answers cannot win more than 75% of the time, an attempt to send a message with entanglement, teleporting a qubit, and why teleportation beats any classical fax.",
+      "it": "Un'introduzione non tecnica al paradosso EPR, al teorema di Bell e al teletrasporto quantistico, il lavoro dietro il Premio Nobel 2022. Cinque esperimenti da eseguire nel browser: monete gemelle casuali eppure sempre opposte, il gioco di Bell che le risposte preparate non vincono più del 75% delle volte, un tentativo di inviare un messaggio con l'entanglement, il teletrasporto di un qubit e perché il teletrasporto batte qualunque fax classico."
+    },
+    "topics": [
+      "quantum mechanics",
+      "quantum information"
+    ],
+    "updated": "2026-12-07"
   }
 ]
